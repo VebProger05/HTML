@@ -17,11 +17,26 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./mark.svg?v=mk65slides" type="image/svg+xml">
 <link rel="preload" href="fonts/Inter_700Bold.ttf" as="font" type="font/ttf" crossorigin>
+<script>
+try{if(localStorage.getItem('wulf-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}
+// Один и тот же элемент галереи используется для разных слайдов.
+document.addEventListener('error',({target})=>{
+ const style=target instanceof HTMLLinkElement&&target.rel==='stylesheet'
+ if(!style&&!(target instanceof HTMLImageElement&&target.getAttribute('src')))return
+ const key=style?'href':'src',original=target[key],url=new URL(original)
+ if(url.origin!==location.origin)return
+ const n=Number(url.searchParams.get('retry')||0)
+ if(n>=2)return
+ url.searchParams.set('retry',n+1)
+ setTimeout(()=>{
+   if(target.isConnected&&target[key]===original&&(style||!target.naturalWidth))target[key]=url.href
+ },n?1450:350)
+},true)
+</script>
 <link rel="stylesheet" href="style.css?v=mk65slides">
-<script>try{if(localStorage.getItem('wulf-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
-<script defer src="config.js?v=mk65slides"></script>
-<script defer src="projects.js?v=mk65slides"></script>
-<script defer src="app.js?v=mk65slides"></script>
+<link rel="preload" as="script" href="config.js?v=mk65slides">
+<link rel="preload" as="script" href="projects.js?v=mk65slides">
+<link rel="preload" as="script" href="app.js?v=mk65slides">
 </head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -96,5 +111,31 @@
  <button class="round" id="forward" aria-label="Следующее изображение"><svg class="icon"><use href="#next"/></svg></button></div>
 </dialog>
 <noscript>Для просмотра коллекции включите JavaScript в браузере.</noscript>
+<p id="load-status" role="alert" hidden style="position:fixed;inset:42% 0 auto;z-index:20;text-align:center;padding:1.5rem;background:var(--bg,#faf9f6);color:var(--ink,#171716)">Не удалось открыть портфолио. <a style="text-decoration:underline" href="">Обновить страницу</a></p>
+<script>
+(()=>{
+ function load(file,attempt=0){
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src=file+'?v=mk65slides'+(attempt?'&retry='+attempt:'')
+    script.onload=resolve
+    script.onerror=()=>{
+      script.remove()
+      if(attempt>=2){reject(new Error(file));return}
+      setTimeout(()=>resolve(load(file,attempt+1)),attempt?1450:350)
+    }
+    document.head.append(script)
+  })
+ }
+ Promise.all([load('config.js'),load('projects.js')])
+   .then(()=>load('app.js'))
+   .catch(()=>{
+     const error=document.getElementById('load-status')
+     error.querySelector('a').href=location.href
+     error.querySelector('a').onclick=e=>{e.preventDefault();location.reload()}
+     error.hidden=false
+   })
+})()
+</script>
 </body>
 </html>
