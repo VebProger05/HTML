@@ -7,8 +7,14 @@ const search=one('#search'), viewer=one('#viewer'), pic=one('#picture'), canvas=
 const P=window.PROFILE, works=window.PROJECTS, find=id=>works.find(w=>w.id===id)
 const decks=works.filter(w=>w.layout==='deck')
 const deckTitle='Презентации',deckHash='#presentations'
-const groups=['Все','Бизнес и технологии','Культура и путешествия','Образование']
-const deckGroup=w=>['55','58','59','61','69'].includes(w.id)?1:['56','57','60','63','65','68'].includes(w.id)?2:3
+const topics={
+ 'Отели и гастрономия':['55','56','58'],
+ 'Технологии':['57','67','69'],
+ 'Дизайн и стиль':['60','61','62','68'],
+ 'События и курсы':['59','63','64','65','66']
+}
+const groups=['Все',...Object.keys(topics)]
+const deckGroup=w=>groups.findIndex(name=>topics[name]?.includes(w.id))
 const plural=(n,one,few,many)=>n+' '+(n%100>=11&&n%100<=14?many:n%10===1?one:n%10>=2&&n%10<=4?few:many)
 const slideCount=n=>plural(n,'слайд','слайда','слайдов')
 const fav=works.filter(w=>w.featured).sort((a,b)=>(a.order||999)-(b.order||999))
@@ -80,7 +86,7 @@ rail.onscroll=railState
 window.addEventListener('resize',()=>{railState();if(viewer.open)zoom(false)})
 railState()
 let filter='',visible=[],active=null,index=0,backTarget=null,origin=null,topic=0
-const cache=works.map(w=>normalize([w.id,w.name,w.sphere,w.category,w.summary,...w.materials,...w.tags,...(w.layout==='deck'?['презентация',...w.gallery.map(im=>im.caption)]:[])].join(' ')))
+const cache=works.map(w=>normalize([w.id,w.name,w.sphere,w.category,w.summary,...w.materials,...w.tags,...(w.layout==='deck'?['презентация',groups[deckGroup(w)],...w.gallery.map(im=>im.caption)]:[])].join(' ')))
 const choices=['',...new Set([deckTitle,...works.map(w=>w.category)])]
 for(const item of choices){
  let b=document.createElement('button')
@@ -108,9 +114,10 @@ function update(){
  search.placeholder=mode?'Поиск по презентациям':'Поиск по работам'
  all('.filters button').forEach((b,i)=>b.setAttribute('aria-pressed',String(choices[i]===filter)))
  all('.topics button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===topic)))
- one('.result span').textContent=mode?plural(visible.length,'проект','проекта','проектов')+' · '+slideCount(visible.reduce((n,w)=>n+w.gallery.length,0))+' в подборке':'Показано '+visible.length+' из '+works.length
+ one('.result span').textContent=mode?plural(visible.length,'авторская презентация','авторские презентации','авторских презентаций')+' · '+slideCount(visible.reduce((n,w)=>n+w.gallery.length,0)):'Показано '+visible.length+' из '+works.length
  one('.result .reset').hidden=!tokens.length&&!(mode?topic:filter)
  one('.nothing').hidden=!!visible.length
+ one('.nothing .reset').textContent=mode?'Показать все презентации':'Показать все работы'
  list.innerHTML=visible.map(card).join('')
 }
 search.oninput=update

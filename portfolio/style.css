@@ -349,6 +349,10 @@ nav a[aria-current=page]{text-decoration:underline;text-decoration-color:var(--h
  .deck .samples button[aria-pressed=true]{outline-offset:2px}
 }
 @media(max-width:523px){nav a[href="#about"]{display:none}}
+@media(max-width:600px){
+ .deck .samples{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .decks-mode .result{flex-wrap:wrap;gap:8px}
+}
 @media(max-width:433px){
  nav a[href="#selected"]{display:none}
  nav{gap:clamp(11px,4vw,16px)}
