@@ -93,17 +93,45 @@ search.oninput=update
 all('.reset').forEach(b=>b.onclick=()=>{filter='';search.value='';update();search.focus({preventScroll:true})})
 update()
 const base=P.name+' — '+P.role.toLowerCase()
+function variantControls(w){
+ if(!w.series)return ''
+ const {shades,weights}=w.series
+ return '<div class="variants">'+
+  '<div class="color-title">Оттенок <span id="shade-name" aria-live="polite"></span></div>'+
+  '<div class="swatches" role="group" aria-label="Оттенок">'+
+   shades.map((name,i)=>'<button type="button" title="'+esc(name)+'" aria-label="'+esc(name)+'" style="--paint:'+w.palette[i]+'"></button>').join('')+
+  '</div><div class="weights" role="group" aria-label="Фасовка">'+
+   weights.map(weight=>'<button type="button">'+esc(weight)+'</button>').join('')+
+  '</div></div>'
+}
+function samples(w){
+ if(!w.series)return w.gallery.map((im,i)=>'<button aria-label="'+esc((i+1)+'. '+im.caption)+'"><img src="'+esc(im.src)+'" loading="lazy" alt=""></button>').join('')
+ return '<button class="palette" aria-label="Все шесть оттенков">'+icon('grid')+'</button>'+
+   w.series.captions.map((c,i)=>'<button class="frame" aria-label="'+esc((i+1)+'. '+c)+'" title="'+esc(c)+'" style="--x:'+(i*100/11)+'%"></button>').join('')
+}
+function setSeries(shade,weight,slide){
+ const w=active,{shades,weights,frames,captions}=w.series
+ const row=shade*weights.length+weight
+ w.shade=shade;w.weight=weight
+ w.gallery=[{src:'images/51/palette-'+weight+'.webp',caption:'Все оттенки · '+weights[weight],width:1908,height:1692},
+    ...frames[row].map((file,i)=>({src:'images/51/'+file+'.jpg',caption:captions[i]+' · '+shades[shade].toLowerCase()+' · '+weights[weight],width:900,height:1200}))]
+ one('.samples').style.setProperty('--y',row*100/(frames.length-1)+'%')
+ all('.weights button').forEach((b,j)=>b.setAttribute('aria-pressed',String(weight===j)))
+ display(slide)
+}
 function caseContent(w){
  const at=works.indexOf(w), prev=works[(at-1+works.length)%works.length], next=works[(at+1)%works.length]
  const pair=(x,y)=>'<h3>'+x+'</h3><p>'+esc(y)+'</p>'
  const returns=origin?.section==='selected'?'К избранному':origin?.section==='home'?'На главную':'В каталог'
  return '<div class="casebar"><a class="backlink" href="#return">'+icon('next',true)+returns+'</a><div class="case-nav"><a class="dnav" href="'+url(prev.id)+'" aria-label="Предыдущий проект">'+icon('next',true)+'Предыдущий</a><a class="dnav" href="'+url(next.id)+'" aria-label="Следующий проект">Следующий'+icon('next')+'</a></div></div>'+
- '<div class="case-content"><div class="info"><div class="eyebrow">'+esc(w.category)+' · '+esc(w.status)+'</div><h1 tabindex="-1" class="case-title">'+esc(w.name)+'</h1><p class="summary">'+esc(w.summary)+'</p><div class="specs">'+
+ '<div class="case-content'+(w.series?' series':'')+'"><div class="info"><h1 tabindex="-1" class="case-title">'+esc(w.name)+'</h1><p class="summary">'+esc(w.summary)+'</p>'+variantControls(w)+'<div class="specs">'+
  pair('Задача проекта',w.task)+pair('Аудитория',w.audience)+pair('Идея',w.idea)+pair('Решение',w.solution)+
  '<h3>Состав работы</h3><ul>'+w.materials.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></div></div>'+
  '<figure class="media"><button class="big" aria-label="Открыть изображение на весь экран"><img id="featured-image" alt=""><span class="round">'+icon('expand')+'</span></button>'+
- '<figcaption class="figfoot" aria-live="polite"><span class="caption"></span><span class="counter"></span></figcaption><div class="samples" role="group" aria-label="Материалы проекта">'+
- w.gallery.map((im,i)=>'<button aria-label="'+esc((i+1)+'. '+im.caption)+'"><img src="'+esc(im.src)+'" loading="lazy" alt=""></button>').join('')+'</div></figure></div>'+
+ '<figcaption class="figfoot" aria-live="polite"><span class="caption"></span><span class="counter"></span>'+
+ (w.series?'<button class="round enlarge" aria-label="Увеличить карточку" title="На весь экран">'+icon('expand')+'</button>':'')+
+ '</figcaption><div class="samples" role="group" aria-label="Материалы проекта">'+
+ samples(w)+'</div></figure></div>'+
  '<div class="case-end"><a href="'+url(prev.id)+'"><small>Предыдущий проект</small><b>'+esc(prev.name)+'</b></a><a href="'+url(next.id)+'"><small>Следующий проект</small><b>'+esc(next.name)+'</b></a></div>'
 }
 function display(i){
@@ -111,14 +139,19 @@ function display(i){
  let image=g[index],main=one('#featured-image')
  main.src=image.src;main.alt=image.caption
  main.width=image.width;main.height=image.height
- one(".big").classList.toggle("tall",active.gallery[0].height>=active.gallery[0].width)
+ one(".big").classList.toggle("tall",!!active.series||g[0].height>=g[0].width)
  one('.caption').textContent=image.caption
- one('.counter').textContent=(index+1)+' / '+g.length
+ const counter=active.series?(index?index+' / '+(g.length-1):'Палитра'):(index+1)+' / '+g.length
+ one('.counter').textContent=counter
+ if(active.series){
+   one('#shade-name').textContent=index?active.series.shades[active.shade]:'Все оттенки'
+   all('.swatches button').forEach((b,j)=>b.setAttribute('aria-pressed',String(index>0&&j===active.shade)))
+ }
  all('.samples button').forEach((b,j)=>b.setAttribute('aria-pressed',String(index===j)))
  if(viewer.open){
   zoom(false)
   pic.src=image.src;pic.alt=image.caption
-  one('#legend').textContent=(index+1)+' / '+g.length+' · '+image.caption
+  one('#legend').textContent=counter+' · '+image.caption
  }
 }
 function zoom(on){
@@ -171,7 +204,13 @@ function renderCase(w){
  }
  swipe(one('.big'))
  all('.samples button').forEach((b,i)=>b.onclick=()=>display(i))
- display(0)
+ if(w.series){
+   active={...w}
+   one('.enlarge').onclick=one('.big').onclick
+   all('.swatches button').forEach((b,i)=>b.onclick=()=>setSeries(i,active.weight,index||1))
+   all('.weights button').forEach((b,i)=>b.onclick=()=>setSeries(active.shade,i,index))
+   setSeries(0,1,0)
+ }else display(0)
  window.scrollTo(0,0)
  one('.case-title').focus({preventScroll:true})
 }
