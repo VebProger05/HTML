@@ -1,0 +1,235 @@
+(() => {
+'use strict'
+const one=(selector,parent=document)=>parent.querySelector(selector)
+const all=(selector,parent=document)=>[...parent.querySelectorAll(selector)]
+const home=one('#home'), detail=one('#detail'), rail=one('#picks'), list=one('#collection')
+const search=one('#search'), viewer=one('#viewer'), pic=one('#picture'), canvas=one('.canvas')
+const P=window.PROFILE, works=window.PROJECTS, find=id=>works.find(w=>w.id===id)
+const fav=works.filter(w=>w.featured).sort((a,b)=>(a.order||999)-(b.order||999))
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ё/g,'е').trim()
+const icon=(id,flip=false)=>'<svg class="icon'+(flip?' flip':'')+'" aria-hidden="true"><use href="#'+id+'"/></svg>'
+const url=id=>'#project/'+id
+const theme=one('.theme')
+function themeName(){
+ let dark=document.documentElement.dataset.theme==='dark'
+ theme.setAttribute('aria-pressed',String(dark))
+ theme.title=dark?'Включить светлую тему':'Включить тёмную тему'
+}
+themeName()
+theme.onclick=()=>{
+ let value=document.documentElement.dataset.theme==='dark'?'light':'dark'
+ document.documentElement.dataset.theme=value
+ try{localStorage.setItem('wulf-theme',value)}catch{}
+ themeName()
+}
+all('[data-name]').forEach(el=>el.textContent=P.name)
+if(P.name.length>6)one('h1').classList.add('long')
+all('[data-role]').forEach(el=>el.textContent=P.role)
+all('[data-count]').forEach(el=>el.textContent=works.length)
+one('.bio').textContent=P.intro
+const email=(P.email||'').trim()
+const user=(P.telegram||'').trim().replace(/^https?:\/\/t\.me\//i,'').replace(/^@/,'').replace(/\/$/,'')
+if(email||user){
+  all('[data-contact]').forEach(el=>el.hidden=false)
+  if(email)one('#links').innerHTML+='<a href="mailto:'+esc(email)+'">'+esc(email)+'</a>'
+  if(user)one('#links').innerHTML+='<a href="https://t.me/'+encodeURIComponent(user)+'" target="_blank" rel="noopener">@'+esc(user)+'</a>'
+}
+function card(w){
+ return '<a class="tile" href="'+url(w.id)+'"><span class="thumb"><img loading="lazy" decoding="async" width="960" height="720" alt="" src="'+esc(w.cover)+'"></span><span class="title">'+esc(w.name)+'</span><span class="domain">'+esc(w.sphere)+'</span></a>'
+}
+function showStage(){
+ const stage=one('.stage')
+ for(let i=0;i<3;i++){
+  const [id,n]=P.showcase[i]||[]
+  const w=find(id)||fav[i]||works[i]
+  if(!w)continue
+  const image=w.gallery[n-1]||w.gallery[0]
+  stage.insertAdjacentHTML('beforeend','<a class="print" style="--ar:'+image.width+'/'+image.height+'" href="'+url(w.id)+'"><img fetchpriority="high" alt="'+esc(w.name+' — '+image.caption)+'" src="'+esc(image.preview||image.src)+'"></a>')
+ }
+}
+showStage()
+rail.innerHTML=fav.map(card).join('')
+one('#selected').hidden=!fav.length
+const perPage=()=>parseInt(getComputedStyle(document.documentElement).getPropertyValue('--card'))
+const position=()=>Math.round(rail.scrollLeft/(rail.firstElementChild?.offsetWidth+parseFloat(getComputedStyle(rail).columnGap)||1))
+function railState(){
+ if(home.hidden||!fav.length)return
+ const per=perPage(), last=Math.ceil(fav.length/per), current=Math.min(last,1+Math.floor((position()+.4)/per))
+ one('.pagenum').innerHTML='<b>'+String(current).padStart(2,'0')+'</b> / '+String(last).padStart(2,'0')
+ one('.switch').hidden=fav.length<=per
+}
+function moveRail(d){
+ const i=position(), per=perPage()
+ let n=d>0?(i+per>=fav.length?0:i+per):(i<=0?Math.max(0,fav.length-per):Math.max(i-per,0))
+ const tile=rail.children[n]
+ const x=tile.getBoundingClientRect().left-rail.getBoundingClientRect().left+rail.scrollLeft
+ rail.scrollTo({left:x,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+}
+one('.prev').onclick=()=>moveRail(-1)
+one('.next').onclick=()=>moveRail(1)
+rail.onscroll=railState
+window.addEventListener('resize',()=>{railState();if(viewer.open)zoom(false)})
+railState()
+let filter='',visible=[],active=null,index=0,backTarget=null,origin=null
+const cache=works.map(w=>normalize([w.id,w.name,w.sphere,w.category,w.summary,...w.materials,...w.tags].join(' ')))
+const choices=['',...new Set(works.map(w=>w.category))]
+for(const item of choices){
+ let b=document.createElement('button')
+ b.textContent=item||'Все'
+ b.onclick=()=>{filter=item;update()}
+ one('.filters').append(b)
+}
+function update(){
+ const tokens=normalize(search.value).split(/\s+/).filter(Boolean)
+ visible=works.filter((w,i)=>(!filter||filter===w.category)&&tokens.every(t=>cache[i].includes(t)))
+ all('.filters button').forEach((b,i)=>b.setAttribute('aria-pressed',String(choices[i]===filter)))
+ one('.result span').textContent='Показано '+visible.length+' из '+works.length
+ one('.result .reset').hidden=!tokens.length&&!filter
+ one('.nothing').hidden=!!visible.length
+ list.innerHTML=visible.map(card).join('')
+}
+search.oninput=update
+all('.reset').forEach(b=>b.onclick=()=>{filter='';search.value='';update();search.focus({preventScroll:true})})
+update()
+const base=P.name+' — '+P.role.toLowerCase()
+function caseContent(w){
+ const at=works.indexOf(w), prev=works[(at-1+works.length)%works.length], next=works[(at+1)%works.length]
+ const pair=(x,y)=>'<h3>'+x+'</h3><p>'+esc(y)+'</p>'
+ const returns=origin?.section==='selected'?'К избранному':origin?.section==='home'?'На главную':'В каталог'
+ return '<div class="casebar"><a class="backlink" href="#return">'+icon('next',true)+returns+'</a><div class="case-nav"><a class="dnav" href="'+url(prev.id)+'" aria-label="Предыдущий проект">'+icon('next',true)+'Предыдущий</a><a class="dnav" href="'+url(next.id)+'" aria-label="Следующий проект">Следующий'+icon('next')+'</a></div></div>'+
+ '<div class="case-content"><div class="info"><div class="eyebrow">'+esc(w.category)+' · '+esc(w.status)+'</div><h1 tabindex="-1" class="case-title">'+esc(w.name)+'</h1><p class="summary">'+esc(w.summary)+'</p><div class="specs">'+
+ pair('Задача проекта',w.task)+pair('Аудитория',w.audience)+pair('Идея',w.idea)+pair('Решение',w.solution)+
+ '<h3>Состав работы</h3><ul>'+w.materials.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></div></div>'+
+ '<figure class="media"><button class="big" aria-label="Открыть изображение на весь экран"><img id="featured-image" alt=""><span class="round">'+icon('expand')+'</span></button>'+
+ '<figcaption class="figfoot" aria-live="polite"><span class="caption"></span><span class="counter"></span></figcaption><div class="samples" role="group" aria-label="Материалы проекта">'+
+ w.gallery.map((im,i)=>'<button aria-label="'+esc((i+1)+'. '+im.caption)+'"><img src="'+esc(im.src)+'" loading="lazy" alt=""></button>').join('')+'</div></figure></div>'+
+ '<div class="case-end"><a href="'+url(prev.id)+'"><small>Предыдущий проект</small><b>'+esc(prev.name)+'</b></a><a href="'+url(next.id)+'"><small>Следующий проект</small><b>'+esc(next.name)+'</b></a></div>'
+}
+function display(i){
+ let g=active.gallery;index=(i+g.length)%g.length
+ let image=g[index],main=one('#featured-image')
+ main.src=image.src;main.alt=image.caption
+ main.width=image.width;main.height=image.height
+ one(".big").classList.toggle("tall",active.gallery[0].height>=active.gallery[0].width)
+ one('.caption').textContent=image.caption
+ one('.counter').textContent=(index+1)+' / '+g.length
+ all('.samples button').forEach((b,j)=>b.setAttribute('aria-pressed',String(index===j)))
+ if(viewer.open){
+  zoom(false)
+  pic.src=image.src;pic.alt=image.caption
+  one('#legend').textContent=(index+1)+' / '+g.length+' · '+image.caption
+ }
+}
+function zoom(on){
+ canvas.classList.toggle('zoomed',on)
+ one('#zoom').setAttribute('aria-pressed',String(on))
+ one('#zoom').textContent=on?'1×':'2×'
+ one('#zoom').setAttribute('aria-label',on?'Вернуть масштаб':'Увеличить вдвое')
+ if(!on){pic.removeAttribute('style');canvas.scrollTo(0,0);return}
+ const {width:w,height:h}=active.gallery[index]
+ const scale=2*Math.min(canvas.clientWidth/w,canvas.clientHeight/h)
+ pic.style.width=Math.max(canvas.clientWidth,w*scale)+'px'
+ pic.style.height=Math.max(canvas.clientHeight,h*scale)+'px'
+ canvas.scrollLeft=(canvas.scrollWidth-canvas.clientWidth)/2
+ canvas.scrollTop=(canvas.scrollHeight-canvas.clientHeight)/2
+}
+one('#zoom').onclick=pic.onclick=()=>zoom(!canvas.classList.contains('zoomed'))
+one('#quit').onclick=()=>viewer.close()
+one('#back').onclick=()=>display(index-1)
+one('#forward').onclick=()=>display(index+1)
+viewer.onclose=()=>{zoom(false);pic.removeAttribute('src')}
+document.addEventListener('keydown',e=>{
+ if(!active||e.altKey||e.metaKey||e.ctrlKey)return
+ if(e.key==='Escape'&&!viewer.open){e.preventDefault();goBack();return}
+ if(canvas.classList.contains('zoomed'))return
+ if(['ArrowRight','ArrowLeft'].includes(e.key)){
+   e.preventDefault()
+   display(index+(e.key==='ArrowRight'?1:-1))
+   if(e.target.closest('.samples'))all('.samples button')[index].focus({preventScroll:true})
+ }
+})
+function swipe(area){
+ let start=null
+ area.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true})
+ area.addEventListener('touchend',e=>{
+ if(!start||e.touches.length||canvas.classList.contains('zoomed'))return
+ const end=e.changedTouches[0],dx=start.clientX-end.clientX
+ if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(start.clientY-end.clientY)*1.38)display(index+(dx>0?1:-1))
+ start=null
+ },{passive:true})
+}
+swipe(canvas)
+function renderCase(w){
+ if(viewer.open)viewer.close()
+ active=w
+ home.hidden=true;detail.hidden=false
+ document.title=w.name+' — '+P.name
+ detail.innerHTML=caseContent(w)
+ one('.big').onclick=()=>{
+   one('#albumname').textContent=w.name;viewer.showModal();display(index)
+ }
+ swipe(one('.big'))
+ all('.samples button').forEach((b,i)=>b.onclick=()=>display(i))
+ display(0)
+ window.scrollTo(0,0)
+ one('.case-title').focus({preventScroll:true})
+}
+if('scrollRestoration' in history)history.scrollRestoration='manual'
+function remember(el=null){
+ if(active)return
+ const section=el?.closest('section')?.id||'home'
+ origin={section,top:scrollY,x:rail.scrollLeft}
+ backTarget=el
+ try{history.replaceState({...history.state,bookmark:origin},'')}catch{}
+}
+function showHome(hash,restore=false){
+ if(viewer.open)viewer.close()
+ active=null;detail.hidden=true;home.hidden=false
+ detail.replaceChildren()
+ document.title=base
+ if(restore&&origin){
+  window.scrollTo(0,origin.top)
+  rail.scrollLeft=origin.x
+  if(backTarget?.isConnected)backTarget.focus({preventScroll:true})
+ }else{
+  const target=document.getElementById(hash.replace(/^#/,''))
+  if(target&&target!==home&&home.contains(target))target.scrollIntoView({block:'start'})
+  else window.scrollTo(0,0)
+ }
+ railState()
+}
+function goBack(){
+ if(history.state?.fromSite&&origin){history.back();return}
+ history.replaceState(null,'','#catalog');showHome('#catalog')
+}
+document.addEventListener('click',e=>{
+ let el=e.target.closest('a[href^="#"]')
+ if(!el||e.defaultPrevented||e.button!==0||e.ctrlKey||e.shiftKey||e.altKey||e.metaKey)return
+ const hash=el.getAttribute('href'),w=hash.startsWith('#project/')&&find(hash.slice(9))
+ e.preventDefault()
+ if(hash==='#return'){goBack();return}
+ if(hash==='#top'){window.scrollTo(0,0);return}
+ if(w){
+  if(active)history.replaceState(history.state,'',hash)
+  else{remember(el);history.pushState({fromSite:true},'',hash)}
+  renderCase(w)
+ }else{
+  if(!active)remember()
+  if(location.hash!==hash||active)history.pushState(null,'',hash)
+  showHome(hash)
+  if(el.classList.contains('skip'))search.focus({preventScroll:true})
+ }
+})
+function route(pop=false){
+ const hash=location.hash,w=hash.startsWith('#project/')&&find(hash.slice(9))
+ if(w)renderCase(w)
+ else{
+  const restore=pop&&!!history.state?.bookmark
+  if(restore)origin=history.state.bookmark
+  showHome(hash,restore)
+ }
+}
+window.addEventListener('popstate',()=>route(true))
+route()
+})()

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Авторская коллекция графического дизайна. Айдентика, упаковка, афиши, реклама, издания, обложки, инфографика и оформление пространств.">
+<title>Вулф — графический дизайнер</title>
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/Inter_700Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>try{if(localStorage.getItem('wulf-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<script defer src="config.js"></script>
+<script defer src="projects.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+<symbol id="wolf" viewBox="0 0 64 48"><path d="M0 1 15 6 22 27 32 4 42 27 49 6 64 1 46 47H37L32 34 27 47H18Z"/></symbol>
+<symbol id="sun" viewBox="-50 -50 100 100"><path d="M-7-50H7V50H-7Z M-50-7H50V7H-50Z"/><path transform="rotate(45)" d="M-7-50H7V50H-7Z M-50-7H50V7H-50Z"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 5.5 6.5 6.5L9 18.5"/></symbol>
+<symbol id="find" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="7.2"/><path d="m16 16 5 5"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5 19 19M19 5 5 19"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4V9M15 4H20V9M4 15V20H9M20 15V20H15"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></symbol>
+</svg>
+<a class="skip" href="#catalog">К каталогу</a>
+<header id="top"><div class="wrap head">
+  <a class="brand" href="#home" aria-label="На главную"><svg aria-hidden="true" class="monogram"><use href="#wolf"/></svg><span data-name></span></a>
+  <nav aria-label="Навигация по портфолио">
+    <a href="#selected">Избранное</a>
+    <a href="#catalog">Все работы<sup data-count></sup></a>
+    <a href="#about">Подход</a>
+    <a href="#contact" hidden data-contact>Контакты</a>
+  </nav>
+  <button class="theme" aria-label="Тёмная тема" aria-pressed="false"><svg class="icon"><use href="#moon"/></svg></button>
+</div></header>
+<main class="wrap" id="home">
+<section class="hero" aria-label="Знакомство">
+  <div class="intro">
+    <h1><span data-name></span><svg aria-hidden="true" class="burst"><use href="#sun"/></svg></h1>
+    <p class="role" data-role></p>
+    <p class="bio"></p>
+    <a class="cta" href="#catalog"><svg aria-hidden="true"><use href="#grid"/></svg>Смотреть работы</a>
+  </div>
+  <div class="stage" aria-label="Работы на обложке"></div>
+</section>
+<section id="selected" class="section" aria-label="Избранные работы">
+  <div class="section-top">
+    <h2>Избранные работы</h2>
+    <div class="switch"><span class="pagenum" aria-live="polite"></span>
+    <button class="round prev" aria-label="Предыдущие избранные работы"><svg class="icon flip"><use href="#next"/></svg></button>
+    <button class="round next" aria-label="Следующие избранные работы"><svg class="icon"><use href="#next"/></svg></button></div>
+  </div>
+  <div class="rail" id="picks"></div>
+</section>
+<section id="catalog" class="section" aria-labelledby="cat-heading">
+  <div class="section-top">
+    <h2 id="cat-heading">Все работы<sup data-count></sup></h2>
+    <label class="search"><svg class="icon" aria-hidden="true"><use href="#find"/></svg><input id="search" type="search" placeholder="Поиск по работам" aria-label="Поиск по названию, сфере или ключевым словам" maxlength="180" autocomplete="off"></label>
+  </div>
+  <div class="filters" role="group" aria-label="Категории проектов"></div>
+  <div class="result"><span role="status"></span><button class="reset" hidden>Сбросить фильтры</button></div>
+  <div id="collection"></div>
+  <div class="nothing" hidden><h3>Ничего не нашлось</h3><p>Попробуйте другое слово или выберите все категории.</p><button class="cta reset">Показать все работы</button></div>
+</section>
+<section id="about" class="section textrow">
+  <h2>Подход</h2>
+  <div><p class="statement">Сначала представляю, где человек увидит работу. На полке, на экране телефона или на другой стороне улицы.</p>
+  <p>От расстояния и времени на просмотр зависят размер букв, контраст и количество деталей. Поэтому рядом с макетом я показываю, как рисунок ложится на ткань, знак выглядит на стакане, а обложка продолжается на развороте.</p>
+  <p>Все работы в этой коллекции — самостоятельные концепции для вымышленных брендов и событий.</p></div>
+</section>
+<section id="contact" class="section textrow" data-contact hidden><h2>Контакты</h2><div id="links"></div></section>
+</main>
+<main class="wrap" id="detail" hidden></main>
+<footer><div class="wrap bottom"><span><b data-name></b> <span data-role></span></span><a href="#top">Наверх</a></div></footer>
+<dialog id="viewer" aria-label="Полноэкранный просмотр">
+ <div class="viewtools"><span id="albumname"></span>
+ <button id="zoom" class="round" aria-label="Увеличить вдвое" aria-pressed="false">2×</button>
+ <button class="round" id="quit" aria-label="Закрыть просмотр" autofocus><svg class="icon"><use href="#close"/></svg></button></div>
+ <div class="canvas" tabindex="0"><img id="picture" alt=""></div>
+ <div class="viewfoot"><button class="round" id="back" aria-label="Предыдущее изображение"><svg class="icon flip"><use href="#next"/></svg></button>
+ <div role="status" id="legend"></div>
+ <button class="round" id="forward" aria-label="Следующее изображение"><svg class="icon"><use href="#next"/></svg></button></div>
+</dialog>
+<noscript>Для просмотра коллекции включите JavaScript в браузере.</noscript>
+</body>
+</html>
