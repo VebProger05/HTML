@@ -105,6 +105,7 @@ function variantControls(w){
   '</div></div>'
 }
 function samples(w){
+ if(w.gallery.length===1)return ''
  if(!w.series)return w.gallery.map((im,i)=>'<button aria-label="'+esc((i+1)+'. '+im.caption)+'"><img src="'+esc(im.src)+'" loading="lazy" alt=""></button>').join('')
  return '<button class="palette" aria-label="Все шесть оттенков">'+icon('grid')+'</button>'+
    w.series.captions.map((c,i)=>'<button class="frame" aria-label="'+esc((i+1)+'. '+c)+'" title="'+esc(c)+'" style="--x:'+(i*100/11)+'%"></button>').join('')
@@ -121,15 +122,16 @@ function setSeries(shade,weight,slide){
 }
 function caseContent(w){
  const at=works.indexOf(w), prev=works[(at-1+works.length)%works.length], next=works[(at+1)%works.length]
+ const layout=w.series?' series':w.layout?' artwork '+esc(w.layout):''
  const pair=(x,y)=>'<h3>'+x+'</h3><p>'+esc(y)+'</p>'
  const returns=origin?.section==='selected'?'К избранному':origin?.section==='home'?'На главную':'В каталог'
  return '<div class="casebar"><a class="backlink" href="#return">'+icon('next',true)+returns+'</a><div class="case-nav"><a class="dnav" href="'+url(prev.id)+'" aria-label="Предыдущий проект">'+icon('next',true)+'Предыдущий</a><a class="dnav" href="'+url(next.id)+'" aria-label="Следующий проект">Следующий'+icon('next')+'</a></div></div>'+
- '<div class="case-content'+(w.series?' series':'')+'"><div class="info"><h1 tabindex="-1" class="case-title">'+esc(w.name)+'</h1><p class="summary">'+esc(w.summary)+'</p>'+variantControls(w)+'<div class="specs">'+
+ '<div class="case-content'+layout+'"><div class="info"><h1 tabindex="-1" class="case-title">'+esc(w.name)+'</h1><p class="summary">'+esc(w.summary)+'</p>'+variantControls(w)+'<div class="specs">'+
  pair('Задача проекта',w.task)+pair('Аудитория',w.audience)+pair('Идея',w.idea)+pair('Решение',w.solution)+
  '<h3>Состав работы</h3><ul>'+w.materials.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></div></div>'+
  '<figure class="media"><button class="big" aria-label="Открыть изображение на весь экран"><img id="featured-image" alt=""><span class="round">'+icon('expand')+'</span></button>'+
  '<figcaption class="figfoot" aria-live="polite"><span class="caption"></span><span class="counter"></span>'+
- (w.series?'<button class="round enlarge" aria-label="Увеличить карточку" title="На весь экран">'+icon('expand')+'</button>':'')+
+ (layout?'<button class="round enlarge" aria-label="'+(w.series?'Увеличить карточку':'Увеличить изображение')+'" title="На весь экран">'+icon('expand')+'</button>':'')+
  '</figcaption><div class="samples" role="group" aria-label="Материалы проекта">'+
  samples(w)+'</div></figure></div>'+
  '<div class="case-end"><a href="'+url(prev.id)+'"><small>Предыдущий проект</small><b>'+esc(prev.name)+'</b></a><a href="'+url(next.id)+'"><small>Следующий проект</small><b>'+esc(next.name)+'</b></a></div>'
@@ -141,7 +143,7 @@ function display(i){
  main.width=image.width;main.height=image.height
  one(".big").classList.toggle("tall",!!active.series||g[0].height>=g[0].width)
  one('.caption').textContent=image.caption
- const counter=active.series?(index?index+' / '+(g.length-1):'Палитра'):(index+1)+' / '+g.length
+ const counter=g.length===1?'':active.series?(index?index+' / '+(g.length-1):'Палитра'):(index+1)+' / '+g.length
  one('.counter').textContent=counter
  if(active.series){
    one('#shade-name').textContent=index?active.series.shades[active.shade]:'Все оттенки'
@@ -151,7 +153,7 @@ function display(i){
  if(viewer.open){
   zoom(false)
   pic.src=image.src;pic.alt=image.caption
-  one('#legend').textContent=counter+' · '+image.caption
+  one('#legend').textContent=(counter?counter+' · ':'')+image.caption
  }
 }
 function zoom(on){
@@ -176,7 +178,7 @@ document.addEventListener('keydown',e=>{
  if(!active||e.altKey||e.metaKey||e.ctrlKey)return
  if(e.key==='Escape'&&!viewer.open){e.preventDefault();goBack();return}
  if(canvas.classList.contains('zoomed'))return
- if(['ArrowRight','ArrowLeft'].includes(e.key)){
+ if(active.gallery.length>1&&['ArrowRight','ArrowLeft'].includes(e.key)){
    e.preventDefault()
    display(index+(e.key==='ArrowRight'?1:-1))
    if(e.target.closest('.samples'))all('.samples button')[index].focus({preventScroll:true})
@@ -186,7 +188,7 @@ function swipe(area){
  let start=null
  area.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true})
  area.addEventListener('touchend',e=>{
- if(!start||e.touches.length||canvas.classList.contains('zoomed'))return
+ if(!start||e.touches.length||canvas.classList.contains('zoomed')||!active||active.gallery.length===1)return
  const end=e.changedTouches[0],dx=start.clientX-end.clientX
  if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(start.clientY-end.clientY)*1.38)display(index+(dx>0?1:-1))
  start=null
@@ -199,14 +201,18 @@ function renderCase(w){
  home.hidden=true;detail.hidden=false
  document.title=w.name+' — '+P.name
  detail.innerHTML=caseContent(w)
+ const single=w.gallery.length===1
+ one('.samples').hidden=single
+ one('#back').hidden=one('#forward').hidden=single
+ viewer.classList.toggle('single',single)
  one('.big').onclick=()=>{
    one('#albumname').textContent=w.name;viewer.showModal();display(index)
  }
+ if(one('.enlarge'))one('.enlarge').onclick=one('.big').onclick
  swipe(one('.big'))
  all('.samples button').forEach((b,i)=>b.onclick=()=>display(i))
  if(w.series){
    active={...w}
-   one('.enlarge').onclick=one('.big').onclick
    all('.swatches button').forEach((b,i)=>b.onclick=()=>setSeries(i,active.weight,index||1))
    all('.weights button').forEach((b,i)=>b.onclick=()=>setSeries(active.shade,i,index))
    setSeries(0,1,0)

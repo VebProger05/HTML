@@ -290,9 +290,20 @@ h2{font-size:1.4rem}
  .weights button{font-size:.87rem}
 }
 @media(max-width:370px){.hero h1:not(.long){font-size:22vw}}
-.series .big .round{display:none}
-.series .figfoot{align-items:center;gap:12px;margin:8px 0 14px}
-.series .counter{margin-left:auto}
-.series .enlarge{width:38px;height:38px}
-.series .enlarge svg{width:18px;height:18px}
-@media(max-width:620px){.series .figfoot{gap:8px;min-height:40px}.series .counter{font-size:.86rem}}
+:is(.series,.artwork) .big .round{display:none}
+:is(.series,.artwork) .figfoot{align-items:center;gap:12px;margin:8px 0 14px}
+:is(.series,.artwork) .counter{margin-left:auto}
+:is(.series,.artwork) .enlarge{width:38px;height:38px}
+:is(.series,.artwork) .enlarge svg{width:18px;height:18px}
+@media(max-width:620px){:is(.series,.artwork) .figfoot{gap:8px;min-height:40px}:is(.series,.artwork) .counter{font-size:.86rem}}
+.artwork.portrait .big{aspect-ratio:2640/2338;background:#f1ecf8}
+.artwork.portrait .big img{padding:2% 5% 2% 0}
+[data-theme=dark] .artwork.portrait .big{background:#302638}
+.artwork.landscape .big{aspect-ratio:16/9}
+.artwork.landscape .samples button{width:clamp(84px,9vw,132px);max-width:30%}
+.artwork.landscape .samples img{aspect-ratio:16/9;object-fit:contain}
+.artwork.landscape .samples button[aria-pressed=true]{outline-color:var(--hot)}
+dialog.single .viewfoot{justify-content:center}
+@media(min-width:1051px) and (max-width:1640px){
+  .filters{max-width:840px}
+}
