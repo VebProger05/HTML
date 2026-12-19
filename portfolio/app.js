@@ -5,6 +5,12 @@ const all=(selector,parent=document)=>[...parent.querySelectorAll(selector)]
 const home=one('#home'), detail=one('#detail'), rail=one('#picks'), list=one('#collection')
 const search=one('#search'), viewer=one('#viewer'), pic=one('#picture'), canvas=one('.canvas')
 const P=window.PROFILE, works=window.PROJECTS, find=id=>works.find(w=>w.id===id)
+const decks=works.filter(w=>w.layout==='deck')
+const deckTitle='Презентации',deckHash='#presentations'
+const groups=['Все','Бизнес и технологии','Культура и путешествия','Образование']
+const deckGroup=w=>['55','58','59','61','69'].includes(w.id)?1:['56','57','60','63','65','68'].includes(w.id)?2:3
+const plural=(n,one,few,many)=>n+' '+(n%100>=11&&n%100<=14?many:n%10===1?one:n%10>=2&&n%10<=4?few:many)
+const slideCount=n=>plural(n,'слайд','слайда','слайдов')
 const fav=works.filter(w=>w.featured).sort((a,b)=>(a.order||999)-(b.order||999))
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ё/g,'е').trim()
@@ -27,6 +33,7 @@ all('[data-name]').forEach(el=>el.textContent=P.name)
 if(P.name.length>6)one('h1').classList.add('long')
 all('[data-role]').forEach(el=>el.textContent=P.role)
 all('[data-count]').forEach(el=>el.textContent=works.length)
+one('[data-decks]').textContent=decks.length
 one('.bio').textContent=P.intro
 const email=(P.email||'').trim()
 const user=(P.telegram||'').trim().replace(/^https?:\/\/t\.me\//i,'').replace(/^@/,'').replace(/\/$/,'')
@@ -36,7 +43,8 @@ if(email||user){
   if(user)one('#links').innerHTML+='<a href="https://t.me/'+encodeURIComponent(user)+'" target="_blank" rel="noopener">@'+esc(user)+'</a>'
 }
 function card(w){
- return '<a class="tile" href="'+url(w.id)+'"><span class="thumb"><img loading="lazy" decoding="async" width="960" height="720" alt="" src="'+esc(w.cover)+'"></span><span class="title">'+esc(w.name)+'</span><span class="domain">'+esc(w.sphere)+'</span></a>'
+ const count=w.layout==='deck'?'<span class="nslides">'+slideCount(w.gallery.length)+'</span>':''
+ return '<a class="tile" href="'+url(w.id)+'"><span class="thumb"><img loading="lazy" decoding="async" width="960" height="720" alt="" src="'+esc(w.cover)+'"></span><span class="title">'+esc(w.name)+'</span><span class="domain">'+esc(w.sphere)+count+'</span></a>'
 }
 function showStage(){
  const stage=one('.stage')
@@ -71,26 +79,42 @@ one('.next').onclick=()=>moveRail(1)
 rail.onscroll=railState
 window.addEventListener('resize',()=>{railState();if(viewer.open)zoom(false)})
 railState()
-let filter='',visible=[],active=null,index=0,backTarget=null,origin=null
-const cache=works.map(w=>normalize([w.id,w.name,w.sphere,w.category,w.summary,...w.materials,...w.tags].join(' ')))
-const choices=['',...new Set(works.map(w=>w.category))]
+let filter='',visible=[],active=null,index=0,backTarget=null,origin=null,topic=0
+const cache=works.map(w=>normalize([w.id,w.name,w.sphere,w.category,w.summary,...w.materials,...w.tags,...(w.layout==='deck'?['презентация',...w.gallery.map(im=>im.caption)]:[])].join(' ')))
+const choices=['',...new Set([deckTitle,...works.map(w=>w.category)])]
 for(const item of choices){
  let b=document.createElement('button')
  b.textContent=item||'Все'
- b.onclick=()=>{filter=item;update()}
+ b.onclick=()=>{
+   if(item===deckTitle){remember();history.pushState(null,'',deckHash);showHome(deckHash);return}
+   if(filter===deckTitle){history.replaceState(null,'','#catalog');showHome('#catalog')}
+   filter=item;update()
+ }
  one('.filters').append(b)
 }
+groups.forEach((name,i)=>{
+ const b=document.createElement('button')
+ b.textContent=name
+ b.onclick=()=>{topic=i;update()}
+ one('.topics').append(b)
+})
 function update(){
+ const mode=filter===deckTitle
  const tokens=normalize(search.value).split(/\s+/).filter(Boolean)
- visible=works.filter((w,i)=>(!filter||filter===w.category)&&tokens.every(t=>cache[i].includes(t)))
+ visible=works.filter((w,i)=>(!filter||filter===w.category)&&(!mode||!topic||deckGroup(w)===topic)&&tokens.every(t=>cache[i].includes(t)))
+ home.classList.toggle('decks-mode',mode)
+ one('#cat-heading').innerHTML=mode?deckTitle+'<sup>'+decks.length+'</sup>':'Все работы<sup data-count>'+works.length+'</sup>'
+ one('nav a[href="#presentations"]').setAttribute('aria-current',mode?'page':'false')
+ search.placeholder=mode?'Поиск по презентациям':'Поиск по работам'
  all('.filters button').forEach((b,i)=>b.setAttribute('aria-pressed',String(choices[i]===filter)))
- one('.result span').textContent='Показано '+visible.length+' из '+works.length
- one('.result .reset').hidden=!tokens.length&&!filter
+ all('.topics button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===topic)))
+ one('.result span').textContent=mode?plural(visible.length,'проект','проекта','проектов')+' · '+slideCount(visible.reduce((n,w)=>n+w.gallery.length,0))+' в подборке':'Показано '+visible.length+' из '+works.length
+ one('.result .reset').hidden=!tokens.length&&!(mode?topic:filter)
  one('.nothing').hidden=!!visible.length
  list.innerHTML=visible.map(card).join('')
 }
 search.oninput=update
-all('.reset').forEach(b=>b.onclick=()=>{filter='';search.value='';update();search.focus({preventScroll:true})})
+all('.reset').forEach(b=>b.onclick=()=>{if(filter!==deckTitle)filter='';topic=0;search.value='';update();search.focus({preventScroll:true})})
 update()
 const base=P.name+' — '+P.role.toLowerCase()
 function variantControls(w){
@@ -121,16 +145,19 @@ function setSeries(shade,weight,slide){
  display(slide)
 }
 function caseContent(w){
- const at=works.indexOf(w), prev=works[(at-1+works.length)%works.length], next=works[(at+1)%works.length]
+ const deck=w.layout==='deck'
+ const sequence=deck?(filter===deckTitle&&visible.length>1&&visible.includes(w)?visible:decks):works.filter(item=>item.layout!=='deck')
+ const at=sequence.indexOf(w), prev=sequence[(at-1+sequence.length)%sequence.length], next=sequence[(at+1)%sequence.length]
  const layout=w.series?' series':w.layout?' artwork '+esc(w.layout):''
  const pair=(x,y)=>'<h3>'+x+'</h3><p>'+esc(y)+'</p>'
- const returns=origin?.section==='selected'?'К избранному':origin?.section==='home'?'На главную':'В каталог'
+ const returns=origin?.section==='selected'?'К избранному':origin?.section==='home'?'На главную':deck&&(!origin||origin.filter===deckTitle)?'К презентациям':'В каталог'
+ const slides=deck?'<button class="round slide-prev" aria-label="Предыдущий слайд">'+icon('next',true)+'</button><button class="round slide-next" aria-label="Следующий слайд">'+icon('next')+'</button>':''
  return '<div class="casebar"><a class="backlink" href="#return">'+icon('next',true)+returns+'</a><div class="case-nav"><a class="dnav" href="'+url(prev.id)+'" aria-label="Предыдущий проект">'+icon('next',true)+'Предыдущий</a><a class="dnav" href="'+url(next.id)+'" aria-label="Следующий проект">Следующий'+icon('next')+'</a></div></div>'+
  '<div class="case-content'+layout+'"><div class="info"><h1 tabindex="-1" class="case-title">'+esc(w.name)+'</h1><p class="summary">'+esc(w.summary)+'</p>'+variantControls(w)+'<div class="specs">'+
  pair('Задача проекта',w.task)+pair('Аудитория',w.audience)+pair('Идея',w.idea)+pair('Решение',w.solution)+
  '<h3>Состав работы</h3><ul>'+w.materials.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></div></div>'+
  '<figure class="media"><button class="big" aria-label="Открыть изображение на весь экран"><img id="featured-image" alt=""><span class="round">'+icon('expand')+'</span></button>'+
- '<figcaption class="figfoot" aria-live="polite"><span class="caption"></span><span class="counter"></span>'+
+ '<figcaption class="figfoot" aria-live="polite"><span class="caption"></span><span class="counter"></span>'+slides+
  (layout?'<button class="round enlarge" aria-label="'+(w.series?'Увеличить карточку':'Увеличить изображение')+'" title="На весь экран">'+icon('expand')+'</button>':'')+
  '</figcaption><div class="samples" role="group" aria-label="Материалы проекта">'+
  samples(w)+'</div></figure></div>'+
@@ -141,6 +168,12 @@ function display(i){
  let image=g[index],main=one('#featured-image')
  main.src=image.src;main.alt=image.caption
  main.width=image.width;main.height=image.height
+ if(active.layout==='deck'){
+  const media=one('.media')
+  media.style.setProperty('--slide-ratio',image.width+' / '+image.height)
+  media.style.setProperty('--samples',g.length)
+  media.classList.toggle('vertical',image.width<image.height)
+ }
  one(".big").classList.toggle("tall",!!active.series||g[0].height>=g[0].width)
  one('.caption').textContent=image.caption
  const counter=g.length===1?'':active.series?(index?index+' / '+(g.length-1):'Палитра'):(index+1)+' / '+g.length
@@ -209,6 +242,10 @@ function renderCase(w){
    one('#albumname').textContent=w.name;viewer.showModal();display(index)
  }
  if(one('.enlarge'))one('.enlarge').onclick=one('.big').onclick
+ if(w.layout==='deck'){
+   one('.slide-prev').onclick=()=>display(index-1)
+   one('.slide-next').onclick=()=>display(index+1)
+ }
  swipe(one('.big'))
  all('.samples button').forEach((b,i)=>b.onclick=()=>display(i))
  if(w.series){
@@ -224,7 +261,7 @@ if('scrollRestoration' in history)history.scrollRestoration='manual'
 function remember(el=null){
  if(active)return
  const section=el?.closest('section')?.id||'home'
- origin={section,top:scrollY,x:rail.scrollLeft}
+ origin={section,top:scrollY,x:rail.scrollLeft,filter,topic,query:search.value}
  backTarget=el
  try{history.replaceState({...history.state,bookmark:origin},'')}catch{}
 }
@@ -232,7 +269,13 @@ function showHome(hash,restore=false){
  if(viewer.open)viewer.close()
  active=null;detail.hidden=true;home.hidden=false
  detail.replaceChildren()
- document.title=base
+ const saved=restore&&origin
+ const oldFilter=filter,oldTopic=topic,oldQuery=search.value
+ filter=saved?saved.filter||'':hash===deckHash?deckTitle:''
+ topic=saved?saved.topic||0:0
+ search.value=saved?saved.query||'':''
+ if(filter!==oldFilter||topic!==oldTopic||oldQuery!==search.value)update()
+ document.title=filter===deckTitle?deckTitle+' — '+P.name:base
  if(restore&&origin){
   window.scrollTo(0,origin.top)
   rail.scrollLeft=origin.x
@@ -246,7 +289,8 @@ function showHome(hash,restore=false){
 }
 function goBack(){
  if(history.state?.fromSite&&origin){history.back();return}
- history.replaceState(null,'','#catalog');showHome('#catalog')
+ const target=active?.layout==='deck'?deckHash:'#catalog'
+ history.replaceState(null,'',target);showHome(target)
 }
 document.addEventListener('click',e=>{
  let el=e.target.closest('a[href^="#"]')
