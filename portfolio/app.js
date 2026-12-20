@@ -4,9 +4,37 @@ const one=(selector,parent=document)=>parent.querySelector(selector)
 const all=(selector,parent=document)=>[...parent.querySelectorAll(selector)]
 const home=one('#home'), detail=one('#detail'), rail=one('#picks'), list=one('#collection')
 const search=one('#search'), viewer=one('#viewer'), pic=one('#picture'), canvas=one('.canvas')
-const P=window.PROFILE, works=window.PROJECTS, find=id=>works.find(w=>w.id===id)
-const decks=works.filter(w=>w.layout==='deck')
 const deckTitle='Презентации',deckHash='#presentations'
+const videoTitle='Видеопрезентации',videoHash='#videos'
+const videos=[
+ {id:'vektor',file:'drive',name:'VEKTOR S6 GT',sphere:'Электрическое купе',duration:40,
+  summary:'От профиля кузова до разгона за 3,2 секунды. В ролике видно, как меняются режимы вождения и где расположены два электромотора.',
+  idea:'По мере приближения камеры меняется и масштаб типографики. Крупные буквы задают ритм в начале, а на детальных планах оставляют место линиям кузова.',
+  tags:['автомобиль','вектор','продуктовый ролик','электромобиль'],related:'portfolio-web/vortex/',action:'Открыть конфигуратор'},
+ {id:'relief',file:'sculpt',name:'Пластика рельефа',sphere:'Коллекция 3D-работ',duration:48,
+  summary:'Герб «Тайганур», книжные уголки и медальон «Дракон и феникс». Три способа передать объём на плоскости.',
+  idea:'В общем плане видна композиция, в крупном — чешуя дракона и перья феникса. Поворот модели показывает, как высота рисунка меняет свет и тень на поверхности.',
+  tags:['3D','3д','барельеф','модели','шоурил','скульптура','тайганур'],related:'portfolio-3d/#model/taiganur',action:'Рассмотреть «Тайганур»'},
+ {id:'vitok',file:'lab',name:'Виток',sphere:'Интерфейс планировщика',duration:40,
+  summary:'К 20 мая команде нужно запустить сайт. На доске видно, кто пишет текст, кто рисует обложку и что ещё осталось до запуска.',
+  idea:'За действиями курсора легко следить даже на небольшом экране. Нужная часть интерфейса выходит на первый план точно в момент выбора.',
+  tags:['приложение','задачи','продукт','сервис','анимация','UI'],related:'portfolio-web/orbit/',action:'Попробовать планировщик'},
+ {id:'mezhsosen',file:'hotel',name:'Межсосен',sphere:'Лесной отель в Карелии',duration:48,
+  summary:'День в лесном отеле. Деревянный дом, свет из окна и тишина на берегу озера.',
+  idea:'Фотографии отеля сменяются рисованными пейзажами. Движение почти незаметно — над чашкой поднимается пар, лодка скользит по воде, а в окне мерцает огонь.',
+  tags:['туризм','гостиница','путешествия','карелия','отдых'],related:'portfolio-web/shelter/',action:'Посмотреть отель'},
+ {id:'kotopis',file:'atlas',name:'Котопись',sphere:'Издательство детских книг',duration:40,
+  summary:'Кому доставить письмо без адреса? Куда пропала лесная тропинка? У каждой из четырёх книг своя загадка и палитра.',
+  idea:'Композиция кадра повторяет книжный разворот. Цвета переходят с иллюстраций на фон, а движение заголовков задаёт темп чтения.',
+  tags:['дети','книги','иллюстрации','издательство','анимация'],related:'portfolio-web/ink/',action:'Полистать книги'}
+].map(v=>({...v,layout:'video',category:videoTitle,cover:'videos/'+v.file+'.webp',
+ src:'videos/'+v.file+'.mp4',materials:['видео','видеопрезентация','музыка','моушн-дизайн']}))
+const P=window.PROFILE, works=window.PROJECTS.slice()
+videos.forEach((v,i)=>works.splice([2,12,24,39,55][i],0,v))
+const find=id=>works.find(w=>w.id===id)
+const decks=works.filter(w=>w.layout==='deck')
+const collectionHash=name=>name===deckTitle?deckHash:name===videoTitle?videoHash:''
+const clock=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
 const topics={
  'Отели и гастрономия':['55','56','58'],
  'Технологии':['57','67','69'],
@@ -40,6 +68,7 @@ if(P.name.length>6)one('h1').classList.add('long')
 all('[data-role]').forEach(el=>el.textContent=P.role)
 all('[data-count]').forEach(el=>el.textContent=works.length)
 one('[data-decks]').textContent=decks.length
+one('[data-films]').textContent=videos.length
 one('.bio').textContent=P.intro
 const email=(P.email||'').trim()
 const user=(P.telegram||'').trim().replace(/^https?:\/\/t\.me\//i,'').replace(/^@/,'').replace(/\/$/,'')
@@ -49,6 +78,9 @@ if(email||user){
   if(user)one('#links').innerHTML+='<a href="https://t.me/'+encodeURIComponent(user)+'" target="_blank" rel="noopener">@'+esc(user)+'</a>'
 }
 function card(w){
+ if(w.layout==='video')return '<a class="tile film" href="'+url(w.id)+'" aria-label="Смотреть «'+esc(w.name)+'», '+w.duration+' секунд">'+
+  '<span class="thumb"><img src="'+w.cover+'" loading="lazy" decoding="async" width="1280" height="720" alt=""><span class="stamp">'+clock(w.duration)+'</span></span>'+
+  '<span class="title">'+esc(w.name)+'</span><span class="domain">'+esc(w.sphere)+'</span></a>'
  const count=w.layout==='deck'?'<span class="nslides">'+slideCount(w.gallery.length)+'</span>':''
  return '<a class="tile" href="'+url(w.id)+'"><span class="thumb"><img loading="lazy" decoding="async" width="960" height="720" alt="" src="'+esc(w.cover)+'"></span><span class="title">'+esc(w.name)+'</span><span class="domain">'+esc(w.sphere)+count+'</span></a>'
 }
@@ -87,13 +119,14 @@ window.addEventListener('resize',()=>{railState();if(viewer.open)zoom(false)})
 railState()
 let filter='',visible=[],active=null,index=0,backTarget=null,origin=null,topic=0
 const cache=works.map(w=>normalize([w.id,w.name,w.sphere,w.category,w.summary,...w.materials,...w.tags,...(w.layout==='deck'?['презентация',groups[deckGroup(w)],...w.gallery.map(im=>im.caption)]:[])].join(' ')))
-const choices=['',...new Set([deckTitle,...works.map(w=>w.category)])]
+const choices=['',...new Set([deckTitle,videoTitle,...works.map(w=>w.category)])]
 for(const item of choices){
  let b=document.createElement('button')
  b.textContent=item||'Все'
  b.onclick=()=>{
-   if(item===deckTitle){remember();history.pushState(null,'',deckHash);showHome(deckHash);return}
-   if(filter===deckTitle){history.replaceState(null,'','#catalog');showHome('#catalog')}
+   const target=collectionHash(item)
+   if(target){remember();history.pushState(null,'',target);showHome(target);return}
+   if(collectionHash(filter)){history.replaceState(null,'','#catalog');showHome('#catalog')}
    filter=item;update()
  }
  one('.filters').append(b)
@@ -105,23 +138,25 @@ groups.forEach((name,i)=>{
  one('.topics').append(b)
 })
 function update(){
- const mode=filter===deckTitle
+ const mode=filter===deckTitle,film=filter===videoTitle
  const tokens=normalize(search.value).split(/\s+/).filter(Boolean)
  visible=works.filter((w,i)=>(!filter||filter===w.category)&&(!mode||!topic||deckGroup(w)===topic)&&tokens.every(t=>cache[i].includes(t)))
  home.classList.toggle('decks-mode',mode)
- one('#cat-heading').innerHTML=mode?deckTitle+'<sup>'+decks.length+'</sup>':'Все работы<sup data-count>'+works.length+'</sup>'
+ home.classList.toggle('films-mode',film)
+ one('#cat-heading').innerHTML=mode||film?filter+'<sup>'+(film?videos:decks).length+'</sup>':'Все работы<sup data-count>'+works.length+'</sup>'
  one('nav a[href="#presentations"]').setAttribute('aria-current',mode?'page':'false')
- search.placeholder=mode?'Поиск по презентациям':'Поиск по работам'
+ one('nav a[href="#videos"]').setAttribute('aria-current',film?'page':'false')
+ search.placeholder=film?'Поиск по видео':mode?'Поиск по презентациям':'Поиск по работам'
  all('.filters button').forEach((b,i)=>b.setAttribute('aria-pressed',String(choices[i]===filter)))
  all('.topics button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===topic)))
- one('.result span').textContent=mode?plural(visible.length,'авторская презентация','авторские презентации','авторских презентаций')+' · '+slideCount(visible.reduce((n,w)=>n+w.gallery.length,0)):'Показано '+visible.length+' из '+works.length
- one('.result .reset').hidden=!tokens.length&&!(mode?topic:filter)
+ one('.result span').textContent=film?plural(visible.length,'видео','видео','видео')+(visible.length?' · '+clock(visible.reduce((n,w)=>n+w.duration,0)):''):mode?plural(visible.length,'авторская презентация','авторские презентации','авторских презентаций')+' · '+slideCount(visible.reduce((n,w)=>n+w.gallery.length,0)):'Показано '+visible.length+' из '+works.length
+ one('.result .reset').hidden=!tokens.length&&!(mode?topic:film?false:filter)
  one('.nothing').hidden=!!visible.length
- one('.nothing .reset').textContent=mode?'Показать все презентации':'Показать все работы'
+ one('.nothing .reset').textContent=film?'Показать все видео':mode?'Показать все презентации':'Показать все работы'
  list.innerHTML=visible.map(card).join('')
 }
 search.oninput=update
-all('.reset').forEach(b=>b.onclick=()=>{if(filter!==deckTitle)filter='';topic=0;search.value='';update();search.focus({preventScroll:true})})
+all('.reset').forEach(b=>b.onclick=()=>{if(!collectionHash(filter))filter='';topic=0;search.value='';update();search.focus({preventScroll:true})})
 update()
 const base=P.name+' — '+P.role.toLowerCase()
 function variantControls(w){
@@ -151,9 +186,49 @@ function setSeries(shade,weight,slide){
  all('.weights button').forEach((b,j)=>b.setAttribute('aria-pressed',String(weight===j)))
  display(slide)
 }
+function filmContent(w){
+ const sequence=filter===videoTitle&&visible.length>1&&visible.includes(w)?visible:videos
+ const at=sequence.indexOf(w),prev=sequence[(at-1+sequence.length)%sequence.length],next=sequence[(at+1)%sequence.length]
+ const back=origin?.filter&&origin.filter!==videoTitle||origin?.section==='catalog'&&origin.filter!==videoTitle?'В каталог':'К видео'
+ return '<div class="casebar"><a class="backlink" href="#return">'+icon('next',true)+back+'</a><div class="case-nav">'+
+  '<a class="dnav" href="'+url(prev.id)+'" aria-label="Предыдущее видео">'+icon('next',true)+'Предыдущее</a>'+
+  '<a class="dnav" href="'+url(next.id)+'" aria-label="Следующее видео">Следующее'+icon('next')+'</a></div></div>'+
+  '<article class="case-content film-case"><div class="info"><h1 tabindex="-1" class="case-title">'+esc(w.name)+'</h1>'+
+  '<p class="summary">'+esc(w.summary)+'</p><div class="specs"><h3>Как устроен ролик</h3><p>'+esc(w.idea)+'</p>'+
+  '<a class="related" href="../'+esc(w.related)+'" target="_blank" rel="noopener">'+esc(w.action)+icon('out')+'</a></div></div>'+
+  '<figure class="media"><video controls playsinline preload="metadata" aria-label="'+esc(w.name)+'" poster="'+w.cover+'" src="'+w.src+'"></video>'+
+  '<p hidden class="film-error" role="status">Не удалось загрузить видео. <a href="'+w.src+'">Открыть MP4</a></p>'+
+  '<figcaption class="figfoot"><span>'+clock(w.duration)+' · HD</span><button class="copy-film">'+icon('link')+'<span aria-live="polite">Скопировать ссылку</span></button></figcaption></figure></article>'+
+  '<section class="more-films"><h2>Другие видеопрезентации</h2><div>'+videos.filter(v=>v!==w).map(card).join('')+'</div></section>'
+}
+function releaseFilm(){
+ const player=one('video',detail)
+ if(!player)return
+ player.onerror=null
+ player.pause()
+ player.removeAttribute('src')
+ player.load()
+}
+function renderFilm(w,play){
+ detail.innerHTML=filmContent(w)
+ const player=one('video',detail),error=one('.film-error',detail)
+ player.onerror=()=>{error.hidden=false}
+ if(play)player.play().catch(()=>{})
+ const copy=one('.copy-film',detail),caption=one('span',copy)
+ copy.onclick=async()=>{
+   const link=location.href
+   try{
+     await navigator.clipboard.writeText(link)
+     caption.textContent='Ссылка скопирована'
+     setTimeout(()=>caption.textContent='Скопировать ссылку',2300)
+   }catch{window.prompt('Скопируйте ссылку на видео',link)}
+ }
+ window.scrollTo(0,0)
+ one('.case-title').focus({preventScroll:true})
+}
 function caseContent(w){
  const deck=w.layout==='deck'
- const sequence=deck?(filter===deckTitle&&visible.length>1&&visible.includes(w)?visible:decks):works.filter(item=>item.layout!=='deck')
+ const sequence=deck?(filter===deckTitle&&visible.length>1&&visible.includes(w)?visible:decks):works.filter(item=>item.layout!=='deck'&&item.layout!=='video')
  const at=sequence.indexOf(w), prev=sequence[(at-1+sequence.length)%sequence.length], next=sequence[(at+1)%sequence.length]
  const layout=w.series?' series':w.layout?' artwork '+esc(w.layout):''
  const pair=(x,y)=>'<h3>'+x+'</h3><p>'+esc(y)+'</p>'
@@ -215,9 +290,9 @@ one('#back').onclick=()=>display(index-1)
 one('#forward').onclick=()=>display(index+1)
 viewer.onclose=()=>{zoom(false);pic.removeAttribute('src')}
 document.addEventListener('keydown',e=>{
- if(!active||e.altKey||e.metaKey||e.ctrlKey)return
+ if(!active||document.fullscreenElement||e.altKey||e.metaKey||e.ctrlKey)return
  if(e.key==='Escape'&&!viewer.open){e.preventDefault();goBack();return}
- if(canvas.classList.contains('zoomed'))return
+ if(active.layout==='video'||canvas.classList.contains('zoomed'))return
  if(active.gallery.length>1&&['ArrowRight','ArrowLeft'].includes(e.key)){
    e.preventDefault()
    display(index+(e.key==='ArrowRight'?1:-1))
@@ -235,11 +310,13 @@ function swipe(area){
  },{passive:true})
 }
 swipe(canvas)
-function renderCase(w){
+function renderCase(w,play=false){
+ releaseFilm()
  if(viewer.open)viewer.close()
  active=w
  home.hidden=true;detail.hidden=false
  document.title=w.name+' — '+P.name
+ if(w.layout==='video')return renderFilm(w,play)
  detail.innerHTML=caseContent(w)
  const single=w.gallery.length===1
  one('.samples').hidden=single
@@ -273,16 +350,17 @@ function remember(el=null){
  try{history.replaceState({...history.state,bookmark:origin},'')}catch{}
 }
 function showHome(hash,restore=false){
+ releaseFilm()
  if(viewer.open)viewer.close()
  active=null;detail.hidden=true;home.hidden=false
  detail.replaceChildren()
  const saved=restore&&origin
  const oldFilter=filter,oldTopic=topic,oldQuery=search.value
- filter=saved?saved.filter||'':hash===deckHash?deckTitle:''
+ filter=saved?saved.filter||'':hash===deckHash?deckTitle:hash===videoHash?videoTitle:''
  topic=saved?saved.topic||0:0
  search.value=saved?saved.query||'':''
  if(filter!==oldFilter||topic!==oldTopic||oldQuery!==search.value)update()
- document.title=filter===deckTitle?deckTitle+' — '+P.name:base
+ document.title=collectionHash(filter)?filter+' — '+P.name:base
  if(restore&&origin){
   window.scrollTo(0,origin.top)
   rail.scrollLeft=origin.x
@@ -296,7 +374,7 @@ function showHome(hash,restore=false){
 }
 function goBack(){
  if(history.state?.fromSite&&origin){history.back();return}
- const target=active?.layout==='deck'?deckHash:'#catalog'
+ const target=active?.layout==='deck'?deckHash:active?.layout==='video'?videoHash:'#catalog'
  history.replaceState(null,'',target);showHome(target)
 }
 document.addEventListener('click',e=>{
@@ -309,7 +387,7 @@ document.addEventListener('click',e=>{
  if(w){
   if(active)history.replaceState(history.state,'',hash)
   else{remember(el);history.pushState({fromSite:true},'',hash)}
-  renderCase(w)
+  renderCase(w,w.layout==='video'&&!!el.closest('.film'))
  }else{
   if(!active)remember()
   if(location.hash!==hash||active)history.pushState(null,'',hash)
@@ -319,7 +397,7 @@ document.addEventListener('click',e=>{
 })
 function route(pop=false){
  const hash=location.hash,w=hash.startsWith('#project/')&&find(hash.slice(9))
- if(w)renderCase(w)
+ if(w){if(!history.state?.fromSite)origin=null;renderCase(w)}
  else{
   const restore=pop&&!!history.state?.bookmark
   if(restore)origin=history.state.bookmark

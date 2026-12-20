@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Mk_Im — графический дизайнер. 15 авторских презентаций по собственным брифам, айдентика, упаковка, афиши, обложки и инфографика.">
+<meta name="description" content="Mk_Im — графический дизайнер. Видеопрезентации, дизайн слайдов, айдентика, упаковка, афиши, обложки и инфографика.">
 <title>Mk_Im — графический дизайнер</title>
 <meta property="og:locale" content="ru_RU">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Mk_Im — графический дизайнер">
-<meta property="og:description" content="65 проектов, включая 15 авторских презентаций по собственным брифам. Айдентика, упаковка, карточки товаров, афиши, иллюстрации и текстуры.">
+<meta property="og:description" content="70 проектов, включая 15 авторских презентаций и 5 видеопрезентаций. Айдентика, упаковка, карточки товаров, афиши, иллюстрации и текстуры.">
 <meta property="og:url" content="https://vebproger05.github.io/HTML/portfolio/">
 <meta property="og:image" content="https://vebproger05.github.io/HTML/portfolio/share.jpg?v=mk65slides">
 <meta property="og:image:width" content="1200">
@@ -33,10 +33,10 @@ document.addEventListener('error',({target})=>{
  },n?1450:350)
 },true)
 </script>
-<link rel="stylesheet" href="style.css?v=collection2">
-<link rel="preload" as="script" href="config.js?v=collection2">
-<link rel="preload" as="script" href="projects.js?v=collection2">
-<link rel="preload" as="script" href="app.js?v=collection2">
+<link rel="stylesheet" href="style.css?v=mk70films">
+<link rel="preload" as="script" href="config.js?v=mk70films">
+<link rel="preload" as="script" href="projects.js?v=mk70films">
+<link rel="preload" as="script" href="app.js?v=mk70films">
 </head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -47,6 +47,8 @@ document.addEventListener('error',({target})=>{
 <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="M5 5 19 19M19 5 5 19"/></symbol>
 <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4V9M15 4H20V9M4 15V20H9M20 15V20H15"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="m10 13.9 4-3.8m-6.4.3-3.2 3.1a4.4 4.4 0 0 0 6.2 6.2l3.1-3.2m-3.4-9 3.1-3.2a4.4 4.4 0 1 1 6.2 6.2l-3.2 3.1"/></symbol>
 <symbol id="moon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></symbol>
 </svg>
 <a class="skip" href="#catalog">К каталогу</a>
@@ -55,6 +57,7 @@ document.addEventListener('error',({target})=>{
   <nav aria-label="Навигация по портфолио">
     <a href="#selected">Избранное</a>
     <a href="#presentations">Презентации<sup data-decks></sup></a>
+    <a href="#videos" aria-label="Видеопрезентации">Видео<sup data-films></sup></a>
     <a href="#catalog">Все работы<sup data-count></sup></a>
     <a href="#about">Подход</a>
     <a href="#contact" hidden data-contact>Контакты</a>
@@ -117,7 +120,7 @@ document.addEventListener('error',({target})=>{
  function load(file,attempt=0){
   return new Promise((resolve,reject)=>{
     const script=document.createElement('script')
-    script.src=file+'?v=collection2'+(attempt?'&retry='+attempt:'')
+    script.src=file+'?v=mk70films'+(attempt?'&retry='+attempt:'')
     script.onload=resolve
     script.onerror=()=>{
       script.remove()
