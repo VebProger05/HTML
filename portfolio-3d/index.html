@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Mk_Im — 3D-моделирование</title>
+  <meta name="description" content="20 проектов Mk_Im. Рельефы, фигурки, архитектура, мебель и механизмы в разных ракурсах.">
+  <meta name="theme-color" content="#121315">
+  <meta property="og:title" content="Mk_Im — портфолио 3D-моделей">
+  <meta property="og:description" content="20 работ. От рельефа на книжной обложке до фасада Иркутского вокзала.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://vebproger05.github.io/HTML/portfolio-3d/share.jpg">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="type/lora.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="type/italic.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <script defer src="works.js"></script>
+  <script defer src="site.js"></script>
+</head>
+<body id="top">
+<svg aria-hidden="true" focusable="false" class="icons" xmlns="http://www.w3.org/2000/svg">
+<symbol id="link" viewBox="0 0 24 24"><path d="m9 15 6-6m-2.5-2 2-2a4 4 0 1 1 5.6 5.6l-3.4 3.5a4 4 0 0 1-5.7 0M11.5 17l-2 2a4 4 0 1 1-5.6-5.6l3.4-3.5a4 4 0 0 1 5.7 0"/></symbol>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M3 12h17M13 5l7 7-7 7"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="mag" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5M7.5 10.5h6M10.5 7.5v6"/></symbol>
+<symbol id="rotate" viewBox="0 0 32 24"><path d="M13 18C7 17.5 2 15 2 12c0-3.6 6.3-6.5 14-6.5S30 8.4 30 12c0 3-4.1 5.6-10 6.2m3-4.2-4 4.5 5 3"/></symbol>
+</svg>
+<header class="wrap">
+  <a class="brand" href="#top"><img src="icon.svg" alt="" width="42" height="42">Mk_Im</a>
+  <span class="role">3D-моделирование</span>
+  <nav>
+    <a class="to-grid" href="#works">Работы <sup>20</sup></a>
+    <button class="share" type="button" aria-label="Скопировать ссылку на портфолио"><svg><use href="#link"/></svg><span>Скопировать ссылку</span></button>
+  </nav>
+</header>
+<main>
+<section class="hero wrap" aria-labelledby="headline">
+  <div class="intro">
+    <div class="eyebrow"><span class="rule"></span>Барельеф<span class="sep">/</span>Ø 130 мм</div>
+    <h1 id="headline">Дракон<br><em>и феникс</em></h1>
+    <div class="hero-actions">
+      <a href="#model/dragon" class="main-action">Открыть проект <svg><use href="#arr"/></svg></a>
+      <a href="#works" class="browse">Все работы <svg><use href="#arr"/></svg></a>
+    </div>
+  </div>
+  <div class="turntable">
+    <div id="wheel" tabindex="0" role="slider" aria-label="Повернуть барельеф. Используйте стрелки влево и вправо" aria-valuenow="0" aria-valuetext="0°" aria-valuemin="0" aria-valuemax="350">
+      <img src="media/dragon.webp" fetchpriority="high" id="cover" width="1640" height="1344" draggable="false" alt="Золотистый круглый барельеф с драконом, фениксом и двумя цветными вставками">
+      <canvas width="896" height="734" id="spin" hidden></canvas>
+    </div>
+    <div class="spin-tools">
+      <button id="turnleft" class="round" aria-label="Повернуть влево"><svg class="back"><use href="#arr"/></svg></button>
+      <button id="play" aria-pressed="false" title="Запустить или остановить вращение"><svg><use href="#rotate"/></svg><span id="turnText">Вращать на 360°</span></button>
+      <button id="turnright" class="round" aria-label="Повернуть вправо"><svg><use href="#arr"/></svg></button>
+    </div>
+  </div>
+</section>
+<section class="works wrap" id="works">
+  <div class="row"><h2>Работы<sup id="total" aria-live="polite">20</sup></h2>
+  <div id="filters" role="group" aria-label="Разделы портфолио"></div></div>
+  <div id="grid"></div>
+  <noscript>Для просмотра всех моделей включите JavaScript в браузере.</noscript>
+</section>
+</main>
+<footer class="wrap"><span>Mk_Im <span class="sep">/</span> 3D-моделирование</span><a href="#top">Наверх <svg><use href="#arr"/></svg></a></footer>
+<dialog id="viewer" aria-labelledby="name">
+  <div class="panel">
+    <div class="viewbar">
+      <span class="crumb" id="crumb"></span>
+      <button id="copy" type="button" class="share" aria-label="Скопировать ссылку на эту работу"><svg><use href="#link"/></svg><span>Ссылка на проект</span></button>
+      <button type="button" class="round" id="close" aria-label="Закрыть" autofocus><svg><use href="#plus"/></svg></button>
+    </div>
+    <div class="art">
+      <div id="stage"></div>
+      <button id="zoom" class="round" aria-label="Увеличить изображение" aria-pressed="false"><svg><use href="#mag"/></svg></button>
+      <button id="prev" class="round" aria-label="Предыдущий ракурс"><svg class="back"><use href="#arr"/></svg></button>
+      <button id="next" class="round" aria-label="Следующий ракурс"><svg><use href="#arr"/></svg></button>
+    </div>
+    <div class="info">
+      <h2 id="name"></h2>
+      <p class="format" id="format"></p>
+      <p id="desc"></p>
+      <div class="viewlabel" aria-live="polite"><span id="count"></span><span id="caption"></span></div>
+      <div id="thumbs"></div>
+      <button class="other" id="another">Следующая работа <svg><use href="#arr"/></svg></button>
+    </div>
+  </div>
+</dialog>
+</body>
+</html>
