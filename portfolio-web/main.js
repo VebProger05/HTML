@@ -93,22 +93,33 @@ const outside=new IntersectionObserver(entries=>{
   }
 },{rootMargin:'1450px 0px'})
 function build(){
- const lead=lookup(leadId)||sites[0]
+ const lead=sites.find(s=>s.id===leadId&&!s.external)||sites.find(s=>!s.external)
  $('#feature').href='#view/'+lead.id
  $('#feature').setAttribute('aria-label','Открыть '+lead.name)
  $('#feature-title').textContent=lead.name
  all('.feature .surface').forEach(t=>{t.dataset.item=lead.id;t.style.setProperty('--tone',lead.tone);queuePreview(t)})
  for(const s of sites){
-  const el=mk('a','project');el.href='#view/'+s.id
+  const el=mk('a','project');el.href=s.external||'#view/'+s.id
   el.dataset.kind=s.kind;el.dataset.id=s.id
   const pic=mk('div','surface tile');pic.setAttribute('aria-hidden','true')
   pic.dataset.item=s.id;pic.style.setProperty('--tone',s.tone)
-  pic.append(mk('div','sheet'))
+  const sheet=mk('div','sheet');pic.append(sheet)
+  if(s.external){
+   el.target='_blank';el.rel='noopener noreferrer'
+   el.title='Открыть '+new URL(s.external).hostname+' в новой вкладке'
+   const img=mk('img');img.alt='';img.loading='lazy';img.decoding='async';img.src=s.preview
+   sheet.append(img)
+  }
   const text=mk('div','info')
   for(const [tag,part] of [['h3',s.name],['small',s.title],['p',s.detail]]){
    const line=mk(tag);line.textContent=part;text.append(line)
   }
-  el.append(pic,text);collection.append(el);obs.observe(pic);outside.observe(pic)
+  if(s.external){
+   text.querySelector('small').insertAdjacentHTML('beforeend','<svg aria-hidden="true"><use href="#external"/></svg>')
+   el.setAttribute('aria-label',s.name+'. '+s.detail+' '+el.title)
+  }
+  el.append(pic,text);collection.append(el)
+  if(!s.external)outside.observe(pic)
  }
  for(const g of ['Все',...new Set(sites.map(s=>s.kind))]){
    const b=mk('button');b.textContent=g;b.onclick=()=>filter(g);$('.filters').append(b)
@@ -120,7 +131,7 @@ function filter(g){
  all('.filters button').forEach(b=>set(b,b.textContent===g))
  const visible=all('.project').filter(a=>{
    a.hidden=g!=='Все'&&a.dataset.kind!==g
-   if(!a.hidden)obs.observe(a.querySelector('.tile'))
+   if(!a.hidden&&!a.target)obs.observe(a.querySelector('.tile'))
    return !a.hidden
  })
  $('#number').textContent=visible.length
@@ -150,13 +161,22 @@ function fit(){
 new ResizeObserver(fit).observe(viewport)
 all('.devices button').forEach(b=>b.onclick=()=>{selection=b.dataset.size;fit()})
 function go(id){
+ if(lookup(id)?.external){
+   collection.querySelector('[data-id="'+id+'"]').click()
+   return
+ }
  history.pushState({fromGallery:true,prior:location.href},'','#view/'+id);renderHash()
 }
 function renderHash(){
  let site=lookup(location.hash.match(/^#view\/([a-z]+)$/)?.[1])
- if(!site){
+ if(!site||site.external){
   if(viewer.open)viewer.close()
-  slot.replaceChildren();document.title=originalTitle;active=null;return
+  slot.replaceChildren();document.title=originalTitle;active=null
+  if(site?.external){
+   filter('Все')
+   collection.querySelector('[data-id="'+site.id+'"]').scrollIntoView({block:'center'})
+  }
+  return
  }
  active=site;selection=null;$('#current').textContent=site.name
  $('#direct').href=demoURL(site)
