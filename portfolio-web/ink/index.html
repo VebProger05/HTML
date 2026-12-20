@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c6b4f9">
+<title>Котопись — издательство иллюстрированных книг</title>
+<link rel="preload" href="../fonts/lora-b.woff" as="font" type="font/woff" crossorigin>
+<style>
+@font-face{font-family:N;src:url(../fonts/nunito.woff);font-display:swap}
+@font-face{font-family:N;src:url(../fonts/nunito-b.woff);font-weight:700;font-display:swap}
+@font-face{font-family:L;src:url(../fonts/lora-b.woff);font-weight:700;font-display:swap}
+@font-face{font-family:L;src:url(../fonts/lora.woff);font-display:swap}
+@font-face{font-family:P;src:url(../fonts/caveat-b.woff);font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+:root{--lilac:#c6b4f9;--ink:#1e1946;--yellow:#ffda4c;--milk:#fff7df;--edge:5.1vw;--top:clamp(60px,7vw,150px)}
+html{scroll-behavior:smooth}
+body{margin:0;font:clamp(16px,1.22vw,23px)/1.44 N,Arial,sans-serif;background:var(--milk);color:var(--ink)}
+a,button{color:inherit;text-decoration:none;cursor:pointer}
+button{font:700 1em/1.32 N,Arial,sans-serif;background:none;padding:0;border:0}
+svg,img{display:block}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font:700 1em/1.1 L,Georgia,serif;letter-spacing:-.043em}
+h2{font-size:clamp(44px,5.1vw,116px)}
+h3{font-size:clamp(24px,2.03vw,46px)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #96338c;outline-offset:5px}
+header,nav,footer,.brand,.pill,.eyebrow,.tools,.tags,.filters,.track,.between,.line,.aside,.clue,.save{display:flex;align-items:center}
+header,footer,.tools,.track,.between,.line{justify-content:space-between}
+header{padding:clamp(16px,1.55vw,38px) var(--edge);background:var(--lilac);position:relative;z-index:4;font-weight:700;font-size:clamp(16px,1.17vw,24px)}
+.brand{font:700 clamp(29px,2.4vw,62px)/1 L,Georgia,serif;letter-spacing:-.063em;gap:.27em}
+.brand svg{width:1.44em;height:1.4em;color:var(--ink)}
+nav{gap:clamp(22px,3vw,88px)}
+nav a:hover,.under:hover,footer a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.pill{display:inline-flex;justify-content:center;background:var(--ink);color:var(--milk);padding:.8em 1.5em;border-radius:3em;gap:.58em;border:2px solid var(--ink);line-height:1.25;transition:transform .22s,box-shadow .22s}
+.pill:hover{transform:translateY(-3px);box-shadow:0 4px 0 #9a6cff}
+.pill svg,.save svg{width:1.35em;height:1.35em;flex:none}
+#shelfOpen{background:var(--milk);color:var(--ink);padding:.61em 1.14em}
+#shelfOpen svg{width:1.2em}
+#shelfOpen.has svg,.save[aria-pressed=true] svg{fill:#fa7860}
+#burger{display:none}
+#hero{background:var(--lilac);text-align:center;position:relative;isolation:isolate;padding:clamp(18px,1.7vw,35px) 0 clamp(54px,4.3vw,120px);overflow:hidden}
+.eyebrow{font-size:clamp(13px,1.05vw,24px);letter-spacing:.14em;text-transform:uppercase;font-weight:700;gap:1.2em;justify-content:center}
+.eyebrow svg{width:2.4em;height:1.5em}
+h1{font-size:8.15vw;margin:.04em auto .32em;line-height:1.09;letter-spacing:-.067em;text-wrap:balance}
+.books{width:61vw;position:relative;height:26.65vw;margin:0 auto 2.2vw}
+.books button{position:absolute;width:32.8%;top:0;left:33.6%;transform:rotate(-2deg);z-index:2;transition:transform .3s;filter:drop-shadow(.45vw .68vw .42vw rgba(39,13,85,.29))}
+.books button:first-child{width:29.9%;left:9.5%;top:9%;transform:rotate(-14deg);z-index:1}
+.books button:last-child{width:29.9%;left:auto;right:9%;top:9%;transform:rotate(14deg);z-index:1}
+.books button:hover,.books button:focus-visible{transform:translateY(-.9vw) rotate(0);z-index:3}
+.book{display:block;position:relative;container-type:inline-size;width:100%;aspect-ratio:.78;background:var(--ink);color:#fff8d9;box-shadow:-2px 0 0 #221b43,0 2px 0 #3e2956,0 5px 0 #f2d8b1,0 8px 0 #422842;overflow:hidden;border-radius:3% 1.2% 1.2% 2% / 2% 1% 1% 2%;text-align:center}
+.book img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.book::before,.book::after{content:"";position:absolute;inset:0;pointer-events:none}
+.book::before{background:linear-gradient(transparent 51%,#0d133b22 61%,#10093199 85%,#150930ac);z-index:1}
+.book::after{background:linear-gradient(90deg,#07051391,#ffffff35 2.5%,#ffffff36 3%,#08061957 4.1%,transparent 6%);z-index:2;box-shadow:inset -1px 1px 1px #fff8, inset 0 -1px 2px #20072599}
+.book .label{position:absolute;inset:auto 4% 6% 6%;font:700 12cqw/.99 L,Georgia,serif;letter-spacing:-.048em;text-shadow:0 2px 3px #160a1d70;z-index:2}
+.book .label::before{content:'✦';display:block;font-size:.56em;color:var(--yellow);margin-bottom:.3em}
+.book.one .label{font-size:11.1cqw}
+.book.two .label{font-size:11.6cqw}
+#readNow{font-size:clamp(17px,1.35vw,26px);padding:.9em 1.52em;box-shadow:0 5px 0 #8063c4}
+#readNow:hover{box-shadow:0 8px 0 #8063c4}
+.ornaments{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.ornaments svg{position:absolute}
+.planet{width:15%;right:5%;top:34%;transform:rotate(-9deg)}
+.starsL{left:4%;width:17%;top:28%}
+.starsR{right:8%;width:14%;bottom:13%}
+.note{position:absolute;left:6.2%;top:54%;font:700 3.05vw/.97 P,cursive;transform:rotate(-9deg);letter-spacing:-.05em}
+.note svg{position:static;width:78%;margin:.27em auto}
+#hero::after{content:"";position:absolute;inset:auto 0 -1px;height:23px;background:radial-gradient(32px 21px at center bottom,var(--milk) 99%,transparent) repeat-x;background-size:58px 24px}
+main>section:not(#hero){padding:var(--top) var(--edge)}
+#catalog>.between{gap:26px;flex-wrap:wrap;margin-bottom:3.8vw}
+.filters{flex-wrap:wrap;gap:8px}
+.filters button{border:1.6px solid var(--ink);font-size:clamp(15px,1.07vw,22px);border-radius:2em;padding:.58em 1.18em}
+.filters [aria-pressed=true]{background:var(--ink);color:var(--milk)}
+.filters button:hover:not([aria-pressed=true]){background:#fae995}
+#list{display:grid;grid-template-columns:repeat(4,1fr);gap:4vw}
+.card{min-width:0}
+.jacket{display:block;width:100%;margin:0 auto 27px;position:relative;transition:transform .22s;filter:drop-shadow(6px 7px 6px #49213527)}
+.jacket:hover{transform:translateY(-6px)}
+.tags{font-weight:700;color:#725266;font-size:.88em;gap:8px;margin-bottom:9px}
+.card p{font-size:.97em;margin:.72em 0 1.25em}
+.save{padding:9px;border:1.6px solid var(--ink);border-radius:50%;justify-content:center;background:var(--milk)}
+.save:hover{background:#fff0a8}
+.save svg{width:22px;height:22px}
+.under{font-weight:700;border-bottom:1.8px solid;padding:5px 0 3px}
+.under:hover{text-decoration:none;color:#883456}
+#match{display:grid;grid-template-columns:1fr 1fr;background:var(--yellow);gap:5vw;align-items:center}
+#match h2{font-size:clamp(43px,5.5vw,125px);line-height:1.04;max-width:7.6em}
+#match p{max-width:23em;margin:1em 0 0;font-size:1.08em}
+.find{position:relative}
+.find>svg{position:absolute;top:-8%;right:4%;width:18%;transform:rotate(18deg)}
+#quiz{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:14px;min-height:270px}
+#quiz button[data-pick]{background:var(--milk);color:var(--ink);display:block;min-width:72%;padding:.86em 1.5em;border:2px solid var(--ink);border-radius:8px;text-align:left;box-shadow:3px 4px 0 var(--ink);transition:transform .2s}
+#quiz button[data-pick]:hover{transform:rotate(-1.2deg)}
+#quiz .under{margin-top:6px}
+#quiz h3{margin-bottom:10px}
+#quiz p{font-size:1em;margin:0 0 .5em}
+#about{text-align:center}
+#about>.brandmark{width:clamp(70px,7vw,140px);aspect-ratio:1;margin:0 auto 1.45em}
+#about>p{margin:1.1em auto 1.8em;font:400 clamp(22px,2.05vw,40px)/1.39 L,Georgia,serif;max-width:31em}
+#about details{border-top:1px solid #998c83;max-width:850px;margin:auto;text-align:left}
+#about details:last-child{border-bottom:1px solid #998c83}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;font-weight:700;padding:1.15em 0;align-items:center;gap:16px}
+summary::after{content:"+";font-size:1.6em;line-height:.8}
+details[open] summary::after{content:"−"}
+summary::-webkit-details-marker{display:none}
+details p{padding-bottom:1.35em}
+footer{gap:3vw;flex-wrap:wrap;background:var(--lilac);padding:38px var(--edge);font-size:clamp(15px,1.04vw,21px)}
+footer p{max-width:34em}
+footer>a:last-child{font-weight:700;text-decoration:underline;text-underline-offset:4px}
+dialog{border:2px solid var(--ink);padding:0;max-width:none;max-height:92dvh;color:var(--ink);background:var(--milk);border-radius:18px;box-shadow:6px 7px 0 var(--ink);font-size:17px}
+dialog::backdrop{background:rgba(23,14,57,.64)}
+body:has(dialog[open]){overflow:hidden}
+#reader{width:min(936px,92vw)}
+.tools{position:sticky;top:0;z-index:3;background:var(--milk);border-bottom:1.5px solid var(--ink);padding:11px clamp(14px,2.2vw,30px);gap:15px}
+.tools h2{font-size:clamp(21px,2.3vw,31px)}
+.tools .aside{gap:16px}
+#pin[aria-pressed=true]{color:#7a2649}
+#larger{font:700 19px/1 L,Georgia,serif;letter-spacing:-.08em;min-width:40px;height:40px;border:1.5px solid;border-radius:50%}
+#larger[aria-pressed=true]{background:var(--ink);color:var(--milk);border-color:var(--ink)}
+.x{font-size:31px;width:38px;height:39px;line-height:1}
+.spread{display:grid;grid-template-columns:42% 58%;min-height:510px}
+.illustration{position:relative}
+.illustration img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.story{padding:clamp(23px,3.3vw,43px);display:flex;flex-direction:column}
+.story h3{font-size:32px}
+#excerpt{font:400 18px/1.59 L,Georgia,serif;margin:1em 0 2em}
+#excerpt.large{font-size:22px}
+#excerpt p+p{margin-top:.75em}
+.track{margin-top:auto;gap:14px;flex-wrap:wrap;font-size:16px}
+.track .pill{padding:.68em 1.08em}
+.track button:disabled{color:#746d70;cursor:auto}
+#folio{color:#64536d;font-size:15px}
+#shelf{width:min(630px,92vw)}
+#saved{padding:16px clamp(14px,2.5vw,32px) 26px}
+#saved article{display:grid;align-items:center;gap:16px;grid-template-columns:74px 1fr auto;padding:16px 0;border-bottom:1px solid #beb0a2}
+#saved article h3{font-size:23px}
+#saved article img{width:100%;border-radius:6px}
+#saved p{margin:.8em 0 1.05em}
+#saved>a{margin-top:1.2em}
+@media(max-width:1040px){
+#list{grid-template-columns:repeat(2,1fr);gap:48px 7vw}
+.card h3{font-size:28px}
+.card .jacket{width:88%}
+#catalog>.between{margin-bottom:42px}
+.find>svg{width:16%}
+footer p{width:38%}
+}
+@media(max-width:850px){
+nav{gap:16px}
+header{font-size:15px}
+.brand{font-size:27px}
+#shelfOpen{padding:.6em .9em}
+.books{width:72vw;height:31.4vw;margin-bottom:3vw}
+.planet{width:13%;right:3%}
+.starsL{left:1%;width:15%}
+.starsR{right:2%}
+.note{left:2.9%;font-size:3.1vw}
+#quiz button[data-pick]{min-width:95%}
+}
+@media(max-width:740px){
+header{padding-block:14px}
+#burger{display:grid;width:40px;height:40px;place-content:center;gap:5px;margin-left:11px}
+#burger::before,#burger::after,#burger span{content:'';height:2px;width:24px;background:var(--ink)}
+#burger[aria-expanded=true] span{visibility:hidden}
+#burger[aria-expanded=true]::before{transform:translateY(7px) rotate(45deg)}
+#burger[aria-expanded=true]::after{transform:translateY(-7px) rotate(-45deg)}
+nav{display:none}nav.open{display:grid;position:absolute;inset:100% 0 auto;gap:0;background:var(--lilac);padding:0 var(--edge) 20px;border-bottom:2px solid var(--ink)}
+nav a{border-top:1px solid #81759c;padding:13px 0;font-size:17px}
+#shelfOpen{margin-left:auto}
+.books{width:84vw;height:36.6vw;margin-bottom:6vw}
+.note{display:none}
+.planet{width:14%;right:1%;top:27%}
+.starsL{left:1%;top:24%}
+.starsR{bottom:9%}
+h1{font-size:9.05vw;margin:.18em auto .6em}
+#match{grid-template-columns:1fr;gap:28px}
+#match p{max-width:31em}
+#match h2{max-width:9em}
+.find>svg{width:16%;max-width:85px}
+#quiz{min-height:0}
+#quiz button[data-pick]{width:100%}
+footer{align-items:flex-start;flex-direction:column;gap:22px}
+footer p{width:auto}
+.spread{grid-template-columns:1fr;min-height:0}
+.illustration{max-height:185px;height:31vw}
+.illustration img{object-position:50% 45%}
+.tools{gap:7px;padding-block:9px}
+.tools .aside{gap:8px}
+.tools #pin{font-size:15px}
+}
+@media(max-width:560px){
+header{padding-block:12px}
+#shelfOpen{font-size:14px;padding:.55em .9em}
+#hero{padding:23px 0 60px}
+.eyebrow{font-size:clamp(11px,2.82vw,14px);gap:.6em;letter-spacing:.09em}
+h1{font-size:12.3vw;line-height:1.025;margin:.25em auto .78em;max-width:95%;text-wrap:balance}
+h1 span{display:block}
+.books{width:122vw;height:53.4vw;left:-11vw;margin:0 0 10.6vw}
+.books button:first-child{left:12%;transform:rotate(-11deg)}
+.books button:last-child{right:12%;transform:rotate(11deg)}
+.planet{width:18%;right:2%;top:27%}
+.starsL{top:24%;width:21%}
+.starsR{display:none}
+#readNow{font-size:16px;padding:.95em 1.27em}
+#catalog>.between{gap:18px;margin-bottom:35px}
+.filters{gap:6px}
+.filters button{font-size:14px;padding:.5em .84em}
+#list{gap:35px 5vw}
+.card .jacket{width:98%;margin-bottom:22px}
+.card h3{font-size:clamp(20px,5vw,25px)}
+.card p{font-size:15px;line-height:1.35;margin-bottom:.86em}
+.tags{font-size:13px}
+.line{gap:8px;flex-wrap:wrap}
+.line .under{font-size:15px}
+.save{padding:8px}
+.save svg{width:19px;height:19px}
+#about>p{font-size:20px}
+#excerpt{font-size:17px}
+#excerpt.large{font-size:20px}
+#reader{width:95vw}
+.tools{font-size:15px}
+.tools h2{font-size:20px}
+.tools .aside{gap:5px}
+#larger{min-width:34px;height:34px;font-size:17px}
+.x{width:31px}
+#pin{max-width:65px}
+.story{padding:24px 18px}
+.story h3{font-size:26px}
+.track{gap:6px}
+#saved article{grid-template-columns:60px 1fr auto;gap:12px}
+#saved article h3{font-size:20px}
+}
+@media(max-width:380px){
+.brand{font-size:23px}
+#shelfOpen{padding:.54em .72em;font-size:13px}
+#burger{margin-left:7px;width:30px}
+.eyebrow svg{width:1.6em}
+#list{grid-template-columns:1fr}
+.card h3{font-size:27px}
+.card .jacket{width:77%}
+#saved article{grid-template-columns:1fr auto;gap:8px}
+#saved article img{display:none}
+.track{font-size:15px}
+.track .pill{padding:.65em}
+#folio{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body id="top">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+<symbol id="cat" viewBox="0 0 76 74">
+<path d="M15 44Q5 39 11 9l18 9Q37 16 47 18L66 9Q70 29 62 44Q53 52 38 53Q25 51 15 44Z" fill="currentColor"/>
+<g stroke="currentColor" stroke-linejoin="round" stroke-width="3.4" stroke-linecap="round"><path d="m36 68-30-13 1-15 31 12 30-12 1 15-31 13Z" fill="#ffda4c"/><path d="M38 52v16M4 62l29 10m40-10L44 72M3 30l13 5M3 39l13-1m57-8-13 5m13 4-13-1" fill="none"/></g>
+<g fill="#fff7df"><ellipse cx="25" cy="33" rx="6" ry="7"/><ellipse cx="51" cy="33" rx="6" ry="7"/><path d="m38 43-4-4h8zM38 1q1 8 9 8-8 1-9 9-1-8-9-9 8 0 9-8Z"/></g>
+<g fill="currentColor"><ellipse cx="26" cy="33" rx="2" ry="5"/><ellipse cx="52" cy="33" rx="2" ry="5"/></g>
+</symbol>
+<symbol id="star" viewBox="0 0 44 28"><path fill="currentColor" d="M24 0q1 13 16 14-15 1-16 14Q23 15 8 14 23 13 24 0ZM5 0q0 5 5 5-5 1-5 6Q4 6 0 5q5 0 5-5Z"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 4 13C-3 6 6-1 12 6 18-1 27 6 20 13Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="inherit"/></symbol>
+<symbol id="pages" viewBox="0 0 32 28"><path d="M16 7C12 4 7 3 2 4v18c5-1 10 0 14 3 4-3 9-4 14-3V4c-5-1-10 0-14 3v18M7 10l4 1m-4 4 4 1m10-5 4-1m-4 6 4-1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="planet" viewBox="0 0 160 132">
+<g fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="79" cy="65" r="35" fill="#ffda4c"/><path d="M56 48q22 6 34-12M51 58q26 13 50-15M70 94q30 1 36-21M44 70C-84 150 186 39 112 54M47 61C-83 144 179 73 149 46Q145 38 111 48" /><path d="M130 77q2 17 16 17-14 3-16 17-1-15-16-17 15-1 16-17ZM30 21q0 12 11 12-11 1-11 12 0-11-11-12 11 0 11-12Z" fill="#fff7df"/></g>
+<g fill="currentColor"><circle cx="40" cy="116" r="2.5"/><circle cx="116" cy="11" r="2.8"/><circle cx="6" cy="55" r="2.7"/></g></symbol>
+</defs>
+</svg>
+<header>
+<a href="#top" class="brand"><svg aria-hidden="true"><use href="#cat"/></svg>Котопись</a>
+<nav id="nav"><a href="#catalog">Книги</a><a href="#match">Что почитать?</a><a href="#about">Издательство</a></nav>
+<button id="shelfOpen" class="pill" aria-haspopup="dialog"><svg aria-hidden="true" fill="none"><use href="#heart"/></svg>Моя полка <span id="total">0</span></button>
+<button id="burger" aria-label="Меню" aria-expanded="false" aria-controls="nav"><span></span></button>
+</header>
+<main>
+<section id="hero">
+<div class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg>Независимое издательство<svg style="transform:scaleX(-1)" aria-hidden="true"><use href="#star"/></svg></div>
+<h1>Книги, <span>полные чудес</span></h1>
+<div class="books">
+<button data-read="1" aria-label="Читать «Огни чащи»"><span class="book one"><img src="2.webp" alt="Два лисёнка в алых плащах под светящимися грибами"><span class="label">Огни<br>чащи</span></span></button>
+<button data-read="0" aria-label="Читать «Ночную почту»"><span class="book"><img src="1.webp" alt="Почтальон с фонариком на спине огромного синего кота над городом" fetchpriority="high"><span class="label">Ночная<br>почта</span></span></button>
+<button data-read="2" aria-label="Читать «Кита на маяке»"><span class="book two"><img src="3.webp" alt="В облаках плывёт белый кит с маяком на спине"><span class="label">Кит<br>на маяке</span></span></button>
+</div>
+<button id="readNow" class="pill" data-read="0"><svg aria-hidden="true"><use href="#pages"/></svg>Читать «Ночную почту»</button>
+<div class="ornaments" aria-hidden="true">
+<svg viewBox="0 0 160 132" class="planet"><use href="#planet"/></svg>
+<svg viewBox="0 0 160 150" class="starsL">
+<g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"><path d="M88 20q0 39 32 41-32 1-32 39-2-38-33-39 31-2 33-41Z" fill="#ffda4c"/><path d="M39 83q0 17 15 19-15 0-15 18-1-18-14-18 13-2 14-19Z" fill="#fff7df"/>
+<path d="m53 26 10 11M39 42l13 6m74 40-10-8m1 17-9-10" fill="none"/></g><g fill="currentColor"><circle cx="24" cy="62" r="2.3"/><circle cx="82" cy="119" r="3"/><circle cx="133" cy="43" r="2"/><path d="M52 0q0 8 8 8-8 0-8 8-1-8-8-8 7 0 8-8Z"/></g>
+</svg>
+<svg viewBox="0 0 189 135" class="starsR"><g stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none">
+<path d="M7 118q112 4 98-63c-10-34-56 6-1 11q25 1 38-16" stroke-dasharray="5 8"/>
+<path d="m149 8 6 19 21-1-17 13 7 19-17-12-16 12 6-19-17-13 21 1z" stroke-linejoin="round" fill="#ffda4c"/><path d="M105 13 119 2M181 64l-8-8M73 99l13 13"/></g></svg>
+<div class="note">Загляните<br>внутрь!<svg viewBox="0 0 150 19"><path d="M2 12Q77-4 148 10Q71 2 32 17" stroke="currentColor" stroke-linecap="round" stroke-width="3" fill="none"/></svg></div>
+</div>
+</section>
+<section id="catalog">
+<div class="between"><h2>Все книги</h2>
+<div class="filters" role="group" aria-label="Форма книги"><button data-kind="all" aria-pressed="true">Все</button><button data-kind="comic" aria-pressed="false">Графические романы</button><button data-kind="tale" aria-pressed="false">Сказки</button><button data-kind="novel" aria-pressed="false">Повести</button></div>
+</div>
+<div id="list"></div>
+</section>
+<section id="match">
+<div class="find"><h2>Что сегодня почитать?</h2><svg viewBox="0 0 60 72" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3"><path d="M5 16q11-8 24 1 13-9 26-1v40q-12-7-26 1-13-8-24-1Z" fill="#fff7df"/><path d="M29 17v40M11 25q5-3 13 0m-13 8q5-3 13 0m-13 8q5-3 13 0m28-2q-7-3-13 0m13 7q-7-3-13 0"/><path d="M38 5h8v26l-4-4-4 4Z" fill="#fd835b"/></g></svg><p>Сделайте два выбора, а мы найдём историю под настроение.</p></div>
+<div id="quiz" aria-live="polite"></div>
+</section>
+<section id="about">
+<svg class="brandmark" aria-hidden="true"><use href="#cat"/></svg>
+<h2>О «Котописи»</h2>
+<p>Мы издаём рисованные истории. В нашей мастерской художник и автор работают рядом с первого наброска. Иногда одна крошечная деталь на полях меняет весь сюжет.</p>
+<details><summary>С чего начинать знакомство?</summary><p>Для чтения вслух подойдут «Огни чащи». Тем, кто любит искать подсказки в рисунках, советуем «Ночную почту» или «Медное крыло». Если хочется тихой истории на несколько вечеров, попробуйте «Кита на маяке».</p></details>
+<details><summary>Как устроена моя полка?</summary><p>Нажмите на сердечко у книги. Список и последняя открытая страница отрывка останутся в этом браузере, если разрешено локальное хранение данных. Регистрация не нужна.</p></details>
+</section>
+</main>
+<footer><a href="#top" class="brand"><svg aria-hidden="true"><use href="#cat"/></svg>Котопись</a><p>Демонстрационный сайт вымышленного издательства. Книги придуманы для проекта, доступны только отрывки.</p><a href="../" target="_top">Портфолио Mk_Im</a></footer>
+<dialog id="reader" aria-labelledby="bookTitle">
+<div class="tools"><h2 id="bookTitle"></h2><div class="aside"><button id="pin" aria-pressed="false">На полку</button><button id="larger" aria-label="Увеличенный шрифт" aria-pressed="false">Аа</button><button id="finish" class="x" aria-label="Закрыть книгу" autofocus>×</button></div></div>
+<div class="spread"><div class="illustration"><img src="1.webp" id="art" alt=""></div>
+<div class="story"><h3 id="chapter"></h3><div id="excerpt" aria-live="polite"></div>
+<div class="track"><button id="back">Назад</button><span id="folio"></span><button class="pill" id="advance">Дальше</button></div>
+</div></div>
+</dialog>
+<dialog id="shelf" aria-labelledby="shelfTitle">
+<div class="tools"><h2 id="shelfTitle">Моя полка</h2><button class="x" id="shelfClose" aria-label="Закрыть полку" autofocus>×</button></div>
+<div id="saved"></div>
+</dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const all=s=>[...document.querySelectorAll(s)];
+const books=[
+{title:'Ночная почта',cover:'Ночная<br>почта',type:'comic',kind:'Графический роман',tag:'',alt:'Девочка-почтальон верхом на синем коте с жёлтыми глазами летит над городом.',
+blurb:'Каждую ночь Ася развозит сны. Сегодня одно письмо пришло без адреса.',chapter:'Без обратного адреса',
+pages:[
+['В двенадцать часов на крыше почтамта зазвонил колокольчик. Из трубы показалось мохнатое синее ухо. За ним второе.','— Ты опоздал на целую звезду, — сказала Ася.','Кот открыл один глаз. На самой его глубине, точно в полированном медном тазу, отразился город. В окне у старой мельницы всё ещё горел свет.'],
+['— Тридцать два хороших сна, семь отличных и один про зубы, — доложила Ася. — А вот это я даже не знаю, куда положить.','На дне сумки шевелился лиловый конверт. Марка на нём была наклеена изнутри.','Ася поднесла конверт к фонарю. На просвет удалось разобрать всего три слова. «Тому, кто ждёт».'],
+['Ветер на высоте пах горячим хлебом. Они пролетели над пустой площадью, нырнули под мост и очутились как раз перед мельницей.','Ася приподнялась на цыпочки и заглянула в окно. За столом сидела старушка и пришивала к ночному небу звезду.','— Доброй ночи, — сказала она. — Я уж думала, вы не успеете до рассвета.']
+]},
+{title:'Огни чащи',cover:'Огни<br>чащи',type:'tale',kind:'Сказка',tag:'one',alt:'Два маленьких лиса в плащах остановились на лесной тропинке.',
+blurb:'Два лисёнка ищут потерявшуюся тропинку в лесу светящихся грибов.',chapter:'Тихий огонёк',
+pages:[
+['Младший лисёнок умел свистеть сквозь зубы, устраивать чаепития на пнях и терять дорогу. Сегодня он потерял её прямо под ногами.','— Я только на минутку отвернулся! — оправдывался он.','Старшая сестра вздохнула. Там, где раньше вилась тропинка, густо росла зелёная щётка папоротника.'],
+['На счастье, в это время из-под листьев стали выглядывать грибы. К вечеру они зажигали в шляпках маленькие лампы.','— Господин Гриб, вы случайно не видели, куда подевалась наша дорога?','Гриб поднял шляпу. Под ней, свернувшись в три оборота, дремала тонкая жёлтая тропинка.'],
+['— Устала, бедняжка, — шепнул Гриб. — Утром по ней топало целое стадо кабанов.','Лисята молча сели рядом. Сестра разлила по чашкам чай, а брат прикрыл тропинку уголком своего плаща.','Давно пора было кому-нибудь позаботиться о дороге домой.']
+]},
+{title:'Кит на маяке',cover:'Кит<br>на маяке',type:'novel',kind:'Повесть',tag:'two',alt:'Маяк светится на спине огромного белого кита над розовыми облаками.',
+blurb:'Смотритель маяка просыпается в облаках и учится прокладывать курс по пению птиц.',chapter:'Утро выше гор',
+pages:[
+['Первым делом смотритель заметил, что чайная ложка сползает со стола. Он поймал её у самого края и поставил в стакан. Через минуту к краю двинулся стакан.','Такого на острове ещё не бывало. Смотритель открыл ставни, выглянул наружу и увидел под собой аккуратную верхушку горы.'],
+['Ни моря, ни кораблей. Только персиковый туман да косяк взволнованных гусей вровень с окном.','Смотритель поднялся на галерею, обхватил перила обеими руками и посмотрел вниз. Большой белый кит лежал у него под ногами. Из левой ноздри кита торчал полосатый носок.'],
+['Носок смотритель узнал сразу. В прошлый четверг его сдуло с бельевой верёвки.','— Позвольте, — сказал он и потянул за пятку.','Кит чихнул с таким облегчением, что с гор посыпался снег. Потом наклонил голову к востоку, где за облаками проступала ещё одна белая спина. На ней тоже горел маяк.']
+]},
+{title:'Медное крыло',cover:'Медное<br>крыло',type:'comic',kind:'Графический роман',tag:'',alt:'Девушка в оранжевом костюме летит над городом на механической птице.',
+blurb:'Механик Рута и её железная птица вступают в гонку над крышами столицы.',chapter:'На стартовой башне',
+pages:[
+['До старта оставалось восемь минут. У Руты имелись отвёртка, половина бутерброда и тяжёлое подозрение, что с левой стороны её машины чего-то не хватает.','— Крыла, — подсказал судья. — На вашем месте я бы начал с него.','Он заглянул в список участников и поставил возле её имени крошечный вопросительный знак.'],
+['Крыло обнаружилось через две минуты. Оно парило над часовой башней в стайке голубей и, судя по всему, было страшно собой довольно.','Рута громко свистнула. Голуби повернули к набережной. Крыло сделало вид, будто ничего не слышало.','Пришлось пожертвовать бутербродом.'],
+['Едва шестерёнки на плече встали на место, как над городом ударил гонг. Двенадцать машин сорвались с башни. Зрители ахнули.','— А мы? — спросила Рута.','Птица вытянула шею и тихонько щёлкнула клювом. Из-под левого крыла, прямо из гнезда разноцветных проводов, высунулась крошечная голубиная голова.']
+]}
+];
+const reader=$('#reader'),shelf=$('#shelf'),burger=$('#burger'),nav=$('#nav');
+let current=0,kind='all',saved=new Set(),position=[0,0,0,0];
+const key='kotopis.shelf.1';
+try{
+const stored=JSON.parse(localStorage.getItem(key)||'{}');
+if(Array.isArray(stored.saved))saved=new Set(stored.saved.filter(i=>Number.isInteger(i)&&!!books[i]));
+if(Array.isArray(stored.position))position=position.map((v,i)=>Number.isInteger(stored.position[i])&&books[i].pages[stored.position[i]]?stored.position[i]:0);
+}catch{}
+function keep(){try{localStorage.setItem(key,JSON.stringify({saved:[...saved],position}))}catch{}}
+function toggleMenu(show){burger.setAttribute('aria-expanded',show);nav.classList.toggle('open',show)}
+burger.onclick=()=>toggleMenu(!nav.classList.contains('open'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggleMenu(false);burger.focus()}});
+function jacket(id){const b=books[id];return '<span class="book '+b.tag+'"><img loading="lazy" src="'+(id+1)+'.webp" alt=""><span class="label">'+b.cover+'</span></span>'}
+function heart(i){return '<button class="save" data-save="'+i+'" aria-pressed="false"><svg fill="none" aria-hidden="true"><use href="#heart"/></svg></button>'}
+function sync(){
+$('#total').textContent=saved.size;$('#shelfOpen').classList.toggle('has',saved.size>0);
+$('#pin').textContent=saved.has(current)?'На полке':'На полку';
+$('#pin').setAttribute('aria-pressed',saved.has(current));
+$('#pin').setAttribute('aria-label',saved.has(current)?'Убрать с полки':'Добавить на полку');
+all('[data-save]').forEach(btn=>{
+const id=Number(btn.dataset.save),on=saved.has(id);
+btn.setAttribute('aria-label',(on?'Убрать с полки':'На полку')+' — «'+books[id].title+'»');
+btn.setAttribute('aria-pressed',on)
+})
+}
+function catalogue(){
+all('[data-kind]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.kind===kind));
+$('#list').innerHTML=books.map((b,i)=>{
+if(kind!=='all'&&b.type!==kind)return '';
+return '<article class="card"><button class="jacket" data-read="'+i+'" aria-label="Открыть «'+b.title+'»">'+jacket(i)+'</button><div class="tags">'+b.kind+'</div><h3>'+b.title+'</h3><p>'+b.blurb+'</p><div class="line"><button data-read="'+i+'" class="under">Читать</button>'+heart(i)+'</div></article>'
+}).join('');sync()
+}
+function drawShelf(){
+$('#saved').innerHTML=(saved.size?[...saved].map(i=>'<article><img src="'+(i+1)+'.webp" alt=""><div><h3>'+books[i].title+'</h3><button class="under" data-read="'+i+'">'+(position[i]?'Продолжить · стр. '+(position[i]+1):'Читать')+'</button></div>'+heart(i)+'</article>').join(''):'<p>На полке ещё пусто. Сохраните первую историю сердечком под книгой.</p>')+'<a class="pill" href="#catalog">Смотреть все книги</a>';sync()
+}
+function saveBook(id){
+if(saved.has(id))saved.delete(id);else saved.add(id);
+if(shelf.open){drawShelf();($('#saved [data-save]')||$('#saved a')).focus()}else sync();keep()
+}
+function turn(page){
+const book=books[current];
+position[current]=page;
+$('#excerpt').innerHTML=book.pages[page].map(paragraph=>'<p>'+paragraph+'</p>').join('');
+$('#chapter').textContent=book.chapter;
+$('#folio').textContent=(page+1)+' из '+book.pages.length;
+$('#advance').textContent=page===book.pages.length-1?'Закрыть':'Дальше';
+$('#back').disabled=!page;reader.scrollTop=0;keep()
+}
+function readBook(id){
+if(shelf.open)shelf.close();
+current=id;
+$('#bookTitle').textContent=books[id].title;
+$('#art').src=(id+1)+'.webp';$('#art').alt=books[id].alt;
+sync();turn(position[id]);reader.showModal();reader.scrollTop=0
+}
+$('#finish').onclick=()=>reader.close();
+$('#pin').onclick=()=>saveBook(current);
+$('#larger').onclick=()=>$('#larger').setAttribute('aria-pressed',$('#excerpt').classList.toggle('large'));
+$('#back').onclick=()=>turn(Math.max(0,position[current]-1));
+$('#advance').onclick=()=>position[current]===books[current].pages.length-1?reader.close():turn(position[current]+1);
+$('#shelfOpen').onclick=()=>{drawShelf();shelf.showModal();shelf.scrollTop=0};
+$('#shelfClose').onclick=()=>shelf.close();
+$('#saved').onclick=e=>{if(e.target.closest('a')){shelf.close();kind='all';catalogue()}};
+function quiz(step='root',focus=false){
+const q=$('#quiz');
+const path={
+root:['Чего хочется прямо сейчас?','calm','Выдохнуть и замедлиться','rush','Отправиться в приключение'],
+calm:['Где будет уютнее?','1','Под грибом в тёплом лесу','2','На маяке над облаками'],
+rush:['На чём полетим?','0','На коте под луной','3','На механической птице']
+}[step];
+if(path)q.innerHTML='<h3>'+path[0]+'</h3><button data-pick="'+path[1]+'">'+path[2]+'</button><button data-pick="'+path[3]+'">'+path[4]+'</button>'+(step==='root'?'':'<button class="under" data-pick="root">Сначала</button>');
+else{const b=books[Number(step)];q.innerHTML='<h3>'+b.title+'</h3><p>'+b.blurb+'</p><button class="pill" data-read="'+step+'">Читать отрывок</button><button class="under" data-pick="root">Подобрать ещё</button>'}
+if(focus)q.querySelector('button').focus({preventScroll:true})
+}
+document.addEventListener('click',e=>{
+if(!e.target.closest('#burger'))toggleMenu(false);
+const b=e.target.closest('[data-read],[data-save],[data-kind],[data-pick]');if(!b)return;
+if(b.hasAttribute('data-read'))readBook(Number(b.dataset.read));
+if(b.hasAttribute('data-save'))saveBook(Number(b.dataset.save));
+if(b.hasAttribute('data-kind')){kind=b.dataset.kind;catalogue()}
+if(b.hasAttribute('data-pick'))quiz(b.dataset.pick,true);
+});
+catalogue();quiz();
+</script>
+</body>
+</html>

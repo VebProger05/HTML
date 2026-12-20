@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f4ed">
+<title>Склон — походы по горам России</title>
+<link rel="preload" href="../fonts/oswald-b.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="hero.webp" as="image">
+<style>
+@font-face{font-family:RidgeFallback;src:local("Arial Bold"),local("Liberation Sans Bold"),local("Roboto Bold"),local("DejaVu Sans Bold");size-adjust:73%;font-weight:700}
+@font-face{font-family:Ridge;src:url(../fonts/oswald-b.woff);font-weight:700;font-display:swap}
+@font-face{font-family:Track;src:url(../fonts/plex.woff);font-display:swap}
+@font-face{font-family:Track;src:url(../fonts/plex-b.woff);font-weight:700;font-display:swap}
+:root{--paper:#f5f4ed;--black:#181c1b;--orange:#f65114;--red:#cf3905;--rule:#bcbdaf;--faint:#e6e7db;--small:14px;--pad:4.5vw;background:var(--paper);color:var(--black);font:17px/1.48 Track,Arial,sans-serif}
+*{box-sizing:border-box}
+body,p,h1,h2,h3,h4,dd,dl,figure,ul{margin:0}
+button,select,input,summary,a{color:inherit;font:inherit;cursor:pointer}
+button{border:0;border-radius:0;padding:0;background:none}
+a{text-decoration:none}
+:focus-visible{outline:3px solid #007cb6;outline-offset:4px}
+svg,img{display:block}
+img{width:100%;object-fit:cover}
+[hidden]{display:none!important}
+.page{max-width:2000px;margin:auto}
+.wrap{margin-inline:var(--pad)}
+.block{padding-block:clamp(66px,7vw,126px)}
+h1,h2,h3,.logo,.weight{font:700 clamp(52px,6.6vw,118px)/1.04 Ridge,RidgeFallback,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.037em}
+h2{margin-bottom:40px}
+h3{font-size:clamp(36px,3.8vw,68px)}
+.tag,.action,.packlink{display:inline-flex;align-items:center;font-size:var(--small);font-weight:700;letter-spacing:.065em;text-transform:uppercase}
+.action{background:var(--black);color:white;padding:19px 27px;letter-spacing:.055em;justify-content:center;gap:18px;min-height:58px;transition:background .15s,color .15s}
+.action:hover{background:var(--orange);color:var(--black)}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad);border-bottom:1.5px solid;height:86px;position:relative;gap:26px}
+.logo{font-size:37px;display:flex;align-items:center;gap:10px;letter-spacing:-.055em}
+.logo svg{width:60px;fill:var(--orange)}
+nav{display:flex;align-items:center;gap:clamp(22px,3vw,60px);font-size:16px}
+nav a:hover,footer a:hover{text-decoration:underline;text-underline-offset:4px}
+.packlink{gap:12px}
+.packlink span{padding:4px 9px;color:white;background:var(--black);font-size:13px;min-width:49px;text-align:center}
+.packlink:hover span{background:var(--red)}
+#toggle{display:none}
+.hero{display:grid;grid-template-columns:48fr 52fr;border-bottom:1.5px solid}
+.headline{min-height:clamp(600px,calc(100svh - 86px),min(58vw,1040px));display:flex;flex-direction:column;justify-content:center;align-items:start;padding:5vw 0 5.6vw var(--pad);position:relative;isolation:isolate;overflow:hidden}
+.contours{z-index:-1;position:absolute;left:49%;bottom:-8%;width:75%;color:#ced1c2}
+.tag{gap:12px}
+.stripes{display:inline-block;width:32px;height:16px;background:repeating-linear-gradient(-60deg,var(--orange) 0 5px,transparent 5px 9px)}
+h1{font-size:min(10.65vw,212px);line-height:.99;margin:2.5vw 0 2.3vw -.045em;letter-spacing:-.047em}
+h1 span{color:var(--orange);display:block}
+.intro{max-width:min(36ch,85%);font-size:clamp(18px,1.41vw,23px);letter-spacing:-.018em}
+.headline .action{margin-top:35px}
+.hero figure{position:relative;border-left:1.5px solid}
+.hero img{height:100%;position:absolute;object-position:72% center}
+.hero figcaption{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:60px 30px 27px;color:white;font-size:15px;background:linear-gradient(transparent,#111a)}
+.hero figcaption svg{width:25px}
+.sectionhead,.bar,footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:25px}
+.sectionhead{margin-bottom:43px;align-items:flex-end}
+.sectionhead h2{margin:0}
+.filters{display:flex;gap:0;flex-wrap:wrap}
+.filters button{font-weight:700;font-size:15px;padding:11px 19px;border:1px solid;margin:-1px 0 0 -1px}
+.filters button[aria-pressed=true]{background:var(--black);color:white;border-color:var(--black)}
+.filters button:hover{color:#fff;background:var(--red);border-color:var(--red)}
+.trips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5vw}
+.trip{display:flex;flex-direction:column;gap:19px}
+.trip img{aspect-ratio:1.46}
+.trip h3{font-size:clamp(36px,3.6vw,64px)}
+.trip .strip{display:flex;gap:12px;justify-content:space-between;align-items:center;font-size:15px}
+.effort{display:flex;align-items:center;gap:8px}
+.effort svg{width:27px;color:var(--red)}
+.trip p{max-width:47ch}
+.trip .bar{padding-top:18px;border-top:1px solid;margin-top:auto;font-size:20px;font-weight:700;gap:14px}
+.trip .action{padding:13px 19px;min-height:49px}
+.trip .action.chosen:before{content:'✓';font-weight:700}
+.trips.focus{grid-template-columns:1fr}
+.focus .trip{display:grid;grid-template-columns:1fr 1fr;gap:20px 6vw;align-content:center}
+.focus img{grid-column:1;grid-row:span 4;height:100%;max-height:435px}
+.focus .strip{align-self:end}
+.focus .bar{margin-top:0;align-self:start}
+.dark{background:var(--black);color:var(--paper)}
+.routepick{font-size:15px;display:flex;align-items:center;gap:14px}
+.routepick select{border:1px solid #acb1a7;background:var(--black);border-radius:0;padding:11px 17px;font-size:18px}
+.dark h2{font-size:clamp(56px,7.5vw,138px)}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);padding-block:30px;border-top:1px solid #ffffff47;border-bottom:1px solid #ffffff47;margin-bottom:55px}
+#stats dt{color:#c1c7be;font-size:16px}
+#stats dd{font:700 clamp(29px,3vw,52px) Ridge,sans-serif;color:var(--orange)}
+.routeinfo{display:grid;grid-template-columns:1.3fr 1fr;align-items:start;gap:7%}
+.routeinfo h3{font:700 21px Track,Arial,sans-serif;letter-spacing:-.02em;text-transform:none}
+.chart{display:flex;justify-content:space-between;gap:8px;min-height:220px;margin-top:22px;background:repeating-linear-gradient(to top,transparent 0 54px,#ffffff20 54px 55px)}
+.chart button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-width:0;font-size:15px;line-height:1.2}
+.chart span{width:100%;background:#696e67;transition:background .15s}
+.chart button[aria-pressed=true] span,.chart button:hover span{background:var(--orange)}
+.chart b{font-size:14px;font-weight:400}
+.caption{font-size:14px;color:#b7bfb8;margin-top:17px}
+.leg .tag{color:var(--orange);margin-bottom:15px}
+.leg h3{font:700 clamp(34px,3.3vw,54px)/1.09 Ridge,sans-serif;margin-bottom:16px;text-transform:uppercase}
+.leg p{max-width:44ch;color:#e3e4de}
+.leg .action{margin-top:27px;background:var(--orange);color:#171915}
+.leg .action:hover{background:var(--paper)}
+.gear{display:grid;grid-template-columns:1.08fr .92fr;gap:8%;align-items:start}
+.gear h2{margin-bottom:24px}
+.gear p{max-width:47ch}
+.gear .routepick{margin:28px 0 18px}
+.gear select{border-color:var(--black);background:transparent}
+#list{border-top:1px solid}
+#list label{display:flex;cursor:pointer;padding:15px 0;gap:13px;align-items:center;border-bottom:1px solid var(--rule)}
+#list input{width:22px;height:22px;accent-color:var(--black);margin:0;flex:none}
+#list small{margin-left:auto;font-size:15px;white-space:nowrap}
+#list input:checked+span{color:#60655d;text-decoration:line-through}
+.check{padding:clamp(28px,3.4vw,60px);background:var(--faint);border-top:6px solid var(--orange)}
+.check h3{font-size:39px;margin:8px 0 32px}
+.meter{height:14px;background:#cdd0c1;margin:15px 0 26px}
+#progress{display:block;height:100%;background:var(--orange)}
+.weight{font-size:clamp(48px,5vw,80px);margin-bottom:14px}
+.check .action{width:100%;margin:26px 0 14px}
+.fine{font-size:15px;color:#51584f}
+#reset{display:block;text-decoration:underline;font-size:16px;margin-top:24px;text-underline-offset:4px}
+#notice{font-size:16px;font-weight:700;margin-top:12px}
+textarea{width:100%;height:220px;font:16px Track,Arial}
+.faq{border-top:1px solid;display:grid;grid-template-columns:.8fr 1.2fr;gap:5%}
+details{border-bottom:1px solid var(--rule)}
+summary{display:flex;align-items:center;justify-content:space-between;list-style:none;gap:20px;font-size:19px;font-weight:700;padding:19px 0}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:25px}
+details[open] summary:after{content:"−"}
+details p{padding-bottom:25px;max-width:54ch}
+footer .wrap{padding-block:49px}
+footer p{font-size:15px;color:#c6cac3;max-width:53ch}
+@media(min-width:2000px){:root{--pad:90px}}
+@media(max-width:1090px){
+:root{--pad:4vw}nav{gap:20px}header{gap:18px}
+.trip .bar{font-size:18px}.trip .action{font-size:13px;padding:12px 15px;gap:8px}
+.gear,.routeinfo{gap:5%}
+}
+@media(max-width:940px){
+#toggle{display:flex;padding:10px 0 10px 4px}
+header{height:74px}
+nav{display:none}
+nav.open{display:grid;position:absolute;z-index:4;top:100%;left:0;right:0;background:var(--black);color:white;gap:0;padding:15px var(--pad)}
+nav a{padding:10px 0}
+.packlink{margin-left:auto}
+.headline{min-height:530px}
+h1{margin-block:29px}
+.trip .bar{align-items:start;flex-direction:column}
+.trip .action{width:100%}
+.trip .strip{flex-direction:column;align-items:start;gap:6px}
+.trip p{font-size:16px}
+.focus .strip{flex-direction:row;align-items:center}
+.routeinfo,.gear,.faq{grid-template-columns:1fr;gap:45px}
+.leg p,.gear p{max-width:65ch}
+.gear{max-width:710px;margin:auto}
+.faq{gap:0}
+}
+@media(max-width:720px){
+:root{--pad:5.4vw}
+.headline{min-height:auto;padding-block:42px 35px}
+.hero{display:flex;flex-direction:column}
+.hero figure{aspect-ratio:1.58;border-left:0;border-top:1px solid}
+.contours{width:68%;left:53%;bottom:-24%}
+h1{font-size:clamp(74px,20.8vw,126px);margin-block:23px;line-height:1}
+.intro{font-size:17px;max-width:88%}
+.headline .action{margin-top:24px;padding:14px 20px;min-height:51px}
+.hero figcaption{font-size:14px;padding:40px 20px 15px}
+.sectionhead{gap:26px;margin-bottom:32px}
+.trips,.trips.focus{grid-template-columns:1fr;gap:50px}
+.trip,.focus .trip{display:flex;gap:16px}
+.trip .strip,.focus .strip{flex-direction:row;align-items:center;justify-content:space-between;align-self:stretch}
+.trip .bar,.focus .bar{flex-direction:row;justify-content:space-between;align-items:center;align-self:stretch}
+.trip .action{width:auto;min-height:45px}
+.trip h3{font-size:42px}
+.trip img,.focus img{height:auto;aspect-ratio:1.53}
+.trip p{max-width:100%;font-size:17px}
+.filters{width:100%;display:grid;grid-template-columns:repeat(2,1fr)}
+.filters button{padding:13px 4px;font-size:14px}
+#stats{grid-template-columns:repeat(2,1fr);gap:20px;margin-bottom:36px;padding-block:22px}
+#stats dt{font-size:15px}#stats dd{font-size:32px}
+.chart{gap:5px}.chart button{font-size:14px}.chart b{font-size:13px}
+.routeinfo{gap:38px}
+.logo{font-size:29px;gap:6px}
+.logo svg{width:44px}
+header{height:68px;gap:18px}
+.packlink{gap:8px;font-size:13px;letter-spacing:0}
+.packlink svg{display:none}
+.packlink span{min-width:40px;font-size:13px;padding:4px 6px}
+.tag{font-size:13px}
+.block{padding-block:56px}
+h2,.dark h2{font-size:clamp(42px,10.6vw,68px)}
+.gear .routepick,.routepick{justify-content:space-between;width:100%}
+.routepick select{font-size:16px}
+#list label{font-size:16px}
+.check{padding:28px 23px}
+.check .action{padding:17px 15px;font-size:13px}
+.faq h2{margin-bottom:15px}
+summary{font-size:17px}
+footer .wrap{align-items:start;flex-direction:column}
+}
+@media(max-width:385px){
+.logo{font-size:27px}.logo svg{width:38px}
+header{gap:13px}.packlink{font-size:12px}
+.tag{font-size:12px;gap:9px}
+.chart b{font-size:12px}
+.trip .strip{font-size:14px}
+}
+</style>
+</head>
+<body id="top">
+<div class="page">
+<header>
+<a href="#top" class="logo"><svg viewBox="0 0 68 45" aria-hidden="true"><path d="M0 42L23 7L29 16L12 42ZM18 42L44 2L68 42H54L44 24L32 42Z"/></svg>Склон</a>
+<nav id="nav" aria-label="Разделы"><a href="#hikes">Походы</a><a href="#trail">Профиль тропы</a><a href="#gear">Снаряжение</a><a href="#faq">Вопросы</a></nav>
+<a href="#gear" class="packlink"><svg aria-hidden="true" width="23" height="26" viewBox="0 0 24 28" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M9 5V2H15V5M3 12Q3 5 10 5H14Q21 5 21 12V25H3ZM3 16H21M10 16V19"/></svg>Рюкзак <span id="counter">0/8</span></a>
+<button id="toggle" aria-label="Меню" aria-expanded="false" aria-controls="nav"><svg width="25" height="21" aria-hidden="true" stroke="currentColor" stroke-width="2"><path d="M0 2H25M0 10H25M0 18H25"/></svg></button>
+</header>
+<main>
+<section class="hero" aria-label="Походы по России">
+<div class="headline">
+<svg aria-hidden="true" class="contours" viewBox="0 0 600 640" fill="none" stroke="currentColor" stroke-width="1.25">
+<defs><path id="loop" d="M0 330C-126 301-82 162-219 105S-403-66-197-111S-196-381 40-295S126-81 245-6S458 113 223 179S158 372 0 330Z"/></defs>
+<g transform="translate(355 360) rotate(-30)">
+<use href="#loop" transform="scale(1.36)"/><use href="#loop" transform="scale(1.29)"/><use href="#loop" transform="scale(1.22)"/><use href="#loop" transform="scale(1.15)"/><use href="#loop" transform="scale(1.08)"/><use href="#loop"/><use href="#loop" transform="scale(.92)"/><use href="#loop" transform="scale(.84)"/><use href="#loop" transform="scale(.76)"/><use href="#loop" transform="scale(.68)"/><use href="#loop" transform="scale(.60)"/><use href="#loop" transform="scale(.52)"/><use href="#loop" transform="scale(.44)"/><use href="#loop" transform="scale(.36)"/><use href="#loop" transform="scale(.28)"/><use href="#loop" transform="scale(.20)"/><use href="#loop" transform="scale(.12)"/>
+</g></svg>
+<p class="tag"><span class="stripes"></span>Походы по горам России</p>
+<h1>Выше <span>облаков</span></h1>
+<p class="intro">От альпийских лугов Кавказа до&nbsp;вулканов Камчатки. Идём небольшой группой с&nbsp;гидом.</p>
+<a class="action" href="#hikes">Выбрать поход</a>
+</div>
+<figure>
+<img src="hero.webp" alt="Путешественник в яркой куртке на хребте перед заснеженными вершинами">
+<figcaption><svg viewBox="0 0 28 23" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M2 20L11 3L20 20ZM16 12L20 6L27 20H19M7 11L11 13L14 10"/></svg>Большой Кавказ</figcaption>
+</figure>
+</section>
+<section class="wrap block" id="hikes">
+<div class="sectionhead">
+<h2>Куда идём?</h2>
+<div class="filters" role="group" aria-label="Фильтр по сложности">
+<button aria-pressed="true">Все походы</button><button aria-pressed="false">Лёгкие</button><button aria-pressed="false">Средние</button><button aria-pressed="false">Сложные</button>
+</div>
+</div>
+<div class="trips" aria-live="polite">
+<article class="trip">
+<img src="caucasus.webp" alt="Два туриста на зелёных склонах Кавказа" loading="lazy">
+<div class="strip"><span class="effort"><svg viewBox="0 0 29 18" aria-hidden="true" fill="currentColor"><path d="M0 12H7V18H0Z"/><path fill="#c3c4bb" d="M10 6H17V18H10ZM20 0H27V18H20Z"/></svg>Лёгкий</span>3 дня · 24 км</div>
+<h3>Кавказ</h3>
+<p>Луга Архыза, сосновый лес и тропа к водопадам. Ходим налегке, к вечеру возвращаемся в гостевой дом.</p>
+<div class="bar">24 900 ₽<a class="action" href="#trail" aria-label="Маршрут по Кавказу">Маршрут</a></div>
+</article>
+<article class="trip">
+<img src="altai.webp" alt="Оранжевые палатки на берегу горного озера на Алтае" loading="lazy">
+<div class="strip"><span class="effort"><svg viewBox="0 0 29 18" aria-hidden="true" fill="currentColor"><path d="M0 12H7V18H0ZM10 6H17V18H10Z"/><path fill="#c3c4bb" d="M20 0H27V18H20Z"/></svg>Средний</span>5 дней · 52 км</div>
+<h3>Алтай</h3>
+<p>Ледниковые озёра и кедровые рощи. Ставим лагерь у воды, а на рассвете идём за видом с перевала.</p>
+<div class="bar">43 500 ₽<a class="action" href="#trail" aria-label="Маршрут по Алтаю">Маршрут</a></div>
+</article>
+<article class="trip">
+<img src="volcano.webp" alt="Группа на тропе у подножия вулкана на Камчатке" loading="lazy">
+<div class="strip"><span class="effort"><svg viewBox="0 0 29 18" aria-hidden="true" fill="currentColor"><path d="M0 12H7V18H0ZM10 6H17V18H10ZM20 0H27V18H20Z"/></svg>Сложный</span>6 дней · 69 км</div>
+<h3>Камчатка</h3>
+<p>Вулканические плато и чёрные поля застывшей лавы. Длинные переходы с рюкзаком, ночёвки в палатках.</p>
+<div class="bar">69 800 ₽<a class="action" href="#trail" aria-label="Маршрут по Камчатке">Маршрут</a></div>
+</article>
+</div>
+</section>
+<section class="dark block" id="trail">
+<div class="wrap">
+<div class="sectionhead">
+<h2 id="destination">Кавказ</h2>
+<label class="routepick">Маршрут<select id="route"><option value="0">Кавказ</option><option value="1">Алтай</option><option value="2">Камчатка</option></select></label>
+</div>
+<dl id="stats">
+<div><dt>В пути</dt><dd id="duration"></dd></div>
+<div><dt>Дистанция</dt><dd id="distance"></dd></div>
+<div><dt>Набор высоты</dt><dd id="ascent"></dd></div>
+<div><dt>За участника</dt><dd id="cost"></dd></div>
+</dl>
+<div class="routeinfo">
+<div><h3>Набор высоты по дням, м</h3><div class="chart" id="stages" role="group" aria-label="Выбрать день"></div><p class="caption">Нажмите на столбец, чтобы посмотреть переход.</p></div>
+<div class="leg" aria-live="polite"><div class="tag" id="stage"></div><h3 id="place"></h3><p id="detail"></p><a class="action" href="#gear">Собрать рюкзак</a></div>
+</div>
+</div>
+</section>
+<section id="gear" class="wrap block">
+<div class="gear"><div>
+<h2>Сборы</h2>
+<p>Отмечайте вещи по мере сборов. Для каждого похода на этом устройстве хранится отдельный список.</p>
+<label class="routepick">Список для похода<select id="pack"><option value="0">Кавказ</option><option value="1">Алтай</option><option value="2">Камчатка</option></select></label>
+<div id="list"></div>
+</div>
+<aside class="check">
+<p class="tag"><span class="stripes"></span>Мой рюкзак</p>
+<h3 id="gearTitle"></h3>
+<div aria-live="polite">
+<div id="completed"></div>
+<div class="meter"><span id="progress"></span></div>
+<div class="weight" id="weight"></div>
+</div>
+<p id="estimate"></p>
+<button class="action" id="copy">Скопировать план</button>
+<p class="fine">Демо-план без записи в группу. Вес ориентировочный. Список неполный, точный состав снаряжения определяет гид перед выходом.</p>
+<p id="notice" role="status"></p>
+<textarea id="manual" hidden readonly aria-label="План и список вещей"></textarea>
+<button id="reset">Снять отметки</button>
+</aside></div>
+</section>
+<section class="wrap block faq" id="faq">
+<h2>До старта</h2>
+<div>
+<details><summary>Как выбрать сложность?</summary><p>Сравните длину переходов и набор высоты по дням. Для первого похода есть программа на Кавказе без тяжёлых рюкзаков. На Алтай и Камчатку мы идём с палатками, а самые длинные переходы ждут на вулканических плато.</p></details>
+<details><summary>Что входит в стоимость?</summary><p>Работа гида, переезды между точкой сбора и началом тропы, проживание по программе, общее походное снаряжение и питание на маршруте. Билеты до места сбора и личное снаряжение оплачиваются отдельно.</p></details>
+<details><summary>Можно ли поехать одному?</summary><p>Да, собираем небольшие группы до восьми участников. Перед выездом знакомимся, обсуждаем маршрут и распределяем общее снаряжение.</p></details>
+<details><summary>Когда проходят походы?</summary><p>На Кавказ выходим с июня по сентябрь. Походы на Алтай планируем на июль и август, на Камчатку — на август. Гид может изменить порядок переходов по погоде.</p></details>
+</div>
+</section>
+</main>
+<footer class="dark"><div class="wrap"><a class="logo" href="#top">Склон</a><p>Демонстрационный сайт вымышленного клуба. Программы условные и не предназначены для навигации. Запись и оплата недоступны.</p><a href="../" target="_top">Портфолио Mk_Im</a></div></footer>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const hikes=[
+{name:'Кавказ',price:24900,days:[
+['Долина реки',6,240,'Знакомимся в Архызе, оставляем вещи в доме. После обеда идём по сосновому лесу к берегу и устраиваем первый привал.'],
+['Тропа водопадов',10,530,'Вдоль ручья поднимаемся к каскаду водопадов. Обедаем у подножия скал и возвращаемся в долину.'],
+['Альпийские луга',8,360,'Выходим из леса к цветущим полянам. Сверху смотрим на вчерашний маршрут и к вечеру спускаемся в посёлок.']
+]},
+{name:'Алтай',price:43500,days:[
+['Кедровая тропа',8,320,'Знакомимся с группой, распределяем общие вещи и по лесной тропе поднимаемся к первой стоянке.'],
+['Нижнее озеро',12,590,'Переходим из леса на открытый берег. Ставим палатки у воды и готовим ужин в лагере.'],
+['Верхние озёра',11,740,'Оставляем палатки и идём по каменистой тропе к цепочке озёр. Возвращаемся на прежнюю стоянку.'],
+['Видовой перевал',13,850,'Длинный подъём к перевалу начинаем на рассвете. После привала спускаемся к ручью в соседней долине.'],
+['Возвращение',8,110,'Собираем лагерь, идём по берегу реки к дороге. У машины делимся впечатлениями и прощаемся.']
+]},
+{name:'Камчатка',price:69800,days:[
+['Подножие',8,430,'От места высадки поднимаемся к нижнему плато и разбиваем лагерь с видом на вулканы.'],
+['Лавовые поля',13,820,'Следуем за гидом по краю застывшего лавового потока. Останавливаемся у гряды тёмных скал.'],
+['Чёрный хребет',14,1150,'Длинный набор высоты по гребню. После панорамной точки спускаемся в лагерь по пути подъёма.'],
+['Кальдера',9,570,'После позднего завтрака выходим налегке на кольцевой маршрут с видом на чашу древнего вулкана.'],
+['Плато ветров',15,760,'Собираем палатки и переходим на соседнее плато. Устраиваем заключительный ужин в горах.'],
+['Долина ручьёв',10,140,'Проходим долину по тропе вдоль ручья. Завершаем переход у дороги и садимся в машину до города.']
+]}
+];
+const common=[['Дождевик',310],['Флисовая кофта',380],['Сменные носки',90],['Бутылка для воды',150],['Головной убор',80],['Налобный фонарь',110],['Термос',410]];
+const overnight=[['Спальник',1280],['Коврик',450],['Термобельё',420]];
+const inventory=[[['Дневной рюкзак',640],...common],[['Трекинговый рюкзак',1590],...common,...overnight],[['Экспедиционный рюкзак',1860],...common,...overnight,['Гамаши',230],['Тёплая куртка',590]]];
+const filters=[...document.querySelectorAll('.filters button')],links=[...document.querySelectorAll('.trip .action')],cards=[...document.querySelectorAll('.trip')];
+const flags=inventory.map((items,i)=>{
+ try{const data=JSON.parse(localStorage.getItem('sklon-pack-1-'+i));return items.map((_,k)=>data?.[k]===true)}catch{return items.map(()=>false)}
+});
+let selected=0,plan='';
+const count=n=>n.toLocaleString('ru-RU');
+const kg=n=>(n/1000).toLocaleString('ru-RU',{maximumFractionDigits:2})+' кг';
+function mark(buttons,i){buttons.forEach((b,k)=>b.setAttribute('aria-pressed',i===k))}
+function filter(i){
+ mark(filters,i);document.querySelector('.trips').classList.toggle('focus',i>0);
+ cards.forEach((c,k)=>c.hidden=i>0&&k!==i-1)
+}
+filters.forEach((b,i)=>b.onclick=()=>filter(i));
+links.forEach((a,i)=>a.onclick=()=>choose(i));
+function show(d){
+ const [name,km,m,desc]=hikes[selected].days[d];
+ mark([...$('stages').children],d);$('stage').textContent='День '+(d+1)+' · '+km+' км · +'+count(m)+' м';
+ $('place').textContent=name;$('detail').textContent=desc
+}
+function choose(i){
+ selected=i;
+ const hike=hikes[i],days=hike.days;
+ links.forEach((a,k)=>{a.classList.toggle('chosen',i===k);a.setAttribute('aria-current',i===k?'true':'false')});
+ $('destination').textContent=$('gearTitle').textContent=hike.name;
+ $('route').value=$('pack').value=i;
+ $('duration').textContent=days.length+(days.length===3?' дня':' дней');
+ $('distance').textContent=days.reduce((s,x)=>s+x[1],0)+' км';
+ $('ascent').textContent=count(days.reduce((s,x)=>s+x[2],0))+' м';$('cost').textContent=count(hike.price)+' ₽';
+ const max=Math.max(...days.map(d=>d[2]));
+ $('stages').replaceChildren(...days.map(([title,km,m],k)=>{
+  const b=document.createElement('button'),bar=document.createElement('span'),v=document.createElement('b');
+  b.setAttribute('aria-label','День '+(k+1)+', '+title+', набор '+m+' м');
+  v.textContent=m;bar.style.height=(m/max*163)+'px';b.append(v,bar,String(k+1));b.onclick=()=>show(k);return b
+ }));
+ show(0);
+ $('list').replaceChildren(...inventory[i].map(([title,g],k)=>{
+  const label=document.createElement('label'),box=document.createElement('input'),name=document.createElement('span'),weight=document.createElement('small');
+  box.type='checkbox';box.checked=flags[i][k];name.textContent=title;weight.textContent=count(g)+' г';
+  box.onchange=()=>{flags[i][k]=box.checked;save();sum()};label.append(box,name,weight);return label
+ }));
+ sum()
+}
+function save(){try{localStorage.setItem('sklon-pack-1-'+selected,JSON.stringify(flags[selected]))}catch{$('estimate').dataset.storage='off'}}
+function sum(){
+ const things=inventory[selected],checks=flags[selected],n=checks.filter(Boolean).length,all=things.length;
+ const packed=things.reduce((s,t,k)=>s+(checks[k]?t[1]:0),0),total=things.reduce((s,t)=>s+t[1],0);
+ $('completed').textContent=n===all?'Все вещи из списка собраны':'Собрано '+n+' из '+all;
+ $('counter').textContent=n+'/'+all;$('progress').style.width=n/all*100+'%';$('weight').textContent=kg(packed);
+ $('estimate').textContent='Вес отмеченных вещей. Весь список весит '+kg(total)+'.'+($('estimate').dataset.storage==='off'?' Отметки сохраняются до обновления страницы.':'');
+ $('manual').hidden=true;$('notice').textContent='';
+ const hike=hikes[selected];plan=['Склон · '+hike.name+' · '+$('distance').textContent+' · '+$('cost').textContent+' за участника',...hike.days.map(([name,km,m],i)=>'День '+(i+1)+'. '+name+', '+km+' км, +'+m+' м'),'','Сборы · '+kg(packed)+' из '+kg(total),...things.map(([name,g],i)=>(checks[i]?'[✓] ':'[ ] ')+name+' · '+g+' г'),'Условный план, неполный список вещей. Не использовать для навигации.'].join('\n')
+}
+for(const id of ['pack','route'])$(id).onchange=()=>{choose(Number($(id).value));filter(0)};
+$('reset').onclick=()=>{flags[selected].fill(false);save();choose(selected)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(plan);$('notice').textContent='План и список скопированы';$('manual').hidden=true}catch{$('manual').value=plan;$('manual').hidden=false;$('manual').select();$('notice').textContent='Скопируйте выделенный текст'}};
+function menu(open){$('nav').classList.toggle('open',open);$('toggle').setAttribute('aria-expanded',open)}
+$('toggle').onclick=()=>menu(!$('nav').classList.contains('open'));
+document.addEventListener('click',e=>{if(!$('toggle').contains(e.target))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nav').classList.contains('open')){menu(false);$('toggle').focus()}});
+choose(0)
+</script>
+</body>
+</html>

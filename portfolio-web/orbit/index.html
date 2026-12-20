@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Виток — доска задач для команды</title>
+<meta name="description" content="Примерьте рабочую доску к своему проекту. Назначайте задачи, следите за сроками и прогрессом команды.">
+<style>
+@font-face{font-family:Inter;src:url(../fonts/inter.woff);font-display:swap}
+@font-face{font-family:Inter;src:url(../fonts/inter-b.woff);font-weight:700;font-display:swap}
+@font-face{font-family:Manrope;src:url(../fonts/manrope-b.woff);font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+:root{--blue:#493bed;--ink:#181735;--muted:#686980;--line:#e2e2ed;--soft:#f6f6fc;scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;color:var(--ink);font:16px/1.5 Inter,Arial,sans-serif;letter-spacing:-.02em}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button,a,input,select,summary{touch-action:manipulation}
+button,a,summary{cursor:pointer}
+button{padding:0;border:0;background:none}
+button:disabled{cursor:auto}
+a{color:inherit;text-decoration:none}
+button,a{transition:background .18s,color .18s,transform .18s}
+:focus-visible{outline:3px solid #9b97ff;outline-offset:3px}
+svg{display:block}
+.icon{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,p,fieldset{margin:0}
+h1,h2,h3,.brand{font-family:Manrope,Arial,sans-serif;font-weight:700;line-height:1.1;letter-spacing:-.055em}
+[hidden]{display:none!important}
+.bound{max-width:1376px;width:90%;margin-inline:auto}
+.start{position:relative;isolation:isolate;padding-bottom:clamp(52px,7vw,120px);background:linear-gradient(175deg,#fcfcff 6%,#e4e3ff 45%,#efefff 95%)}
+.start::before{position:absolute;content:'';inset:0;z-index:-1;background-image:linear-gradient(to right,#7a70e218 1px,transparent 1px),linear-gradient(#7a70e218 1px,transparent 1px);background-size:54px 54px;background-position:center top;mask-image:linear-gradient(transparent 2%,black 42%)}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:25px 0;position:relative;z-index:3}
+.brand{display:inline-flex;align-items:center;font-size:32px;gap:9px}
+.brand svg{width:39px;height:39px;color:var(--blue)}
+nav{display:flex;align-items:center;gap:clamp(22px,3vw,52px);font-size:15px}
+nav a:hover,footer a:hover,details summary:hover{color:var(--blue)}
+.primary{background:var(--blue);color:white;font-weight:700;letter-spacing:-.02em;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:13px 21px;border-radius:12px;font-size:15px;line-height:1.35}
+.primary:hover{background:#2c21c3;transform:translateY(-2px)}
+#open{background:var(--ink)}
+#open:hover{background:var(--blue)}
+#menu{display:none}
+.intro{text-align:center;padding:clamp(42px,4.6vw,75px) 0 clamp(46px,4.45vw,74px);position:relative;max-width:1400px;margin:auto}
+h1{font-size:clamp(57px,6.6vw,100px);letter-spacing:-.072em;line-height:1.1}
+h1 span{position:relative;display:inline-block;color:var(--blue);z-index:0}
+h1 svg{position:absolute;bottom:-11%;left:1%;width:100%;height:22%;z-index:-1}
+.intro p{font-size:clamp(17px,1.45vw,22px);color:#50516c;margin:26px auto 0;line-height:1.48;max-width:35em;letter-spacing:-.024em}
+.sticker{position:absolute;pointer-events:none}
+.sun{width:12%;top:11%;left:5%;transform:rotate(-14deg)}
+.plane{width:16%;right:2%;top:19%;transform:rotate(-8deg)}
+/* Working board */
+.app{display:grid;grid-template-columns:clamp(192px,16.4vw,245px) minmax(0,1fr);background:#fff;border-radius:27px;border:1px solid #d9d9ed;box-shadow:0 0 0 8px #ffffff85,0 18px 52px -12px #38317d2e;overflow:hidden;font-size:14px;min-height:520px}
+.sidebar{background:#f8f8fe;border-right:1px solid var(--line);padding:27px 16px 21px;display:flex;flex-direction:column;gap:23px}
+.team{display:flex;align-items:center;gap:12px;font-size:16px;padding-inline:7px;line-height:1.3}
+.team small{font-size:13px;color:var(--muted);display:block;margin-top:3px}
+.team-logo{background:#ffe354;border-radius:11px;display:grid;place-items:center;color:#242033;min-width:39px;height:39px}
+.team-logo svg{width:29px;height:29px}
+.subnav{display:grid;gap:5px}
+.subnav>span,.fieldtitle{font-weight:700;font-size:12px;color:var(--muted);display:block;letter-spacing:.065em;text-transform:uppercase;margin:4px 11px 6px}
+.subnav button,.ghost{display:flex;align-items:center;justify-content:flex-start;gap:11px;padding:10px 11px;min-width:0;border-radius:9px;line-height:1.4}
+.subnav button:hover,.ghost:hover,.add:hover,.edit:hover{background:#eaeaf6;color:#372bbc}
+.subnav button[aria-pressed=true]{color:#3d31d7;font-weight:700;background:#e6e5ff}
+.tile{width:12px;height:12px;background:var(--col);border-radius:4px;margin-inline:3px;flex:none}
+.ppl .avatar{width:25px;height:25px}
+.subnav .ppl{padding-block:6px}
+.subnav .ppl small{margin-left:auto;font-size:13px;font-weight:400}
+#reset{margin-top:auto;color:var(--muted);font-size:13px}
+#reset .icon{width:16px}
+.workspace{min-width:0;padding:clamp(20px,2.1vw,34px)}
+.topline,.views,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topline h2{font-size:clamp(26px,2.3vw,34px);line-height:1.25;letter-spacing:-.045em}
+.topline .primary{font-size:14px;padding:11px 17px;border-radius:10px}
+.topline .row{gap:18px}
+.stack{display:flex}
+.avatar{width:30px;height:30px;flex:none;display:grid;place-items:center;background:var(--bg);border-radius:50%;font-size:11px;line-height:1;color:#31304a;letter-spacing:-.04em;font-weight:700}
+.stack .avatar{width:34px;height:34px;border:2px solid white}
+.stack .avatar+.avatar{margin-left:-8px}
+.views{margin:18px 0 22px;border-bottom:1px solid var(--line);gap:8px}
+.tabs{display:flex;gap:21px;align-self:stretch}
+.tabs button{display:flex;align-items:center;gap:7px;color:var(--muted);border-bottom:2px solid transparent;padding:11px 0 14px;margin-bottom:-1px}
+.tabs button:hover,.tabs button[aria-pressed=true]{color:var(--blue)}
+.tabs button[aria-pressed=true]{border-color:currentColor;font-weight:700}
+.search{display:flex;align-items:center;gap:9px;border:1px solid var(--line);padding:8px 11px;color:var(--muted);border-radius:10px;margin:0 0 9px;max-width:218px;min-width:0}
+.search input{border:0;background:none;outline:none;padding:0;width:100%;min-width:0;color:var(--ink);height:20px}
+.search:focus-within{border-color:var(--blue)}
+#filter{display:inline-flex;gap:9px;align-items:center;margin-bottom:14px;background:#e6e5ff;border-radius:16px;padding:5px 11px}
+#filter .icon{width:15px}
+.columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.35vw,22px)}
+.column{min-width:0;border-radius:12px;transition:background .15s}
+.column.over{background:#eeedff;outline:2px dashed var(--blue)}
+.status{display:flex;gap:8px;align-items:center;font-size:15px;letter-spacing:-.025em;margin:0 2px 12px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--col);flex:none}
+.count{font-size:12px;color:var(--muted);background:#f1f1f7;min-width:21px;height:21px;line-height:21px;text-align:center;border-radius:7px}
+.add{margin-left:auto;color:var(--muted);border-radius:7px;display:grid;place-items:center;width:30px;height:30px}
+.task{padding:clamp(12px,1.08vw,18px);border-radius:15px;background:#fff;border:1px solid #dedeea;box-shadow:0 3px 5px #2d285209;margin-bottom:14px;cursor:grab;overflow-wrap:anywhere;min-width:0}
+.task:hover{border-color:#bbb7ee;box-shadow:0 4px 11px #37306e13}
+.task img{display:block;width:100%;aspect-ratio:2.38;object-fit:cover;border-radius:10px;margin-bottom:14px}
+.task .tag{font-size:12px;padding:3px 9px;border-radius:7px;font-weight:700;background:var(--bg);color:var(--fg);display:inline-block}
+.edit{display:block;text-align:left;min-width:0;font-size:16px;font-weight:700;letter-spacing:-.035em;margin:9px 0 0;line-height:1.36;overflow-wrap:anywhere}
+.edit:hover{background:none}
+.task p{line-height:1.46;margin:7px 0;color:var(--muted);max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.meta{margin-top:16px;display:flex;align-items:center;gap:7px;font-size:13px;color:#63637e}
+.meta .avatar{margin-left:auto}
+.meta .icon{width:16px}
+.meta .move{margin-left:auto;color:#6b6986;display:flex;position:relative;padding:6px;border-radius:6px}
+.move:hover,.move:focus-within{background:#eeedff;color:var(--blue)}
+.move:focus-within{outline:2px solid var(--blue)}
+.move select{cursor:pointer;position:absolute;inset:0;padding:0;width:100%;height:100%;opacity:0}
+.empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.columns.listview{display:block}
+.listview .column{margin-bottom:18px}
+.listview .task{display:flex;align-items:center;gap:18px;margin-bottom:7px;padding:10px 15px;border-radius:10px}
+.listview .task img,.listview .task p{display:none}
+.listview .task .edit{margin:0;font-size:15px;flex:1}
+.listview .task .meta{margin:0;gap:10px}
+.listview .tag{min-width:84px;text-align:center}
+.dialog{color:var(--ink);border:0;border-radius:23px;padding:29px;width:min(492px,94vw);max-height:94svh;font-size:15px}
+.dialog::backdrop{background:#14123980;backdrop-filter:blur(5px)}
+body:has(dialog[open]){overflow:hidden}
+.dialog h2{font-size:29px}
+.dialog form{display:grid;gap:16px}
+.dialog label{display:grid;gap:6px;min-width:0}
+.dialog input,.dialog select,.dialog textarea{min-width:0;width:100%;padding:10px;border:1px solid #cac9dc;border-radius:8px;background:var(--soft)}
+.dialog textarea{resize:vertical}
+.dialog .split{display:grid;gap:15px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.secondary{color:var(--muted);font-size:14px;line-height:1.55}
+.danger{color:#b13034}
+.dialog .row{flex-wrap:wrap}
+dialog .close{padding:6px}
+dialog.dangerbox p{padding:18px 0}
+.dialog .cancel{margin-right:auto}
+.close:hover,.cancel:hover{color:var(--blue)}
+#erase:hover{background:#fbe8e8}
+#save{margin-left:auto}
+.note{font-size:14px;color:#515271;text-align:center;margin:29px auto 0;width:90%;display:flex;gap:8px;justify-content:center;align-items:center}
+/* Product detail */
+.lower{max-width:1150px;margin:0 auto;width:88%;padding-block:clamp(74px,9vw,146px);display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:center}
+.lower h2{font-size:clamp(39px,4.35vw,68px);letter-spacing:-.062em}
+.lower p{color:#54566e;margin-top:20px;font-size:clamp(16px,1.32vw,20px)}
+.lower .primary{margin-top:26px}
+.chart{background:#efeefe;border-radius:30px;padding:clamp(25px,3.5vw,54px)}
+.chart h3{font-size:25px}
+.chart-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:26px 0 8px}
+#donut{width:48%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%}
+#donut span{width:75%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#efeefe;font:700 clamp(27px,3vw,45px) Manrope,Arial;letter-spacing:-.055em}
+#legend{display:grid;gap:14px;flex:1}
+#legend div{display:flex;align-items:center;gap:8px;font-size:14px}
+#legend strong{margin-left:auto}
+.bill{background:#201d47;color:#fff}
+.bill p,.bill .secondary{color:#d0cdec}
+.bill .lower{padding-block:clamp(60px,7vw,110px)}
+.pricebox{border-left:1px solid #686488;padding-left:clamp(40px,6vw,92px)}
+.pricebox label{font-weight:700;font-size:20px}
+#size{accent-color:#d5ff96;display:block;width:100%;margin:20px 0 26px}
+#total{display:block;line-height:1;font-family:Manrope,Arial;font-weight:700;letter-spacing:-.06em;color:#d5ff96;font-size:clamp(45px,5vw,75px);margin-bottom:8px}
+#faq{align-items:start}
+details{border-bottom:1px solid var(--line);padding:23px 0}
+details:first-child{padding-top:0}
+summary{display:flex;justify-content:space-between;align-items:center;list-style:none;font-weight:700;font-size:18px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';font-size:25px;margin-left:12px;font-weight:400;color:var(--blue)}
+details[open] summary::after{content:'−'}
+#faq p{font-size:16px}
+footer{border-top:1px solid var(--line);color:#595974;font-size:14px}
+footer .bound{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:35px 0}
+footer p{max-width:45em}
+footer a{flex:none;font-weight:700}
+footer .brand{color:var(--ink)}
+@media(max-width:1080px){
+.app{display:block}
+.sidebar{border:0;border-bottom:1px solid var(--line);flex-direction:row;align-items:center;gap:15px;padding:15px 22px}
+.subnav{display:flex;gap:6px}
+.subnav>span,.team,#reset span{display:none}
+#reset{margin:0 0 0 auto}
+#reset .icon{width:20px}
+.subnav .ppl{font-size:0;padding:2px;border-radius:50%;gap:0}
+.subnav .ppl[aria-pressed=true]{outline:2px solid var(--blue)}
+.ppl small,.topline .stack{display:none}
+.subnav .ppl .avatar{width:31px;height:31px}
+.chart-inner{flex-direction:column}
+#donut{width:min(190px,75%)}
+#legend{width:100%;gap:8px}
+}
+@media(max-width:820px){
+header{padding:17px 0;gap:14px}
+#menu{display:grid;place-items:center;padding:7px;border-radius:7px}
+#menu .icon{width:25px;height:25px}
+#open{margin-left:auto;font-size:14px;padding:11px 14px}
+nav{display:none;position:absolute;top:96%;left:0;right:0;padding:18px;border-radius:16px;background:white;box-shadow:0 12px 40px #28226922}
+nav.shown{display:grid;gap:2px}
+nav a{padding:11px}
+.intro p{width:min(71%,460px)}
+.sun{left:1%;width:11%;top:32%}
+.plane{right:1%;width:13%;top:29%}
+.app{width:94%;box-shadow:0 0 0 5px #ffffff85,0 18px 52px -12px #38317d2e}
+.workspace{padding:19px 14px}
+.sidebar{padding:14px;gap:8px}
+.subnav button{padding:8px;gap:7px}
+.columns{gap:9px}
+.status{font-size:14px;gap:5px}
+.task{padding:10px;border-radius:11px}
+.task .edit{font-size:15px}
+.meta{gap:4px;font-size:12px}
+.lower{grid-template-columns:1fr;gap:35px;max-width:540px}
+.pricebox{border-left:0;border-top:1px solid #686488;padding:29px 0 0}
+footer .bound{flex-wrap:wrap}
+footer p{order:3}
+.chart-inner{flex-direction:row}
+#donut{width:45%}
+}
+@media(max-width:680px){
+:root{scroll-padding-top:12px}
+.brand{font-size:26px;gap:5px}
+.brand svg{width:31px;height:31px}
+header{gap:7px}
+#menu{padding:5px}
+#open{font-size:13px;padding:10px 13px;border-radius:9px}
+.intro{padding:35px 0 40px}
+h1{font-size:clamp(48px,13.8vw,67px);line-height:1.02;max-width:7em;margin:auto}
+.intro p{font-size:16px;width:85%;margin:24px auto 0;max-width:22em}
+.sun{width:16%;top:12%;left:3%}
+.plane{width:19%;top:27%;right:2%}
+.app{width:92%;border-radius:18px;min-height:0}
+.sidebar{padding:12px;display:grid;grid-template-columns:1fr auto;gap:10px}
+#projects{grid-column:1/-1}
+#projects button{padding:8px 10px;font-size:13px;white-space:nowrap}
+#projects .tile{margin:0;width:10px;height:10px;border-radius:3px}
+#people{align-items:center;gap:7px}
+#people>span{display:block;margin:0 4px 0 1px;font-size:11px}
+#people .avatar{width:28px;height:28px}
+#reset{padding:5px}
+.workspace{padding:16px 13px 0}
+.topline{gap:8px}
+.topline h2{font-size:23px}
+.topline .primary{font-size:13px;gap:3px;padding:9px 11px;border-radius:8px}
+.topline .primary .icon{width:16px}
+.views{margin:13px 0}
+.tabs{gap:12px}
+.tabs button{height:100%;padding:6px 0 11px;gap:4px;font-size:13px}
+.tabs button .icon{width:17px}
+.search{padding:7px 8px;margin-bottom:8px;gap:5px;max-width:46%;font-size:14px}
+.search input{font-size:16px}
+.columns:not(.listview){display:flex;overflow:auto;gap:15px;scroll-snap-type:x mandatory;padding-bottom:10px;margin-inline:-13px;padding-inline:13px;scroll-padding-inline:13px;scrollbar-width:thin;scrollbar-color:#cbcbdf transparent}
+.column{flex:0 0 min(85%,330px);scroll-snap-align:start}
+.status{gap:8px;margin-bottom:8px}
+.task{padding:13px}
+.task .edit{font-size:16px}
+.task .meta{font-size:13px;gap:7px}
+.task img{max-height:119px}
+.listview .task{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:7px}
+.listview .task .meta{width:100%}
+.listview .task .meta .avatar{margin-left:auto}
+.note{font-size:13px}
+.dialog{padding:22px}
+.dialog .split{gap:10px}
+.dialog input,.dialog textarea,.dialog select{font-size:16px}
+.dialog label{font-size:14px}
+footer .bound{gap:16px}
+}
+@media(max-width:430px){
+.chart-inner{flex-direction:column}
+#donut{width:160px}
+.topline .primary span,.tabs button span{display:none}
+.tabs button{padding-inline:4px}
+.tabs button .icon{width:21px;height:21px}
+.search{max-width:66%}
+}
+@media(max-width:360px){
+#projects button{font-size:12px;padding:7px 5px;gap:5px}
+.topline h2{font-size:20px}
+.dialog .split{grid-template-columns:minmax(0,1fr)}
+.dialog .cancel{display:none}
+#open{padding:9px;font-size:12px}
+.sun{width:14%;left:1%}
+.plane{width:16%;right:1%}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="mark" viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="4.5" transform="rotate(35 20 20)"><ellipse cx="14" cy="20" rx="8.7" ry="15.5"/><ellipse cx="26" cy="20" rx="8.7" ry="15.5"/></g></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="move" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="19" cy="12" r="1.1"/></symbol>
+</svg>
+<main>
+<div class="start" id="home">
+<header class="bound">
+<a href="#home" class="brand"><svg aria-hidden="true"><use href="#mark"/></svg>Виток</a>
+<nav id="navigation" aria-label="Основное меню"><a href="#board">Доска</a><a href="#progress">Прогресс</a><a href="#plans">Тарифы</a><a href="#faq">Вопросы</a></nav>
+<a class="primary" id="open" href="#board">Открыть доску</a>
+<button type="button" id="menu" aria-expanded="false" aria-controls="navigation" aria-label="Меню"><svg class="icon" viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+</header>
+<section class="intro">
+<svg class="sticker sun" viewBox="0 0 170 157" aria-hidden="true"><path fill="#ffbf37" stroke="#201d39" stroke-width="2.5" stroke-linejoin="round" d="M81 6 96 34 122 13 118 47 155 37 133 68 163 81 132 93 152 125 116 113 119 146 93 126 79 153 66 124 37 144 44 110 10 120 31 91 3 75 36 64 15 35 47 45 44 13 70 34Z"/><g fill="#201d39"><ellipse cx="71" cy="67" rx="4" ry="9"/><ellipse cx="96" cy="65" rx="4" ry="9"/></g><path d="M60 87c9 21 39 18 46-4m-51 6 9-4m37-4 9 3" fill="none" stroke="#201d39" stroke-width="3.4" stroke-linecap="round"/></svg>
+<svg class="sticker plane" viewBox="0 0 216 169" aria-hidden="true"><path d="M7 141C70 112 96 143 73 154S53 109 101 90" fill="none" stroke="#352da8" stroke-width="2" stroke-dasharray="6 7" stroke-linecap="round"/><g stroke="#181735" stroke-linejoin="round" stroke-width="2.4"><path d="m61 57 139-40-58 114-20-39-12 16-5-37Z" fill="#fff"/><path d="m105 71 95-54-90 91Z" fill="#968bff"/><path d="m110 108 28-17-17-12Z" fill="#312299"/><path d="m121 79 79-62-58 114Z" fill="#6654ff"/></g><path d="M63 31 49 15M75 26 71 4M52 41l-22-6" fill="none" stroke="#493bed" stroke-width="3.2" stroke-linecap="round"/></svg>
+<h1>Проекты <span>без хаоса<svg viewBox="0 0 383 24" preserveAspectRatio="none" aria-hidden="true"><path d="M5 19Q200-5 378 11" stroke="#968bff" stroke-width="5.5" stroke-linecap="round" fill="none"/></svg></span></h1>
+<p>Задачи, сроки и команда на одной доске. Попробуйте Виток прямо здесь, без регистрации.</p>
+</section>
+<section class="app bound" id="board" aria-label="Интерактивная доска">
+<aside class="sidebar">
+<div class="team"><span class="team-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v26M3 16h26M7 7l18 18m0-18L7 25" fill="none" stroke="currentColor" stroke-width="5"/></svg></span><div><strong>Студия «Луч»</strong><small>Рабочая область</small></div></div>
+<div id="projects" class="subnav"><span>Проекты</span><button data-project="0" aria-pressed="true"><i class="tile" style="--col:#6555fb"></i>Запуск сайта</button><button data-project="1" aria-pressed="false"><i class="tile" style="--col:#fa966b"></i>Выставка</button></div>
+<div class="subnav" id="people"><span>Команда</span></div>
+<button class="ghost" id="reset" aria-label="Вернуть пример доски" title="Вернуть пример доски"><svg class="icon" viewBox="0 0 24 24"><path d="M4 4v6h6M5 10a8 8 0 1 1 .5 6"/></svg><span>Вернуть пример</span></button>
+</aside>
+<div class="workspace">
+<div class="topline"><h2 id="name">Запуск сайта</h2><div class="row"><div class="stack" aria-hidden="true"></div><button class="primary" id="create" aria-label="Новая задача"><svg class="icon"><use href="#plus"/></svg><span>Новая</span> задача</button></div></div>
+<div class="views">
+<div class="tabs">
+<button id="grid" aria-label="Доска" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15 4v16"/></svg><span>Доска</span></button>
+<button id="list" aria-label="Список" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/></svg><span>Список</span></button>
+</div>
+<label class="search"><svg class="icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input type="search" id="search" placeholder="Поиск задач" aria-label="Поиск задач"></label>
+</div>
+<button id="filter" hidden></button>
+<div class="columns" id="tasks" aria-label="Задачи"></div>
+</div>
+</section>
+<p class="note"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg><span id="storage" role="status">Демодоска сохраняет изменения только в этом браузере.</span></p>
+</div>
+<section id="progress" class="lower">
+<div><h2>Как продвигается проект?</h2><p>Откройте задачу и смените статус или перетащите карточку в другую колонку. Диаграмма покажет долю готовых задач по всему выбранному проекту.</p><a href="#board" class="primary">К задачам</a></div>
+<div class="chart"><h3 id="chartname"></h3><div class="chart-inner" aria-live="polite"><div id="donut"><span></span></div><div id="legend"></div></div></div>
+</section>
+<section id="plans" class="bill">
+<div class="lower"><div><h2>Сколько вас<br>в команде?</h2><p>До пяти человек Виток бесплатный. Для команды побольше действует тариф «Студия» за 290 ₽ в месяц за каждого участника.</p></div>
+<div class="pricebox"><label for="size">Участников в команде · <output id="howmany" for="size">8</output></label><input type="range" id="size" min="1" max="100" value="8"><output for="size" id="total">2 320 ₽</output><span id="rate">«Студия» за месяц</span></div></div>
+</section>
+<section id="faq" class="lower"><h2>Вопросы<br>о Витке</h2><div>
+<details open><summary>Как быстро найти свои задачи?</summary><p>Выберите участника в блоке «Команда». Для более точного поиска введите часть названия, описания или метки. Повторное нажатие на участника снимет фильтр.</p></details>
+<details><summary>Как работать с доской на телефоне?</summary><p>Листайте колонки вбок или переключитесь на список. Нажмите на название задачи для редактирования. Три точки рядом с датой открывают выбор статуса.</p></details>
+<details><summary>Что увидят коллеги по ссылке?</summary><p>По этой ссылке откроется пример с двумя проектами. Здесь нет общей учётной записи или синхронизации. Ваши правки остаются в браузере.</p></details>
+<details><summary>Как вернуть исходные карточки?</summary><p>Нажмите кнопку с круговым значком в меню доски и подтвердите сброс. Оба проекта вернутся к начальному состоянию.</p></details>
+</div></section>
+</main>
+<footer><div class="bound"><a class="brand" href="#home"><svg aria-hidden="true"><use href="#mark"/></svg>Виток</a><p>Демонстрация вымышленного сервиса. Команда и задачи приведены для примера. Приглашения и оплата отключены.</p><a href="../" target="_top">Портфолио Mk_Im</a></div></footer>
+<dialog id="editor" class="dialog" aria-labelledby="edithead">
+<form id="editform">
+<div class="row"><h2 id="edithead">Новая задача</h2><button type="button" class="close" aria-label="Закрыть"><svg class="icon"><use href="#close"/></svg></button></div>
+<label>Название<input id="title" required maxlength="100" pattern=".*\S.*" autofocus placeholder="Что нужно сделать?"></label>
+<label>Описание<textarea id="description" maxlength="700" rows="3"></textarea></label>
+<div class="split"><label>Исполнитель<select id="person"></select></label><label>Статус<select id="state"></select></label><label>Метка<select id="kind"></select></label><label>Срок<input type="date" id="due" required min="1900-01-01" max="2200-12-31"></label></div>
+<p class="secondary">Задача сохранится только на демодоске в этом браузере.</p>
+<div class="row"><button type="button" class="danger ghost" id="erase">Удалить</button><button type="button" class="close cancel">Отмена</button><button class="primary" id="save">Сохранить</button></div>
+</form></dialog>
+<dialog id="confirmbox" class="dialog dangerbox" aria-labelledby="confirmtitle"><h2 id="confirmtitle">Вернуть пример?</h2><p id="confirmtext"></p><div class="row"><button class="close">Отмена</button><button id="yes" class="primary">Подтвердить</button></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), all=(s,el=document)=>[...el.querySelectorAll(s)];
+const names=['Запуск сайта','Выставка'],people=['Анна','Миша','Лиза','Лев'],backs=['#ffdbad','#cabffd','#adead2','#ffd0e0'],groups=['Дизайн','Разработка','Текст','События','Исследование'];
+const colors=[['#eeeaff','#5734ad'],['#dcf1ff','#176186'],['#ffead5','#944309'],['#fde0ec','#9b2659'],['#cff6ea','#145c49']];
+const states=['В планах','В работе','Готово'],dots=['#a3a6bb','#ffad43','#35bf91'],pictures=['sun','chrome','wall','petal'];
+const mkday=d=>{let a=new Date();a.setDate(a.getDate()+d);return [a.getFullYear(),String(a.getMonth()+1).padStart(2,'0'),String(a.getDate()).padStart(2,'0')].join('-')};
+const initial=()=>[
+ [0,'Нарисовать обложку сайта','Собрать серию пейзажей для главного экрана.',0,0,0,7,0],
+ [0,'Написать о студии','Подготовить короткий текст для раздела «О нас».',2,2,0,8],
+ [0,'Сверстать главную страницу','Проверить сетку на телефоне и планшете. Добавить меню и карточки работ.',1,1,1,4],
+ [0,'Подобрать кадры для кейсов','Собрать пять работ за последний год.',3,0,1,5,2],
+ [0,'Собрать референсы','Добавить в подборку хром и матовое стекло.',0,4,2,-1,1],
+ [0,'Описать структуру сайта','Утвердить порядок разделов.',2,2,2,-3],
+ [1,'Подготовить приглашения','Согласовать бумагу с типографией.',0,0,0,3,3],
+ [1,'Составить список гостей','Учесть участников дискуссии.',2,3,0,7],
+ [1,'Проверить освещение','Примерить проекцию на синей стене.',3,3,1,2,2],
+ [1,'Открыть регистрацию','Собрать страницу события.',1,1,2,0]
+].map(([project,title,description,person,kind,state,d,pic],id)=>({project,title,description,person,kind,state,due:mkday(d),id,pic}));
+const key='vitok.board.2';
+let tasks=initial(),project=0,selected=-1,editing=-1,drag=-1;
+function noStorage(){$('storage').textContent='Браузер запретил хранение. Изменения останутся до перезагрузки страницы.'}
+try{let data=JSON.parse(localStorage.getItem(key)); if(data&&Array.isArray(data.tasks)&&data.tasks.every(t=>[t.project,t.id,t.state,t.person,t.kind].every(Number.isInteger)&&/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(t.due)&&states[t.state]&&people[t.person]&&groups[t.kind]&&typeof t.title==='string'&&typeof t.description==='string')){
+tasks=data.tasks;project=data.project===1?1:0}}catch{noStorage()}
+function commit(){try{localStorage.setItem(key,JSON.stringify({tasks,project}))}catch{noStorage()} render()}
+const icon=id=>'<svg class="icon" aria-hidden="true"><use href="#'+id+'"/></svg>';
+const avatar=i=>'<span class="avatar" title="'+people[i]+'" style="--bg:'+backs[i]+'">'+people[i][0]+'</span>';
+const options=(list,n)=>list.map((v,i)=>'<option value="'+i+'" '+(n===i?'selected':'')+'>'+v+'</option>').join('');
+const safe=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+$('person').innerHTML=options(people,0);$('state').innerHTML=options(states,0);$('kind').innerHTML=options(groups,0);
+document.querySelector('.stack').innerHTML=people.map((p,i)=>avatar(i)).join('');
+$('people').innerHTML+=people.map((p,i)=>'<button class="ppl" data-p="'+i+'" aria-label="Задачи · '+p+'" title="'+p+'">'+avatar(i)+p+'<small></small></button>').join('');
+function taskHTML(t){
+ let date=new Date(t.due+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+ let [bg,fg]=colors[t.kind];
+ return '<article class="task" data-id="'+t.id+'" draggable="true">'+(Number.isInteger(t.pic)&&pictures[t.pic]?'<img src="'+pictures[t.pic]+'.webp" alt="" draggable="false">':'')+
+ '<span class="tag" style="--bg:'+bg+';--fg:'+fg+'">'+groups[t.kind]+'</span><button class="edit" data-edit="'+t.id+'">'+safe(t.title)+'</button>'+
+ (t.description?'<p>'+safe(t.description.length>96?t.description.slice(0,96)+"…":t.description)+'</p>':'')+'<div class="meta">'+icon('cal')+'<time datetime="'+t.due+'">'+date+'</time>'+avatar(t.person)+'<label class="move" title="Изменить статус">'+icon('move')+'<select aria-label="Статус задачи «'+safe(t.title)+'»">'+options(states,t.state)+'</select></label></div></article>'
+}
+function render(){
+ $('name').textContent=$('chartname').textContent=names[project];
+ all('[data-project]').forEach((el,i)=>el.setAttribute('aria-pressed',project===i));
+ let pool=tasks.filter(t=>t.project===project),q=$('search').value.trim().toLowerCase();
+ all('.ppl').forEach((el,i)=>{el.setAttribute('aria-pressed',selected===i);el.querySelector('small').textContent=pool.filter(t=>t.person===i).length});
+ $('filter').hidden=selected<0;
+ $('filter').innerHTML=(people[selected]||'')+icon('close');
+ const rows=pool.filter(t=>(selected<0||t.person===selected)&&[t.title,t.description,people[t.person],groups[t.kind]].join(' ').toLowerCase().includes(q));
+ $('tasks').innerHTML=states.map((s,i)=>{
+ let a=rows.filter(t=>t.state===i);
+ return '<div class="column" data-status="'+i+'"><div class="status"><i class="dot" style="--col:'+dots[i]+'"></i><b>'+s+'</b><span class="count">'+a.length+'</span><button class="add" aria-label="Добавить в «'+s+'»">'+icon('plus')+'</button></div>'+(a.length?a.map(taskHTML).join(''):'<div class="empty">'+(q||selected>=0?'Нет совпадений':'Нет задач')+'</div>')+'</div>'
+ }).join('');
+ const counts=states.map((s,i)=>pool.filter(t=>t.state===i).length);
+ $('legend').innerHTML=states.map((s,i)=>'<div><i class="dot" style="--col:'+dots[i]+'"></i>'+s+'<strong>'+counts[i]+'</strong></div>').join('');
+ let start=0;const parts=counts.map((n,i)=>{let a=start;start+=100*n/(pool.length||1);return dots[i]+' '+a+'% '+start+'%'});
+ $('donut').style.background=pool.length?'conic-gradient('+parts.join(',')+')':'#dadaec';
+ $('donut').firstElementChild.textContent=Math.round(counts[2]*100/(pool.length||1))+'%';
+}
+function clear(){selected=-1;$('search').value='';$('tasks').scrollLeft=0}
+all('[data-project]').forEach((el,i)=>el.onclick=()=>{project=i;clear();commit()});
+all('.ppl').forEach((el,i)=>el.onclick=()=>{selected=selected===i?-1:i;render()});
+$('filter').onclick=()=>{selected=-1;render()};
+$('search').oninput=render;
+for(let id of ['list','grid'])$(id).onclick=()=>{$('tasks').classList.toggle('listview',id==='list');['list','grid'].forEach(k=>$(k).setAttribute('aria-pressed',k===id))};
+function edit(id=-1,state=0){
+ editing=id;
+ const t=tasks.find(t=>t.id===id)||{title:'',description:'',person:Math.max(selected,0),kind:0,state,due:mkday(5)};
+ for(let k of ['title','description','person','kind','state','due'])$(k).value=t[k];
+ $('edithead').textContent=id<0?'Новая задача':'Изменить задачу';
+ $('erase').hidden=id<0;
+ $('editor').showModal();
+}
+$('create').onclick=()=>edit();
+$('tasks').onclick=e=>{
+ let card=e.target.closest('.task');
+ if(e.target.closest('.move'))return;
+ if(e.target.closest('.add'))edit(-1,+e.target.closest('.column').dataset.status);
+ else if(card)edit(+card.dataset.id)
+};
+function reveal(state){const col=$('tasks').children[state];if(col&&!$('tasks').classList.contains('listview'))$('tasks').scrollLeft=col.offsetLeft-$('tasks').children[0].offsetLeft}
+function move(id,state){const t=tasks.find(t=>t.id===id);if(!t)return;t.state=state;commit();reveal(state)}
+$('tasks').onchange=e=>{if(e.target.matches('select'))move(+e.target.closest('.task').dataset.id,+e.target.value)};
+$('tasks').ondragstart=e=>{const card=e.target.closest('.task');if(!card)return;drag=+card.dataset.id;e.dataTransfer.setData('text/plain',drag);e.dataTransfer.effectAllowed='move'};
+function leave(){all('.over').forEach(el=>el.classList.remove('over'))}
+$('tasks').ondragover=e=>{let c=e.target.closest('.column');if(c&&drag>=0){e.preventDefault();leave();c.classList.add('over')}};
+$('tasks').ondragend=()=>{drag=-1;leave()};
+$('tasks').ondrop=e=>{let c=e.target.closest('.column');if(!c||drag<0)return;e.preventDefault();move(drag,+c.dataset.status);drag=-1;leave()};
+$('editform').onsubmit=e=>{
+ e.preventDefault();
+ let t={title:$('title').value.trim(),description:$('description').value.trim(),person:+$('person').value,state:+$('state').value,kind:+$('kind').value,due:$('due').value,project};
+ if(!t.title)return;
+ if(editing<0)tasks.unshift({...t,id:Math.max(-1,...tasks.map(x=>x.id))+1});else Object.assign(tasks.find(x=>x.id===editing),t);
+ $('editor').close();clear();commit();reveal(t.state)
+};
+function ask(title,msg,cb){$('confirmtitle').textContent=title;$('confirmtext').textContent=msg;$('yes').onclick=()=>{$('confirmbox').close();cb()};$('confirmbox').showModal()}
+$('erase').onclick=()=>ask('Удалить задачу?','Карточка исчезнет из текущего проекта.',()=>{tasks=tasks.filter(t=>t.id!==editing);$('editor').close();commit()});
+$('reset').onclick=()=>ask('Вернуть пример?','Все ваши изменения в обоих проектах будут удалены.',()=>{tasks=initial();clear();project=0;commit()});
+all('.close').forEach(el=>el.onclick=()=>el.closest('dialog').close());
+all('dialog').forEach(el=>el.onclick=e=>{const b=el.getBoundingClientRect();if(e.target===el&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))el.close()});
+$('size').oninput=()=>{const n=+$('size').value;$('howmany').value=n;$('total').value=n<=5?'0 ₽':(290*n).toLocaleString('ru-RU')+' ₽';$('rate').textContent=n<=5?'Бесплатный тариф':'«Студия» за месяц'};
+function menu(open){$('navigation').classList.toggle('shown',open);$('menu').setAttribute('aria-expanded',open)}
+$('menu').onclick=()=>menu(!$('navigation').classList.contains('shown'));
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+render();
+</script>
+</body></html>

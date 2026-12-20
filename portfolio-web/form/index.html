@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2d1b11">
+<title>ORLO — предметы для дома</title>
+<link rel="preload" href="../fonts/cormorant.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="../fonts/cormorant-i.woff" as="font" type="font/woff" crossorigin>
+<style>
+@font-face{font-family:Serif;src:url(../fonts/cormorant.woff);font-display:swap}
+@font-face{font-family:Serif;src:url(../fonts/cormorant-i.woff);font-style:italic;font-display:swap}
+@font-face{font-family:Text;src:url(../fonts/jost.woff);font-display:swap}
+:root{--cream:#f8f4ea;--ink:#26251e;--pine:#283228;--wine:#491920;--edge:clamp(24px,5.2vw,155px);--rule:1px solid #37312b55;scroll-behavior:smooth}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,fieldset{margin:0}
+body{font:17px/1.5 Text,Arial,sans-serif;color:var(--ink);background:var(--cream)}
+button,a,input,textarea{font:inherit;color:inherit;touch-action:manipulation}
+a{text-decoration:none}
+button{cursor:pointer;background:none;padding:0;border:none}
+img,svg{display:block;max-width:100%;height:auto}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid currentColor;outline-offset:5px}
+h1,h2,h3,.display,.logo{font:400 clamp(54px,6.7vw,162px)/.98 Serif,Georgia,serif;letter-spacing:-.05em}
+h3,.display{font-size:clamp(36px,3.8vw,92px)}
+.tag{font-size:13px;letter-spacing:.18em;text-transform:uppercase}
+.row,.top,.links,.save,.options,.foot,.switch{display:flex;align-items:center}
+.row,.top,.foot{justify-content:space-between;gap:16px}
+.page{min-height:640px;height:97svh;max-height:90vw;color:var(--cream);position:relative;isolation:isolate;background:#321a11}
+.page>img,.page:after{width:100%;height:100%;position:absolute;inset:0;z-index:-1;object-fit:cover;object-position:50% 54%}
+.page:after{content:'';background:linear-gradient(180deg,#1d0f0580,transparent 28%,transparent 60%,#160c0880),linear-gradient(90deg,#150c07aa,transparent 56%)}
+.top{position:relative;margin:0 var(--edge);padding:20px 0;border-bottom:1px solid #f8f4ea61;z-index:3}
+.logo{font-family:Serif,Georgia,serif;font-size:clamp(45px,4vw,96px);letter-spacing:-.085em;line-height:1}
+.links{gap:clamp(24px,3.4vw,70px);position:absolute;left:50%;transform:translateX(-50%)}
+.links a{white-space:nowrap}
+.links a:hover,.foot a:hover,.textlink{text-decoration:underline;text-underline-offset:.34em;text-decoration-thickness:1px}
+.save{gap:9px}
+.save svg,.mark svg,.primary svg{width:20px;height:24px;flex:none}
+#menu{display:none}
+.hero-caption{position:absolute;left:var(--edge);bottom:16%;max-width:80%}
+h1{font-size:clamp(108px,12.4vw,282px);margin:.09em 0 .225em -.03em}
+h1 i{font-weight:400}
+.primary{display:inline-flex;gap:12px;justify-content:center;align-items:center;text-align:center;background:var(--ink);color:var(--cream);border:1px solid transparent;font-size:17px;padding:15px 29px;line-height:1.25;min-height:55px;transition:background .25s,color .25s}
+.primary.bright,.primary:hover{background:var(--cream);color:var(--ink);border-color:var(--ink)}
+.primary.bright{border-color:var(--cream)}
+.primary.bright:hover{background:var(--wine);color:var(--cream);border-color:var(--wine)}
+.hot{position:absolute;display:grid;place-items:center;background:#3f1d1352;color:var(--cream);height:52px;width:52px;border-radius:50%;border:1px solid #fff9ebba;backdrop-filter:blur(8px);transition:background .2s,color .2s}
+.hot:hover{color:var(--ink);background:var(--cream)}
+.hot:before,.hot:after{content:'';width:18px;height:1.5px;background:currentColor;grid-area:1/1}
+.hot:after{transform:rotate(90deg)}
+.page .hot{top:51%;left:70%}
+.feature{position:absolute;bottom:5%;right:var(--edge);display:flex;align-items:center;gap:19px}
+.feature span:first-child{font-style:italic;font-size:33px}
+.feature span+span{padding-left:20px;border-left:1px solid #f8f4ea90}
+.section{padding:clamp(76px,9vw,222px) var(--edge)}
+.section>.tag{margin-bottom:18px}
+.heading{align-items:end;gap:25px;margin-bottom:clamp(36px,4vw,99px)}
+.heading p{max-width:30ch;margin-bottom:6px}
+.collection{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2vw}
+article .picture{position:relative}
+.picture>button:first-child{display:block;overflow:hidden;width:100%}
+.picture img{width:100%;aspect-ratio:3/4;object-fit:cover;transition:transform .7s}
+.picture>button:hover img{transform:scale(1.04)}
+.mark{position:absolute;top:12px;right:12px;color:var(--cream);width:46px;height:46px;display:grid;place-items:center;background:#21191342;border-radius:50%;backdrop-filter:blur(8px)}
+.mark[aria-pressed=true] svg{fill:currentColor}
+article .row{margin-top:21px;align-items:end;gap:8px;flex-wrap:wrap}
+article .tag{font-size:12px;letter-spacing:.14em;margin-bottom:8px}
+article .textlink{margin-top:19px;font-size:16px}
+#atelier{background:var(--pine);color:var(--cream);display:grid;grid-template-columns:1fr 1fr;align-items:center}
+#atelier .section{padding-block:clamp(60px,6vw,155px)}
+.fabric{background-image:url(swatch.webp);background-size:308% 308%;background-position:var(--col,2%) var(--row,2%);background-repeat:no-repeat}
+.macro{height:100%;min-height:45vw;position:relative}
+.macro span{position:absolute;left:var(--edge);bottom:7%;display:block;padding:9px 17px;background:var(--cream);color:var(--ink);font-size:16px}
+.options{gap:clamp(15px,2.3vw,70px);flex-wrap:wrap}
+.options button{padding-block:5px;border-bottom:1px solid transparent;opacity:.76}
+.options button[aria-pressed=true],.options button:hover{border-color:currentColor;opacity:1}
+#models{margin-block:clamp(25px,3vw,70px)}
+.swatches{display:flex;gap:19px;margin:24px 0}
+.swatches button{display:block;width:clamp(53px,5.6vw,140px);aspect-ratio:1;border-radius:50%;flex:none}
+.swatches button[aria-pressed=true]{outline:1px solid currentColor;outline-offset:5px}
+.swatches button:focus-visible{outline:3px double currentColor;outline-offset:6px}
+#description{margin:16px 0;max-width:37ch}
+#toProduct{margin-top:17px}
+#journal{padding-bottom:0}
+.look{position:relative}
+.look svg,.look img{width:100%;aspect-ratio:2;object-fit:cover}
+.look .hot{left:62%;top:54%}
+#lookbar{align-items:start;padding-block:33px;border-bottom:var(--rule)}
+#lookbar p{max-width:44ch}
+#lookbar .textlink{white-space:nowrap}
+#measure{display:grid;grid-template-columns:.95fr 1fr;gap:8vw}
+#measure .tag{margin-bottom:21px}
+details{border-top:var(--rule)}
+details:last-child{border-bottom:var(--rule)}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:15px;font-size:clamp(20px,1.65vw,38px);padding:22px 0}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';line-height:1;font-size:28px}
+details[open] summary:after{content:'−'}
+details p{padding-bottom:24px;max-width:47ch}
+.foot{padding:45px var(--edge);background:var(--wine);color:var(--cream)}
+.foot p{font-size:15px;max-width:43ch;text-align:center}
+dialog{color:var(--ink);background:var(--cream);border:0;padding:0;width:min(940px,94vw);max-width:100vw;max-height:93svh}
+body:has(dialog[open]){overflow:hidden}
+dialog::backdrop{background:#1712088c;backdrop-filter:blur(5px)}
+.close{position:absolute;right:15px;top:15px;font-size:28px;background:var(--cream);border-radius:50%;width:43px;height:43px;line-height:1.1;z-index:1}
+.content{display:grid;grid-template-columns:44% 56%}
+.content>div,#wish{padding:clamp(25px,4vw,54px)}
+.content figure{position:relative}
+.content img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.content figure span{background:#f8f4eae6;padding:7px 13px;position:absolute;bottom:14px;left:14px;font-size:14px}
+.content h2,#wish h2{font-size:clamp(45px,4.5vw,68px);margin:14px 0 26px}
+#facts{font-size:16px}
+#meters{padding-block:15px;margin-block:20px;border-block:var(--rule)}
+.content .swatches button{width:53px}
+#details-action{border-top:var(--rule);padding-top:22px;flex-wrap:wrap;margin-top:27px}
+#price{font-size:25px}
+#details-action .primary{padding-inline:18px;flex:1 1 auto}
+#wish{width:min(560px,100%);margin:0 0 0 auto;max-height:100%;height:100%}
+#wish h2{font-size:42px;padding-right:38px}
+#wish .primary{width:100%;margin-top:18px}
+#empty p{margin:24px 0}
+.entry{display:grid;grid-template-columns:82px 1fr;gap:16px;border-top:var(--rule);padding:22px 0}
+.entry .row{align-items:baseline;flex-wrap:wrap;gap:9px}
+.entry h3{font-size:34px}
+.entry .textlink{font-size:15px}
+.entry p{margin:8px 0 16px;font-size:15px}
+#estimate{border-top:var(--rule);padding:24px 0 9px;font-size:22px}
+#wish small{margin-top:14px;display:block}
+#summary{resize:vertical;width:100%;height:250px;padding:15px;display:block;background:none;border:var(--rule)}
+#status{margin:14px 0;font-size:15px}
+#reset{margin-top:21px}
+@media(min-width:1800px){body,.primary{font-size:21px}.tag{font-size:16px}}
+@media(max-width:1080px){
+ .links{gap:22px}
+ .page{height:89svh;min-height:620px}
+ .page>img{object-position:56% 50%}
+ #atelier{grid-template-columns:.86fr 1fr}
+ .heading p{max-width:28ch}
+ .heading{align-items:start;flex-direction:column}
+ .collection{gap:22px}
+ #lookbar{flex-wrap:wrap}
+ #lookbar p{max-width:33ch}
+ .swatches button{width:60px}
+ .hero-caption{bottom:20%}
+}
+@media(max-width:800px){
+ .page{height:96svh;min-height:670px;max-height:1080px}
+ .page>img{object-position:61% 50%}
+ .page:after{background:linear-gradient(180deg,#190c0782,transparent 48%,#120907a1)}
+ .top{padding-block:14px}
+ #menu{display:flex;min-height:44px;align-items:center;gap:7px}
+ #menu:before{content:'';width:19px;height:7px;border-block:1px solid currentColor}
+ .logo{font-size:43px}
+ .top .logo{position:absolute;left:50%;transform:translateX(-50%)}
+ .links{display:none}
+ .links.open{display:flex;left:calc(-1 * var(--edge));right:calc(-1 * var(--edge));transform:none;top:100%;padding:24px var(--edge);background:var(--cream);color:var(--ink);flex-direction:column;align-items:stretch;gap:0}
+ .links a{padding:13px 0;border-bottom:var(--rule);font-size:21px}
+ .save{min-height:44px}
+ .save .name{display:none}
+ h1{font-size:clamp(85px,15vw,120px)}
+ .hero-caption{top:16%;bottom:6%;right:var(--edge);max-width:none}
+ .hero-caption .primary{position:absolute;bottom:0;left:0}
+ .page .hot{top:53%;left:66%}
+ .feature{bottom:7%;gap:12px}
+ .feature span+span{display:none}
+ .section{padding-block:68px}
+ .collection{gap:36px 19px;grid-template-columns:repeat(2,1fr)}
+ article:last-child{grid-column:1/-1}
+ article:last-child img{aspect-ratio:1.9}
+ article .tag{letter-spacing:.07em}
+ #atelier{grid-template-columns:1fr}
+ .macro{grid-row:2;min-height:0;aspect-ratio:1.5;width:100%}
+ #atelier .section{padding-block:54px}
+ #models{margin-block:23px}
+ .options{gap:17px}
+ #lookbar{display:grid}
+ #lookbar p{max-width:48ch}
+ #lookbar button{justify-self:start}
+ .look svg,.look img{aspect-ratio:1.05}
+ #measure{grid-template-columns:1fr;gap:34px}
+ .foot{flex-direction:column;gap:26px}
+ .content{grid-template-columns:1fr}
+ .content figure{height:clamp(205px,36svh,370px)}
+ .content img{object-fit:cover;object-position:50% 54%}
+ dialog{width:min(490px,94vw)}
+ .content h2{margin-bottom:12px}
+}
+@media(max-width:550px){
+ body{font-size:16px}
+ .page{min-height:590px}
+ .hero-caption{top:17%;bottom:7%}
+ .hero-caption .primary{width:100%}
+ .page>img{object-position:64% 51%}
+ .feature{bottom:calc(7% + 72px);left:var(--edge);right:auto}
+ .feature span+span{display:block;font-size:15px;padding-left:14px}
+ .feature span:first-child{font-size:29px}
+ .tag{font-size:12px}
+ .collection{grid-template-columns:1fr;gap:44px}
+ .picture img,article:last-child img{aspect-ratio:1}
+ article .row{margin-top:15px}
+ article .textlink{margin-top:13px}
+ .content .swatches button{width:49px}
+ .heading{margin-bottom:27px}
+ h2{font-size:clamp(43px,12vw,62px)}
+ h1{font-size:clamp(72px,18vw,99px)}
+ .look svg,.look img{aspect-ratio:.92}
+ .macro{aspect-ratio:1.2}
+ #models,#views{font-size:16px;column-gap:19px;row-gap:7px}
+ .mark{right:9px;top:9px}
+ .entry{grid-template-columns:66px 1fr}
+ .entry .row:first-child{display:block}
+ #estimate{font-size:19px}
+ .content figure span{font-size:13px}
+}
+@media(max-width:350px){:root{--edge:17px}.feature span+span{font-size:14px}#models,#views{column-gap:12px}.hero-caption{top:18%}.page .hot{top:50%}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="bookmark" viewBox="0 0 22 26"><path d="M3 2H19V23L11 17 3 23Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol></defs></svg>
+<div class="page" id="top">
+<img src="loft.webp" width="1254" height="626" fetchpriority="high" alt="Винный диван Rossa в гостиной с терракотовыми стенами и полом из травертина">
+<header class="top">
+<button id="menu" aria-controls="navigation" aria-expanded="false">Меню</button>
+<a class="logo" href="#top" aria-label="ORLO, в начало">ORLO</a>
+<nav class="links" id="navigation" aria-label="Разделы"><a href="#collection">Коллекция</a><a href="#atelier">Материалы</a><a href="#journal">Интерьеры</a></nav>
+<button id="openWish" class="save" aria-label="Открыть избранное"><svg viewBox="0 0 22 26" fill="none" aria-hidden="true"><use href="#bookmark"/></svg><span class="name">Избранное</span><span id="count">(0)</span></button>
+</header>
+<div class="hero-caption">
+<p class="tag">Мебель для дома</p>
+<h1>Linea <i>Rossa</i></h1>
+<a href="#collection" class="primary bright">Смотреть коллекцию</a>
+</div>
+<button class="hot" data-model="0" aria-label="Открыть страницу дивана Rossa"></button>
+<button class="feature" data-model="0"><span class="display">Rossa</span><span>Трёхместный диван</span></button>
+</div>
+<main>
+<section id="collection" class="section">
+<p class="tag">ORLO · Коллекция</p>
+<div class="heading row"><h2>Три <i>предмета</i></h2><p>Мягкие силуэты, низкая посадка и тёплое дерево для неторопливых вечеров дома.</p></div>
+<div class="collection">
+<article>
+<div class="picture"><button data-model="0" aria-label="Подробнее о диване Rossa"><img src="sofa.webp" width="417" height="625" alt="Трёхместный диван с округлыми подлокотниками в обивке цвета бордо"></button><button class="mark" data-save="0" aria-pressed="false" aria-label="Диван Rossa в избранном"><svg viewBox="0 0 22 26" fill="none" aria-hidden="true"><use href="#bookmark"/></svg></button></div>
+<div class="row"><div><p class="tag">Диван</p><h3>Rossa</h3></div><span>от 238 000 ₽</span></div><button class="textlink" data-model="0">Выбрать обивку</button>
+</article>
+<article>
+<div class="picture"><button data-model="1" aria-label="Подробнее о кресле Vela"><img src="lounge.webp" width="414" height="625" loading="lazy" alt="Кресло из оливкового букле на деревянных ножках"></button><button class="mark" data-save="1" aria-pressed="false" aria-label="Кресло Vela в избранном"><svg viewBox="0 0 22 26" fill="none" aria-hidden="true"><use href="#bookmark"/></svg></button></div>
+<div class="row"><div><p class="tag">Кресло</p><h3>Vela</h3></div><span>от 94 000 ₽</span></div><button class="textlink" data-model="1">Выбрать обивку</button>
+</article>
+<article>
+<div class="picture"><button data-model="2" aria-label="Подробнее о столике Piano"><img src="table.webp" width="416" height="625" loading="lazy" alt="Круглый журнальный стол из тёмного ореха на трёх опорах"></button><button class="mark" data-save="2" aria-pressed="false" aria-label="Стол Piano в избранном"><svg viewBox="0 0 22 26" fill="none" aria-hidden="true"><use href="#bookmark"/></svg></button></div>
+<div class="row"><div><p class="tag">Журнальный стол</p><h3>Piano</h3></div><span>от 76 000 ₽</span></div><button class="textlink" data-model="2">Выбрать дерево</button>
+</article>
+</div>
+</section>
+<section id="atelier">
+<div class="fabric macro" role="img" aria-label="Вишнёвый бархат крупным планом"><span id="sample">Бархат · Вишня</span></div>
+<div class="section">
+<p class="tag">Палитра ORLO</p>
+<h2>Материалы</h2>
+<div class="options" id="models" role="group" aria-label="Предмет мебели"><button aria-pressed="true">Диван Rossa</button><button aria-pressed="false">Кресло Vela</button><button aria-pressed="false">Стол Piano</button></div>
+<div aria-live="polite"><h3 id="fabricName">Вишня</h3><p id="description"></p></div>
+<div class="swatches" id="samples" role="group" aria-label="Образцы материала"></div>
+<button class="primary bright" id="toProduct">Примерить к дивану</button>
+</div>
+</section>
+<section id="journal" class="section">
+<p class="tag">Интерьерный альбом</p>
+<div class="row heading">
+<h2>В <i>интерьере</i></h2>
+<div class="options" id="views" role="group" aria-label="Выбрать интерьер"><button aria-pressed="false">Гостиная</button><button aria-pressed="true">Библиотека</button><button aria-pressed="false">Студия</button></div>
+</div>
+<div class="look">
+<img src="loft.webp" alt="Светлая гостиная и винный диван Rossa" width="1254" height="626" hidden>
+<svg viewBox="0 0 1254 625" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Кресло в мягком солнце домашней библиотеки"><image href="journal.webp" width="1254" height="1254"/></svg>
+<svg viewBox="0 0 1254 625" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Низкий стол из ореха в светлой студии" hidden><image href="journal.webp" y="-629" width="1254" height="1254"/></svg>
+<button class="hot" id="inspect" aria-label="Посмотреть предмет"></button>
+</div>
+<div id="lookbar" class="row" aria-live="polite"><h3 id="sceneTitle">Кресло Vela</h3><p id="sceneText"></p><button id="details" class="textlink">Размеры и отделка</button></div>
+</section>
+<section id="measure" class="section">
+<div><p class="tag">Перед выбором</p><h2>Место<br><i>для мебели</i></h2></div>
+<div>
+<details open><summary>Как оценить размер в комнате?</summary><p>Отметьте контур будущей мебели на полу малярной лентой. Откройте двери, выдвиньте ящики и пройдите привычным маршрутом. Проверьте, остаётся ли достаточно места для прохода.</p></details>
+<details><summary>Что измерить в прихожей?</summary><p>Снимите размеры дверных проёмов, лифта и поворотов на лестнице. Учтите выступы ручек, плинтусы и полки. Размеры в карточке относятся к мебели в собранном виде.</p></details>
+<details><summary>Как выбрать оттенок?</summary><p>Рассмотрите фактуру крупным планом. Днём бархат выглядит ярче, а при боковом свете заметнее рисунок букле. Для точного подбора понадобится физический образец ткани в вашей комнате.</p></details>
+</div>
+</section>
+</main>
+<footer class="foot"><a class="logo" href="#top">ORLO</a><p>Демонстрационный шоурум. Подборка хранится в браузере, заявки и оплата отключены.</p><a class="textlink" href="../" target="_top">Портфолио Mk_Im</a></footer>
+<dialog id="product" aria-labelledby="name">
+<button class="close" aria-label="Закрыть">×</button>
+<div class="content">
+<figure><img id="photo" src="sofa.webp" alt=""><span id="original"></span></figure>
+<div>
+<p class="tag" id="type"></p><h2 id="name">Rossa</h2>
+<p id="facts"></p><p id="meters"></p>
+<div id="material" aria-live="polite"></div>
+<div class="swatches" id="finishes" role="group" aria-label="Отделка"></div>
+<div id="details-action" class="row"><span id="price"></span><button id="favorite" class="primary">В избранное</button></div>
+</div></div>
+</dialog>
+<dialog id="wish" aria-labelledby="wishTitle">
+<button class="close" aria-label="Закрыть">×</button><h2 id="wishTitle">Избранное</h2>
+<div id="empty"><p>Сохраните понравившиеся предметы и варианты отделки, чтобы сравнить их здесь.</p><a href="#collection" class="primary">К коллекции</a></div>
+<div id="list">
+<div id="items"></div>
+<div id="estimate" class="row"><span>Стоимость</span><span id="total"></span></div>
+<button id="prepare" class="primary">Составить список</button>
+<small>Список можно скопировать. Заявка не отправляется.</small>
+<button id="reset" class="textlink">Очистить избранное</button>
+</div>
+<div id="result" hidden>
+<textarea readonly id="summary" aria-label="Список мебели"></textarea>
+<button id="copy" class="primary">Скопировать</button>
+<p id="status" role="status"></p><button id="back" class="textlink">Изменить список</button>
+</div>
+</dialog>
+<script>
+const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s),money=v=>v.toLocaleString('ru-RU')+' ₽';
+const products=[
+ {type:'Диван',name:'Rossa',pic:'sofa.webp',measure:'246 × 98 × 72 см',facts:'Глубокая посадка и две длинные подушки на спинке. Скруглённые подлокотники продолжают линию сиденья.',kind:'Бархат',colors:['Вишня','Терракота','Полночь'],prices:[238000,249000,254000],feel:'Короткий ворс меняет оттенок, когда вы проводите по нему ладонью.',scene:'Вечернее солнце подчёркивает рельеф бархата. Повторите оттенок дивана в ковре, чтобы собрать зону отдыха.'},
+ {type:'Кресло',name:'Vela',pic:'lounge.webp',measure:'89 × 83 × 79 см',facts:'Широкое кресло с плавно изогнутой спинкой. Задняя опора из дерева придаёт силуэту графичность.',kind:'Букле',colors:['Олива','Слоновая кость','Графит'],prices:[94000,99000,102000],feel:'Петли шерстяной нити создают мягкую зернистую поверхность.',scene:'Поверните кресло к окну и поставьте торшер чуть позади плеча. Рядом останется место для книг.'},
+ {type:'Журнальный стол',name:'Piano',pic:'table.webp',measure:'Диаметр 92 см · высота 36 см',facts:'Массивная круглая столешница с мягко скруглённым краем опирается на три точёные ножки.',kind:'Дерево',colors:['Орех','Медовый дуб','Чёрный ясень'],prices:[82000,76000,86000],feel:'Матовое масло подчёркивает рисунок древесины. У каждой столешницы свой узор.',scene:'Тёмное дерево выделяется на фоне светлого камня. Круглая форма оставляет больше места для прохода у дивана.'}
+];
+let selected=[0,0,0],model=0,active=0,room=1,saved=[];
+const product=$('#product'),wish=$('#wish'),menu=$('#menu');
+function navigation(open){menu.setAttribute('aria-expanded',open);$('#navigation').classList.toggle('open',open)}
+menu.onclick=()=>navigation(!$('#navigation').classList.contains('open'));
+document.addEventListener('click',e=>{if(!menu.contains(e.target))navigation(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')navigation(false)});
+all('dialog').forEach(d=>{
+ d.querySelector('.close').onclick=()=>d.close();
+ d.addEventListener('click',e=>{const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()})
+});
+function paint(node,id,color){
+ node.style.setProperty('--col',[2,50,98][color]+'%');node.style.setProperty('--row',[2,50,98][id]+'%')
+}
+function swatches(group,id,onchange){
+ const p=products[id];group.replaceChildren();
+ p.colors.forEach((name,c)=>{
+ const b=document.createElement('button');b.className='fabric';b.setAttribute('aria-label',name);b.title=name;
+ b.setAttribute('aria-pressed',selected[id]===c);paint(b,id,c);
+ b.onclick=()=>{selected[id]=c;onchange();group.children[c].focus({preventScroll:true})};group.append(b)
+ })
+}
+const indexOf=(id,c)=>saved.findIndex(x=>x.id===id&&x.c===c);
+function mark(){
+ $('#count').textContent='('+saved.length+')';
+ all('[data-save]').forEach((b,i)=>b.setAttribute('aria-pressed',indexOf(i,selected[i])!==-1))
+}
+function updateStudio(){
+ const p=products[model],c=selected[model],name=p.kind+' · '+p.colors[c];
+ all('#models button').forEach((b,i)=>b.setAttribute('aria-pressed',i===model));
+ $('#sample').textContent=name;$('.macro').setAttribute('aria-label',name);paint($('.macro'),model,c);
+ $('#fabricName').textContent=p.colors[c];$('#description').textContent=p.feel;
+ $('#toProduct').textContent=p.name+' · '+money(p.prices[c]);
+ swatches($('#samples'),model,updateStudio);mark()
+}
+all('#models button').forEach((b,i)=>b.onclick=()=>{model=i;updateStudio()});
+function fillProduct(){
+ const p=products[active],c=selected[active],exists=indexOf(active,c)!==-1;
+ $('#photo').src=p.pic;$('#photo').alt=p.type+' '+p.name;
+ $('#original').textContent='На фото — '+p.colors[0].toLowerCase();
+ $('#type').textContent=p.type;$('#name').textContent=p.name;$('#facts').textContent=p.facts;
+ $('#meters').textContent=p.measure+(active===2?'':' · Ш × Г × В');
+ $('#material').textContent=p.kind+' · '+p.colors[c];$('#price').textContent=money(p.prices[c]);
+ $('#favorite').textContent=exists?'Открыть избранное':'В избранное';
+ swatches($('#finishes'),active,fillProduct);updateStudio()
+}
+function view(id){
+ active=id;fillProduct();product.showModal();product.scrollTop=0
+}
+all('[data-model]').forEach(b=>b.onclick=()=>view(+b.dataset.model));
+$('#toProduct').onclick=()=>view(model);
+function look(){
+ const p=products[room];
+ all('#views button').forEach((b,i)=>b.setAttribute('aria-pressed',i===room));
+ all('.look>svg,.look>img').forEach((node,i)=>node.toggleAttribute('hidden',i!==room));
+ $('#sceneTitle').textContent=p.type+' '+p.name;$('#sceneText').textContent=p.scene;
+ $('#inspect').style.left=['60%','51%','46%'][room]
+}
+all('#views button').forEach((b,i)=>b.onclick=()=>{room=i;look()});
+$('#details').onclick=$('#inspect').onclick=()=>view(room);
+try{
+ let list=JSON.parse(localStorage.getItem('orlo-saved')||'[]');
+ if(Array.isArray(list))saved=list.filter(x=>x&&Number.isInteger(x.id)&&Number.isInteger(x.c)&&products[x.id]?.colors[x.c]);
+ saved.forEach(x=>selected[x.id]=x.c)
+}catch{}
+function persist(){
+ try{localStorage.setItem('orlo-saved',JSON.stringify(saved))}catch{}
+ mark()
+}
+function toggle(id,c){
+ const index=indexOf(id,c);if(index===-1)saved.push({id,c});else saved.splice(index,1);persist()
+}
+all('[data-save]').forEach(b=>b.onclick=()=>{let id=+b.dataset.save;toggle(id,selected[id])});
+function showWish(){
+ $('#wishTitle').textContent='Избранное';$('#result').hidden=true;$('#empty').hidden=!!saved.length;$('#list').hidden=!saved.length;
+ const items=$('#items');items.replaceChildren();
+ saved.forEach(({id,c})=>{
+ const p=products[id],node=document.createElement('div');node.className='entry';
+ node.innerHTML='<img alt=""><div><div class="row"><h3></h3><span></span></div><p></p><div class="row"><button class="textlink">Подробнее</button><button class="textlink">Убрать</button></div></div>';
+ node.querySelector('img').src=p.pic;node.querySelector('h3').textContent=p.name;
+ node.querySelector('span').textContent=money(p.prices[c]);node.querySelector('p').textContent=p.kind+' · '+p.colors[c];
+ node.querySelector('button').onclick=()=>{selected[id]=c;wish.close();view(id)};
+ node.querySelector('button:last-child').onclick=()=>{toggle(id,c);showWish()};
+ items.append(node)
+ });
+ $('#total').textContent=money(saved.reduce((n,x)=>n+products[x.id].prices[x.c],0));
+ if(!wish.open)wish.showModal();wish.scrollTop=0;$('#wish .close').focus()
+}
+$('#favorite').onclick=()=>{if(indexOf(active,selected[active])===-1)toggle(active,selected[active]);product.close();showWish()};
+$('#openWish').onclick=showWish;$('#empty a').onclick=()=>wish.close();
+$('#reset').onclick=()=>{saved=[];persist();showWish()};
+$('#prepare').onclick=()=>{
+ $('#wishTitle').textContent='Моя подборка';$('#list').hidden=true;$('#result').hidden=false;$('#status').textContent='';
+ $('#summary').value=['ORLO',...saved.map(({id,c})=>{let p=products[id];return p.type+' '+p.name+' · '+money(p.prices[c])+'\n'+p.kind+' · '+p.colors[c]+'\n'+p.measure}),'Стоимость: '+$('#total').textContent].join('\n\n');
+ wish.scrollTop=0;$('#copy').focus()
+};
+$('#back').onclick=showWish;
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#summary').value);$('#status').textContent='Список скопирован.'}catch{$('#summary').select();$('#status').textContent='Текст выделен. Скопируйте его через меню браузера.'}};
+updateStudio();look();
+</script>
+</body>
+</html>

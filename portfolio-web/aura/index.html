@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f2f0e8">
+<title>ТАКТ — Фаза 01. Настольный синтезатор</title>
+<meta name="description" content="Послушайте, как звучит Фаза 01. Выбирайте тембры, играйте на клавишах и соберите свой рисунок в восьмишаговом секвенсоре.">
+<style>
+@font-face{font-family:Plex;src:url(../fonts/plex.woff);font-display:swap}
+@font-face{font-family:Plex;src:url(../fonts/plex-b.woff);font-weight:700;font-display:swap}
+@font-face{font-family:Oswald;src:url(../fonts/oswald-b.woff);font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#1c1c1a;--paper:#f1efe8;--orange:#ff511a;--light:#aca9a1;--side:clamp(24px,5vw,92px);scroll-behavior:smooth;scroll-padding-top:20px}
+body{font:17px/1.5 Plex,Arial,sans-serif;color:var(--ink);background:var(--paper);margin:0;letter-spacing:-.018em}
+a{text-decoration:none;color:inherit}
+button,input,select,a{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{background:none;border:0;padding:0}
+button,a{transition:background-color .18s,color .18s,border-color .18s}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1473fe;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+h1,h2,h3,p,dl,dd,figure{margin:0}
+h1,h2{font-family:Oswald,Impact,sans-serif;font-weight:700;text-transform:uppercase;line-height:1.06;letter-spacing:-.054em}
+h2{font-size:clamp(53px,6vw,106px)}
+h3{font-size:clamp(21px,1.8vw,31px);letter-spacing:-.045em;line-height:1.18}
+svg,img{display:block}
+.shell{max-width:1780px;margin-inline:auto;padding-inline:var(--side)}
+.line,.logo,nav,.action,.live,.choices,.play,.transport,.buttons{display:flex;align-items:center}
+.line{justify-content:space-between;gap:20px}
+header{border-bottom:1px solid var(--ink)}
+header .line{height:86px}
+.logo{font:700 33px/1 Plex,Arial,sans-serif;letter-spacing:-.07em;gap:10px}
+.logo svg{width:45px;height:38px}
+nav{font-size:16px;gap:clamp(22px,3.4vw,58px)}
+nav a:hover,footer a:hover{color:#ce3603}
+.live{gap:11px;line-height:1.15;font-weight:700;font-size:16px;padding:12px 0}
+.live svg{width:23px;height:23px;fill:var(--orange)}
+.live:hover{color:#c33304}
+.stopmark,.active .playmark{display:none}
+.active .stopmark{display:block}
+#menu{display:none}
+.hero{display:grid;grid-template-columns:43fr 57fr;max-width:1780px;margin-inline:auto}
+.hero .copy{padding:clamp(49px,5.9vw,105px) 28px clamp(49px,5.7vw,106px) var(--side);align-self:center}
+.eyebrow,.micro{font-size:14px;text-transform:uppercase;letter-spacing:.095em;font-weight:700;line-height:1.35}
+.eyebrow{display:flex;align-items:center;gap:13px}
+.eyebrow::before{content:'';display:block;width:33px;height:16px;background:repeating-linear-gradient(90deg,var(--orange) 0,var(--orange) 3px,transparent 3px,transparent 6px)}
+h1{font-size:clamp(99px,12.3vw,220px);letter-spacing:-.064em;line-height:1.12;white-space:nowrap;margin:10px 0 30px -.035em}
+h1 sup{font-size:.36em;vertical-align:top;display:inline-block;margin: .29em 0 0 .14em;letter-spacing:-.04em;color:#ee4511}
+.copy p{font-size:clamp(18px,1.43vw,25px);line-height:1.44;max-width:22em;letter-spacing:-.025em}
+.action{font-weight:700;font-size:16px;justify-content:center;line-height:1.25;gap:14px;width:fit-content;padding:19px 27px;color:var(--paper);background:var(--ink)}
+.action:hover{color:var(--ink);background:var(--orange)}
+.action svg{width:21px;height:21px}
+.copy .action{margin-top:32px}
+.photo{position:relative;min-width:0;background:#c9c0b9;border-left:1px solid var(--ink)}
+.photo img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.photo .cross{position:absolute;width:18px;height:18px;left:23px;top:22px}
+.photo .cross:nth-of-type(2){left:auto;top:auto;right:23px;bottom:22px}
+.transport-wrap{background:var(--ink);color:var(--paper)}
+.transport{gap:clamp(20px,2.9vw,55px);min-height:134px;padding-block:34px}
+.play{flex:none;width:61px;height:61px;justify-content:center;background:var(--orange);color:#121312;border-radius:50%}
+.play:hover{background:#ff8253}
+.play svg{width:28px;height:28px;fill:currentColor}
+.trackname{flex:none}
+.trackname .micro{color:#b7b4ac;font-size:12px}
+.trackname b{font-size:21px;letter-spacing:-.04em}
+#wave{width:100%;height:58px;display:block;min-width:80px;flex:1}
+.choices{gap:8px}
+.choices button{padding:12px 19px;border:1px solid #72726d;line-height:1.3;font-size:16px}
+.choices button:hover{border-color:var(--orange)}
+.choices button[aria-pressed=true]{color:var(--ink);background:var(--paper);border-color:var(--paper)}
+.pad{padding-block:clamp(67px,7.5vw,126px)}
+.section-head{display:flex;gap:30px;align-items:end;justify-content:space-between;margin-bottom:clamp(32px,4vw,72px)}
+.section-head p{font-size:clamp(17px,1.4vw,22px);max-width:24em;line-height:1.4}
+.section-head .eyebrow,.setinfo .eyebrow{margin-bottom:18px}
+.machine{border-radius:23px;padding:clamp(24px,3.5vw,65px);background:linear-gradient(125deg,#e4e0d7,#f6f3e9 36%,#cecbc3);border:2px solid #a09d96;box-shadow:0 7px 0 #ba3911,0 11px 0 #e14d17,0 27px 36px -13px #160d0440,inset 0 2px 1px white;position:relative}
+.screw{position:absolute;border-radius:50%;width:11px;height:11px;background:linear-gradient(63deg,#bdbaaf 40%,#5f5a50 42% 55%,#c3beb4 57%);box-shadow:0 1px 1px white,inset 0 1px 1px #646158}
+.screw:nth-of-type(1){top:14px;left:14px}
+.screw:nth-of-type(2){top:14px;right:14px}
+.screw:nth-of-type(3){bottom:14px;left:14px}
+.screw:nth-of-type(4){bottom:14px;right:14px}
+.panel-top{display:grid;grid-template-columns:minmax(164px,1.6fr) repeat(4,minmax(0,1fr));gap:clamp(18px,3vw,50px);align-items:center}
+.screen{background:#26241e;border:3px solid #151510;box-shadow:inset 0 4px 9px #000b,0 1px 0 white;border-radius:9px;color:#ff874b;padding:20px;display:grid;gap:12px}
+.screen label{font-size:13px;text-transform:uppercase;letter-spacing:.09em}
+.screen select{background:#302a24;color:#ff9557;border:0;border-bottom:1px solid #855131;min-width:0;width:100%;font-size:18px;line-height:1.4;padding:5px 0;font-weight:700}
+.screen output{display:block;color:#ff9157;font-size:15px;line-height:1.3}
+.dial{display:grid;gap:10px;justify-items:center;font-weight:700;font-size:15px;text-align:center;min-width:0}
+.ring{width:clamp(67px,6.8vw,102px);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 215deg,transparent 0 3deg,#292924 3deg 4.5deg,transparent 4.5deg 286deg),repeating-conic-gradient(from 215deg,#393934 0deg 1.7deg,transparent 1.7deg 14.5deg);position:relative;display:grid;place-items:center}
+.knob{display:block;width:80%;height:80%;border-radius:50%;background:linear-gradient(155deg,#41413f,#1c1d19 54%,#0e0e0b);position:relative;box-shadow:0 4px 8px #0e100d55,inset 0 -4px 3px #080804,inset 0 2px 3px #77766c}
+.dial.accent .knob{background:linear-gradient(150deg,#ff7739,#f7410e 60%);box-shadow:0 4px 8px #0e100d55,inset 0 -4px 3px #b13409,inset 0 2px 3px #ffab77}
+.knob i{position:absolute;inset:5%;transform:rotate(var(--turn,0deg))}
+.knob i::before{display:block;content:'';width:3px;height:31%;margin:auto;background:white}
+.dial input{margin:0;height:16px;max-width:140px;min-width:0;width:100%;accent-color:var(--ink)}
+.dial.accent input{accent-color:#df3b0b}
+.dial output{font-weight:400;font-size:14px}
+.divider{border-top:1px solid #96948b;padding-top:24px;margin-top:clamp(27px,3vw,52px)}
+#seq{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(7px,1vw,15px);margin-top:16px}
+.step{min-width:0;display:grid;gap:7px}
+.step span{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.step span::before{width:8px;height:8px;content:'';background:#787568;border-radius:50%;box-shadow:inset 0 1px 2px #46453d}
+.step.current span::before{background:#ff5719;box-shadow:0 0 8px #ff5316}
+.step select{background:#f6f4ea;border:1px solid #8b887e;border-radius:5px;padding:9px 6px;box-shadow:0 3px 0 #9f998c;max-width:100%;min-width:0;font-size:16px}
+.step.current select{background:#ff8a55}
+.keys{display:flex;position:relative;height:clamp(94px,9vw,156px);gap:5px;margin-top:17px;padding:6px;background:#30302d;border-radius:8px}
+.key{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:linear-gradient(#d0cabc,#fffdf3 22%,#f5f3eb);border-radius:3px 3px 6px 6px;padding-bottom:12px;box-shadow:inset 0 -5px 1px #b9b5aa;font-weight:700}
+.key:hover,.step select:hover{background:#fbd6bf}
+.key.on,.key:active{background:var(--orange);box-shadow:inset 0 -2px #d54414}
+.key small{font-size:13px;font-weight:400;color:#555751}
+.key.on small{color:#111}
+.tools{display:flex;align-items:center;gap:18px;margin-top:28px}
+#play{min-width:135px;background:var(--orange);color:#131311;gap:10px;padding:14px 21px}
+#play:hover{background:#ff7646}
+#play svg{fill:currentColor}
+.buttons{gap:14px;margin-left:auto}
+.flat{font-size:15px;border-bottom:1px solid;padding:4px 0}
+.flat:hover:not(:disabled){color:#ac2a04}
+#message{font-size:14px;color:#43423d;max-width:27em}
+small.tip{font-size:15px;color:#57564d;display:block;margin-top:36px}
+.parts{background:#20201e;color:var(--paper)}
+.parts-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,80px)}
+.parts figure img{width:100%;aspect-ratio:1.66;object-fit:cover}
+.parts h3{margin-top:24px}
+.parts figcaption p{font-size:18px;color:#c7c4bb;max-width:32em;margin-top:12px}
+.specs{border-top:1px solid #55554f;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:clamp(42px,5vw,90px);padding-top:32px}
+.specs dt{color:#bfbeb5;font-size:15px;margin-bottom:5px}
+.specs dd{font-size:clamp(17px,1.54vw,29px);line-height:1.35;letter-spacing:-.03em}
+.setgrid{display:grid;grid-template-columns:1.32fr 1fr;gap:clamp(39px,7vw,128px);align-items:center}
+.setgrid>img{width:100%;height:100%;object-fit:cover}
+.setinfo h2{font-size:clamp(43px,4.4vw,84px)}
+.setinfo p{font-size:18px;margin:20px 0}
+.setinfo .line{font-size:17px;padding:16px 0;border-top:1px solid var(--light)}
+.setinfo label{display:flex;gap:10px;align-items:center;cursor:pointer}
+.setinfo input{accent-color:var(--ink);width:20px;height:20px;margin:0}
+.setinfo b{white-space:nowrap;font-size:16px}
+.setinfo .sum{font-weight:700;font-size:20px;border-color:var(--ink)}
+#total{font-size:clamp(28px,2.7vw,50px);letter-spacing:-.07em;white-space:nowrap}
+.setinfo small{display:block;font-size:15px;color:#5d5a51}
+footer{border-top:1px solid #79776e}
+footer .line{padding-block:39px;font-size:15px}
+footer a{flex:none}
+footer p{max-width:40em;color:#5f5e56}
+@media(min-width:1780px){.hero{border-right:1px solid var(--ink)}}
+@media(max-width:1140px){
+:root{--side:4.4vw}
+.hero .copy{padding-top:51px;padding-bottom:51px}
+.transport{gap:22px;min-height:114px;padding-block:24px}
+.choices button{padding-inline:15px}
+.photo img{object-fit:contain}
+.photo{background:linear-gradient(155deg,#c1b9b1 15%,#d7cec6 40%,#b1a59d 90%)}
+.section-head p{max-width:20em}
+.machine{padding:35px}
+.dial span{display:block}
+.dial output{display:block}
+#message{max-width:17em}
+}
+@media(max-width:920px){
+header .line{height:73px;position:relative;z-index:2}
+.logo{font-size:28px}
+.logo svg{width:38px}
+nav{display:none}
+nav.open{position:absolute;display:grid;top:100%;left:0;right:0;gap:0;background:var(--paper);border-block:1px solid var(--ink);padding:10px var(--side)}
+nav a{padding:12px 0}
+#menu{display:grid;padding:11px 0 11px 4px;gap:6px}
+#menu i{width:26px;height:2px;background:var(--ink)}
+.live{margin-left:auto}
+.hero{grid-template-columns:43fr 57fr}
+.hero .copy{padding-right:14px;padding-block:39px}
+.eyebrow{font-size:12px;gap:9px;letter-spacing:.045em}
+.eyebrow::before{width:25px;height:14px}
+h1{font-size:12.2vw;margin-bottom:20px}
+.copy p{font-size:17px}
+.copy .action{padding:16px 17px;gap:9px;font-size:15px;margin-top:23px}
+.play{width:52px;height:52px}
+.trackname{display:none}
+.panel-top{gap:18px;grid-template-columns:1.8fr repeat(4,minmax(0,1fr))}
+.screen{padding:13px}
+.screen select{font-size:16px}
+.tools{flex-wrap:wrap}
+#message{order:3;max-width:none;width:100%}
+.setgrid{grid-template-columns:1fr 1fr;gap:5%}
+.section-head{display:grid;gap:17px}
+.section-head p{max-width:33em}
+}
+@media(max-width:720px){
+:root{--side:5.5vw}
+header .line{gap:15px;height:67px}
+.live{font-size:14px;gap:7px}
+.live svg{width:20px;height:20px}
+.hero{grid-template-columns:minmax(0,1fr)}
+.hero .copy{padding:35px var(--side) 30px}
+h1{font-size:clamp(99px,26vw,155px);margin:7px 0 16px}
+.copy p{font-size:17px;max-width:27em}
+.copy .action{font-size:16px;margin-top:19px;padding:15px 21px}
+.photo{border-top:1px solid var(--ink);border-left:0;aspect-ratio:1.6}
+.photo img{object-fit:cover}
+.photo .cross{width:12px;height:12px;top:14px;left:14px}
+.photo .cross:nth-of-type(2){right:14px;bottom:14px}
+.transport{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:15px 18px;padding-block:20px}
+.trackname{display:block;line-height:1.27}
+.trackname b{font-size:18px}
+.trackname .micro{font-size:11px}
+#wave{height:47px;min-width:0}
+.choices{grid-column:1/-1}
+.choices button{flex:1;font-size:15px;padding:10px}
+h2{font-size:clamp(46px,11.5vw,72px)}
+.machine{padding:28px 20px 32px;border-radius:17px}
+.screw{width:8px;height:8px}
+.panel-top{grid-template-columns:repeat(4,minmax(0,1fr));gap:21px 11px}
+.screen{grid-column:1/-1;grid-template-columns:auto 1fr;align-items:center;gap:8px 15px}
+.screen output{grid-column:1/-1;font-size:14px}
+.dial{font-size:14px;gap:8px}
+.ring{width:min(15vw,76px)}
+#seq{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px}
+.divider{padding-top:21px}
+.micro{font-size:12px;line-height:1.5}
+.step select{padding:8px 1px}
+.keys{gap:3px;padding:4px}
+.key{font-size:14px}
+.key small{font-size:11px}
+.tools{gap:15px}
+#play{width:100%}
+.buttons{width:100%;justify-content:space-between}
+.flat{font-size:14px}
+.parts-grid{grid-template-columns:1fr;gap:40px}
+.parts h3{margin-top:19px}
+.parts figcaption p{font-size:17px}
+.specs{grid-template-columns:1fr 1fr;gap:22px 18px}
+.setgrid{grid-template-columns:1fr;gap:32px}
+.setgrid>img{height:auto}
+footer .line{flex-wrap:wrap;gap:16px}
+footer p{order:3}
+}
+@media(max-width:395px){
+.logo{font-size:24px;gap:6px}
+.logo svg{width:31px}
+.live{font-size:13px}
+header .line{gap:11px}
+.choices button{font-size:14px;padding:9px 6px}
+#instrument.shell{padding-inline:4vw}
+.machine{padding-inline:13px}
+.panel-top{column-gap:8px}
+.dial{font-size:13px}
+.dial output,.flat{font-size:13px}
+.buttons{gap:6px}
+.key{font-size:12px}
+.key small{display:none}
+.setinfo .line{font-size:16px;gap:8px}
+.setinfo b{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true">
+<symbol id="takt" viewBox="0 0 45 38"><path d="M3 13v12M11 6v26M19 0v38M27 10v18M35 5v28M43 13v12" stroke="currentColor" stroke-width="4.5"/></symbol>
+<symbol id="cross" viewBox="0 0 18 18"><path d="M9 0v18M0 9h18" stroke="#27231f" stroke-width="1.5"/></symbol>
+<symbol id="triangle" viewBox="0 0 24 24"><path d="M6 3v18l15-9z"/></symbol>
+<symbol id="square" viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/></symbol>
+</svg>
+<header id="top"><div class="shell line">
+<a href="#top" class="logo"><svg aria-hidden="true"><use href="#takt"/></svg>ТАКТ</a>
+<nav id="nav" aria-label="Основное меню"><a href="#instrument">Синтезатор</a><a href="#details">Устройство</a><a href="#set">Комплектация</a></nav>
+<button id="listen" class="live" aria-pressed="false"><svg aria-hidden="true"><use class="playmark" href="#triangle"/><use class="stopmark" href="#square"/></svg><span>Слушать демо</span></button>
+<button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Меню"><i></i><i></i></button>
+</div></header>
+<main>
+<section class="hero">
+<div class="copy">
+<div class="eyebrow">Настольный синтезатор</div>
+<h1>Фаза<sup>01</sup></h1>
+<p>Два осциллятора, резонансный фильтр и восемь шагов для первой мелодии.</p>
+<a class="action" href="#instrument"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 11v9m5-9v9m5-9v9"/><path stroke-width="3.6" d="M7 4v9m5-9v9m5-9v9"/></svg>Играть самому</a>
+</div>
+<div class="photo"><img src="synth.webp" width="760" height="504" fetchpriority="high" alt="Настольный синтезатор с алюминиевой панелью, оранжевым регулятором и рядом кнопок"><svg class="cross" aria-hidden="true"><use href="#cross"/></svg><svg class="cross" aria-hidden="true"><use href="#cross"/></svg></div>
+</section>
+<section class="transport-wrap" aria-label="Послушать тембры">
+<div class="shell transport">
+<button id="toggle" class="play" aria-label="Воспроизвести" aria-pressed="false"><svg aria-hidden="true"><use class="playmark" href="#triangle"/><use class="stopmark" href="#square"/></svg></button>
+<div class="trackname"><div class="micro">Пресет</div><b id="current">Орбита</b></div>
+<canvas id="wave" aria-hidden="true"></canvas>
+<div class="choices" aria-label="Выбор пресета">
+<button data-sound="0" aria-pressed="true">Орбита</button>
+<button data-sound="1" aria-pressed="false">Кварц</button>
+<button data-sound="2" aria-pressed="false">Дюна</button>
+</div></div></section>
+<section id="instrument" class="shell pad">
+<div class="section-head"><div><div class="eyebrow">Звуковая лаборатория</div><h2>Ваш мотив</h2></div><p>Выберите ноты для восьми шагов и нажмите «Пуск». Меняйте звук во время игры или сыграйте партию на клавишах.</p></div>
+<div class="machine">
+<i class="screw"></i><i class="screw"></i><i class="screw"></i><i class="screw"></i>
+<div class="panel-top">
+<div class="screen">
+<label for="preset">Пресет</label><select id="preset"><option value="0">Орбита</option><option value="1">Кварц</option><option value="2">Дюна</option></select>
+<output id="display">Готов к игре</output>
+</div>
+<div class="dial"><div class="ring"><div class="knob"><i></i></div></div><input id="tempo" type="range" min="60" max="180" value="104" aria-label="Темп, ударов в минуту"><label for="tempo">Темп <output for="tempo">104</output></label></div>
+<div class="dial accent"><div class="ring"><div class="knob"><i></i></div></div><input id="tone" type="range" min="4" max="100" value="58" aria-label="Фильтр, проценты"><label for="tone">Фильтр <output for="tone">58%</output></label></div>
+<div class="dial"><div class="ring"><div class="knob"><i></i></div></div><input id="echo" type="range" min="0" max="85" value="32" aria-label="Эхо, проценты"><label for="echo">Эхо <output for="echo">32%</output></label></div>
+<div class="dial"><div class="ring"><div class="knob"><i></i></div></div><input id="volume" type="range" min="0" max="100" value="42" aria-label="Уровень громкости"><label for="volume">Уровень <output for="volume">42%</output></label></div>
+</div>
+<div class="divider">
+<div class="micro">Секвенсор · 8 шагов</div>
+<div id="seq"></div>
+</div>
+<div class="divider"><div class="micro">Клавиши · до мажор</div><div class="keys" id="keys"></div></div>
+<div class="tools">
+<button id="play" class="action" aria-pressed="false"><svg aria-hidden="true"><use class="playmark" href="#triangle"/><use class="stopmark" href="#square"/></svg><span>Пуск</span></button>
+<div id="message" role="status">Звук создаётся в браузере.</div>
+<div class="buttons"><button id="store" class="flat">Сохранить</button><button id="load" class="flat" disabled>Загрузить</button><button id="restore" class="flat">Сбросить</button></div>
+</div></div>
+<small class="tip">На компьютере играйте клавишами A–K в среднем ряду. Сохранить можно один мотив с настройками в этом браузере. Новый мотив заменит предыдущий.</small>
+</section>
+<section class="parts" id="details"><div class="shell pad">
+<div class="section-head"><div><div class="eyebrow">Устройство</div><h2>Звук под рукой</h2></div></div>
+<div class="parts-grid">
+<figure><img src="dial.webp" loading="lazy" alt="Рифлёный регулятор фильтра на алюминиевой панели"><figcaption><h3>Один поворот</h3><p>Большой оранжевый регулятор открывает фильтр. Поверните его по часовой стрелке, чтобы добавить верхних частот и сделать звук ярче.</p></figcaption></figure>
+<figure><img src="button.webp" loading="lazy" alt="Кнопки секвенсора со светодиодными индикаторами"><figcaption><h3>Восемь шагов по кругу</h3><p>Индикатор отмечает текущий шаг. Замените любую ноту паузой, чтобы изменить ритм, пока мелодия играет по кругу.</p></figcaption></figure>
+</div>
+<dl class="specs">
+<div><dt>Осцилляторы</dt><dd>2 цифровых</dd></div>
+<div><dt>Темп</dt><dd>60–180 уд/мин</dd></div>
+<div><dt>Выходы</dt><dd>Стерео 3,5 мм, MIDI</dd></div>
+<div><dt>Размер корпуса</dt><dd>248 × 154 × 49 мм</dd></div>
+</dl>
+</div></section>
+<section class="shell pad setgrid" id="set">
+<img src="studio.webp" loading="lazy" alt="Синтезатор Фаза 01 на деревянном столе в студии">
+<div class="setinfo"><div class="eyebrow">Комплектация</div><h2>Свой набор</h2><p>В коробке с «Фазой» есть кабель USB-C для питания и краткое руководство с примерами мелодий.</p>
+<div class="line"><span>Фаза 01</span><b>38 900 ₽</b></div>
+<div class="line"><label><input type="checkbox" id="case" value="3800">Жёсткий чехол</label><b>+ 3 800 ₽</b></div>
+<div class="line"><label><input type="checkbox" id="cable" value="1400">Пара аудиокабелей</label><b>+ 1 400 ₽</b></div>
+<div class="line sum"><span>Итого</span><output for="case cable" id="total" aria-live="polite">38 900 ₽</output></div>
+<small>Пример расчёта. Оформление заказа и оплата недоступны.</small></div>
+</section>
+</main>
+<footer><div class="shell line"><a href="#top" class="logo"><svg aria-hidden="true"><use href="#takt"/></svg>ТАКТ</a><p>Демонстрационный сайт вымышленного инструмента. Веб-синтезатор работает локально и не записывает звук с микрофона.</p><a href="../" target="_top">Портфолио Mk_Im</a></div></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)];
+function menu(visible){$('menu').setAttribute('aria-expanded',visible);$('nav').classList.toggle('open',visible)}
+$('menu').onclick=()=>menu(!$('nav').classList.contains('open'));
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))menu(false)});
+all('#set input').forEach(el=>el.onchange=()=>$('total').value=(38900+all('#set input:checked').reduce((v,i)=>v+Number(i.value),0)).toLocaleString('ru-RU')+' ₽');
+const presets=[
+ {name:'Орбита',notes:[0,4,7,2,5,4,2,4],tempo:104,tone:58,echo:32,osc:['triangle','sine'],base:261.63,ratio:2.003,release:.51},
+ {name:'Кварц',notes:[2,4,6,-1,4,2,7,6],tempo:132,tone:72,echo:46,osc:['sine','triangle'],base:261.63,ratio:3.004,release:.27},
+ {name:'Дюна',notes:[5,5,-1,2,4,5,1,-1],tempo:86,tone:32,echo:19,osc:['sawtooth','sine'],base:130.81,ratio:.5,release:.33}
+];
+const labels=['До','Ре','Ми','Фа','Соль','Ля','Си','До↑'],st=['A','S','D','F','G','H','J','K'],degrees=[0,2,4,5,7,9,11,12];
+const rangeIds=['tempo','tone','echo','volume'];
+let seq=[],patch=0,ctx,filter,amp,delay,feedback,wet,scope,samples,playing=false,step=0,clock=0,nextTime=0,token=0,raf=0;
+const voices=new Set(),flashTimers=[];
+const status=msg=>$('message').textContent=msg;
+function update(){
+ all('.dial').forEach(d=>{
+  const input=d.querySelector('input');
+  const fraction=(input.value-input.min)/(input.max-input.min);
+  d.querySelector('i').style.setProperty('--turn',(-142+fraction*284)+'deg');
+  d.querySelector('output').value=input.value+(input.id==='tempo'?'':'%')
+ });
+ if(!ctx)return;
+ const now=ctx.currentTime;
+ filter.frequency.setTargetAtTime(130*Math.pow(108,+$('tone').value/100),now,.018);
+ amp.gain.setTargetAtTime(+$('volume').value*.006,now,.015);
+ wet.gain.setTargetAtTime(+$('echo').value*.006,now,.018);
+ feedback.gain.setTargetAtTime(+$('echo').value*.005,now,.018);
+ delay.delayTime.setTargetAtTime(45/+$('tempo').value,now,.03);
+}
+all('.dial').forEach(d=>{
+ const input=d.querySelector('input'),ring=d.querySelector('.ring');
+ input.oninput=update;
+ ring.style.touchAction='none';ring.style.cursor='ns-resize';ring.setAttribute('aria-hidden','true');
+ let origin=null;
+ ring.onpointerdown=e=>{ring.setPointerCapture(e.pointerId);origin=[e.clientX,e.clientY,+input.value]};
+ ring.onpointermove=e=>{if(!ring.hasPointerCapture(e.pointerId)||!origin)return;input.value=origin[2]+Math.round((e.clientX-origin[0]+origin[1]-e.clientY)*(input.max-input.min)/130);update()};
+ ring.onlostpointercapture=()=>origin=null;
+});
+function audioError(){stopSequence();$('display').textContent='Нет звука';$('current').textContent='Нет звука';status('Браузер не запустил звук. Проверьте разрешение на воспроизведение аудио.')}
+function ensureAudio(){
+ try{
+  if(!ctx){
+   const Audio=window.AudioContext||window.webkitAudioContext;ctx=new Audio();
+   filter=ctx.createBiquadFilter();filter.type='lowpass';filter.Q.value=1.9;
+   amp=ctx.createGain();amp.gain.value=0;
+   delay=ctx.createDelay(1);delay.delayTime.value=45/+$('tempo').value;
+   feedback=ctx.createGain();feedback.gain.value=0;wet=ctx.createGain();wet.gain.value=0;
+   const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-15;limiter.ratio.value=5;
+   scope=ctx.createAnalyser();scope.fftSize=2048;samples=new Uint8Array(scope.fftSize);
+   filter.connect(amp);filter.connect(delay);delay.connect(feedback);feedback.connect(delay);delay.connect(wet);wet.connect(amp);
+   amp.connect(limiter);limiter.connect(scope);scope.connect(ctx.destination);update()
+  }
+  if(ctx.state!=='running')ctx.resume().catch(audioError);
+  return true
+ }catch{audioError();return false}
+}
+function sound(n,time){
+ if(n<0)return;
+ const p=presets[patch],hz=p.base*Math.pow(2,degrees[n]/12);
+ const env=ctx.createGain(),level=env.gain;
+ level.setValueAtTime(0,time);level.linearRampToValueAtTime(.3,time+.012);level.exponentialRampToValueAtTime(.0001,time+p.release);
+ env.connect(filter);voices.add(env);
+ p.osc.forEach((type,i)=>{
+  const osc=ctx.createOscillator(),mix=ctx.createGain();
+  osc.type=type;osc.frequency.value=hz*(i?p.ratio:1);mix.gain.value=i ? .31 : .73;
+  osc.connect(mix);mix.connect(env);osc.start(time);osc.stop(time+p.release+.04);
+  osc.onended=()=>{osc.disconnect();mix.disconnect();if(!i){env.disconnect();voices.delete(env)}}
+ })
+}
+function flash(n){
+ if(n<0)return;
+ const key=$('keys').children[n];key.classList.add('on');clearTimeout(flashTimers[n]);
+ flashTimers[n]=setTimeout(()=>key.classList.remove('on'),125)
+}
+function manual(n){if(!ensureAudio())return;update();sound(n,ctx.currentTime+.006);flash(n);if(!playing)$('display').textContent='Нота · '+labels[n]}
+$('keys').innerHTML=labels.map((v,i)=>'<button class="key" aria-label="Нота '+v+'">'+v+'<small>'+st[i]+'</small></button>').join('');
+all('.key').forEach((b,i)=>b.onclick=()=>manual(i));
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){menu(false);stopSequence();return}
+ if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.matches('select,input,textarea'))return;
+ const i=st.indexOf(e.code.replace('Key',''));if(i>=0){e.preventDefault();manual(i)}
+});
+function syncButtons(){
+ ['play','listen','toggle'].forEach(id=>{$(id).classList.toggle('active',playing);$(id).setAttribute('aria-pressed',playing)});
+ $('toggle').setAttribute('aria-label',playing?'Остановить':'Воспроизвести');
+ $('play').querySelector('span').textContent=playing?'Стоп':'Пуск';
+ $('listen').querySelector('span').textContent=playing?'Стоп':'Слушать демо'
+}
+function stopSequence(){
+ playing=false;++token;clearInterval(clock);cancelAnimationFrame(raf);
+ if(ctx){
+  for(const env of voices){const now=ctx.currentTime;env.gain.cancelScheduledValues(now);env.gain.setTargetAtTime(0,now,.009)}
+  wet.gain.setTargetAtTime(0,ctx.currentTime,.013);feedback.gain.setTargetAtTime(0,ctx.currentTime,.013)
+ }
+ all('.step').forEach(s=>s.classList.remove('current'));
+ $('display').textContent='Готов к игре';syncButtons();draw()
+}
+function schedule(){
+ if(!ctx||!playing)return;
+ if(nextTime<ctx.currentTime-.09)nextTime=ctx.currentTime+.015;
+ while(nextTime<ctx.currentTime+.095){
+  const current=step,idx=seq[current],key=token;
+  sound(idx,nextTime);
+  setTimeout(()=>{
+   if(!playing||key!==token)return;
+   all('.step').forEach((e,i)=>e.classList.toggle('current',i===current));
+   $('display').textContent='Шаг '+(current+1)+' · '+(labels[idx]||'Пауза');flash(idx)
+  },Math.max(0,(nextTime-ctx.currentTime)*1000));
+  nextTime+=30/+$('tempo').value;step=(step+1)%8
+ }
+}
+function start(){
+ if(!ensureAudio())return;
+ update();playing=true;step=0;nextTime=ctx.currentTime+.02;
+ $('current').textContent=presets[patch].name;syncButtons();schedule();clock=setInterval(schedule,26);draw()
+}
+for(const id of ['toggle','play','listen'])$(id).onclick=()=>playing?stopSequence():start();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSequence()});
+window.addEventListener('pagehide',stopSequence);
+const canvas=$('wave'),pen=canvas.getContext('2d');
+function resize(){
+ canvas.width=Math.max(1,canvas.clientWidth*2);canvas.height=Math.max(1,canvas.clientHeight*2);
+ if(!playing)draw()
+}
+function draw(){
+ const w=canvas.width,h=canvas.height;
+ pen.clearRect(0,0,w,h);
+ if(playing&&scope)scope.getByteTimeDomainData(samples);
+ const count=Math.max(22,Math.floor(w/9));
+ for(let i=0;i<count;i++){
+  const t=i/count;let power=0;
+  if(playing&&scope){
+   const a=Math.floor(t*samples.length),b=Math.floor((i+1)/count*samples.length);
+   for(let j=a;j<b;j++)power=Math.max(power,Math.abs(samples[j]-128)/128);
+   power=Math.min(.96,power*3.3)
+  }else{
+   const pos=t*8,n=seq[Math.floor(pos)];
+   power=n>=0?(.42+n*.08)*(.55+.45*Math.abs(Math.sin(12.1*i+5)))*Math.exp(-1.6*(pos%1)):0
+  }
+  const bar=Math.max(4,h*power);
+  pen.fillStyle=playing?'#ff5f26':'#dedbd1';
+  pen.fillRect(i*w/count,(h-bar)/2,Math.max(2,w/count*.44),bar)
+ }
+ if(playing)raf=requestAnimationFrame(draw)
+}
+window.addEventListener('resize',resize);
+$('seq').innerHTML=labels.map((_,i)=>'<label class="step"><span>0'+(i+1)+'</span><select aria-label="Нота шага '+(i+1)+'">'+labels.map((v,n)=>'<option value="'+n+'">'+v+'</option>').join('')+'<option value="-1">Пауза</option></select></label>').join('');
+all('.step select').forEach((el,i)=>el.onchange=()=>{seq[i]=+el.value;if(!playing)draw()});
+function loadPreset(i,data=presets[i]){
+ const go=playing;if(go)stopSequence();
+ patch=i;seq=[...data.notes];$('preset').value=i;
+ $('current').textContent=presets[i].name;
+ all('[data-sound]').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ all('.step select').forEach((el,j)=>el.value=seq[j]);
+ for(let id of rangeIds)if(data[id]!==undefined)$(id).value=data[id];
+ update();draw();status('Пресет «'+presets[i].name+'»');
+ if(go)start()
+}
+all('[data-sound]').forEach((b,i)=>b.onclick=()=>loadPreset(i));
+$('preset').onchange=()=>loadPreset(+$('preset').value);
+$('restore').onclick=()=>{loadPreset(patch);status('Исходный мотив восстановлен.')};
+const storage='takt.pattern.v1';
+function saved(){
+ try{
+  const data=JSON.parse(localStorage.getItem(storage));
+  if(data&&Number.isInteger(data.patch)&&presets[data.patch]&&Array.isArray(data.notes)&&data.notes.length===8&&data.notes.every(n=>Number.isInteger(n)&&n>=-1&&n<=7)&&rangeIds.every(k=>Number.isFinite(data[k])))return data
+ }catch{}
+ return null
+}
+$('store').onclick=()=>{
+ const data={patch,notes:seq};for(let id of rangeIds)data[id]=+$(id).value;
+ try{localStorage.setItem(storage,JSON.stringify(data));$('load').disabled=false;status('Мотив сохранён в этом браузере.')}catch{status('Браузер запретил локальное хранение.')}
+};
+$('load').onclick=()=>{const s=saved();if(!s){status('Сохранённый мотив недоступен.');return}loadPreset(s.patch,s);status('Ваш мотив загружен.')};
+$('load').disabled=!saved();
+loadPreset(0);resize();status('Звук создаётся в браузере.');
+</script>
+</body>
+</html>

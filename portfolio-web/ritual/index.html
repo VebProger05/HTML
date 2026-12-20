@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf7fa">
+<title>liléa · Ботанический уход за телом</title>
+<style>
+@font-face{font-family:Playfair;src:url(../fonts/play.woff);font-display:swap}
+@font-face{font-family:Manrope;src:url(../fonts/manrope.woff);font-display:swap}
+@font-face{font-family:Manrope;src:url(../fonts/manrope-b.woff);font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+:root{--plum:#452a56;--cream:#fcf9fb;--pale:#ece3f2;--line:#d8cbda;--sub:#705b78;--gutter:max(5.5vw,(100vw - 1460px)/2);--serif:Playfair,Georgia,serif}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--plum);font:16px/1.55 Manrope,Arial,sans-serif}
+body:has(dialog[open]){overflow:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none}
+button:disabled{cursor:default;opacity:.42}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--plum);outline-offset:4px}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4,.logo{font:normal 1em/1.08 var(--serif);letter-spacing:-.036em}
+h2{font-size:clamp(42px,4.7vw,82px)}
+h3{font-size:clamp(28px,2.1vw,40px)}
+img{display:block;width:100%;object-fit:cover}
+svg{display:block;overflow:visible}
+header{padding:0 var(--gutter);height:99px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;position:relative;z-index:5}
+nav,.shop,.bag,.price-row,.foot,.under,.box-pick,.set-footer,.amount,.scent-pick,.quiz-buttons{display:flex;align-items:center}
+nav,.shop{gap:clamp(20px,2.6vw,54px)}
+nav a:hover,.shop a:hover,.bag:hover,.under:hover,.foot a:hover{text-decoration:underline;text-underline-offset:6px}
+.shop{justify-content:flex-end}
+.logo{font-size:57px;letter-spacing:-.082em;line-height:.95;padding:0 .09em .23em 0}
+.bag{gap:10px}
+.bag svg{width:24px;height:27px}
+.burger{display:none}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:#e8dcec;display:flex;align-items:center;min-height:clamp(550px,min(73svh,54vw),875px);padding-block:56px}
+.stage{position:absolute;inset:0 0 0 35%;z-index:-1}
+.stage img{height:100%;object-fit:cover;object-position:50% 16%;mask-image:linear-gradient(90deg,transparent,black 26%)}
+.hero-copy{text-align:center;width:47%;padding-inline:2% 1.5%;display:flex;align-items:center;flex-direction:column}
+.bloom{width:49px;height:49px;margin-bottom:19px}
+.kicker{font-size:13px;letter-spacing:.17em;font-weight:700;text-transform:uppercase}
+h1{font-size:clamp(82px,min(8.3vw,13vh),150px);line-height:1.02;margin-bottom:28px;letter-spacing:-.058em}
+.hero p{font-size:clamp(16px,1.26vw,21px);max-width:22em;text-wrap:balance;line-height:1.55}
+.cta{background:var(--plum);color:white;font-weight:700;display:inline-flex;justify-content:center;align-items:center;min-height:56px;padding:16px 36px;border-radius:40px;transition:background .2s}
+.cta:hover:not(:disabled){background:#684580}
+.hero .cta{margin-top:32px;min-width:226px}
+.quick{position:absolute;bottom:28px;right:3.6%;display:flex;gap:14px;align-items:center;font-size:15px;background:#fffafbbe;border-radius:48px;padding:8px 9px 8px 22px;backdrop-filter:blur(12px)}
+.quick .round{display:grid;place-items:center;width:36px;height:36px;background:var(--cream);border-radius:50%;font-size:23px}
+.quick:hover .round{background:var(--plum);color:white}
+.wrap{padding:clamp(66px,7vw,120px) var(--gutter)}
+.topline{text-align:center;margin-bottom:clamp(30px,4vw,64px)}
+.topline p{margin-top:18px;font-size:17px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,2.15vw,40px)}
+.item{display:block;text-align:left;width:100%}
+.image{display:block;overflow:hidden}
+.item img{aspect-ratio:1.08;transition:transform .5s}
+.item:hover img{transform:scale(1.045)}
+.type{font-size:14px;color:var(--sub);margin-top:20px;display:block}
+.item .title{display:block;font:clamp(27px,2.46vw,49px)/1.15 var(--serif);letter-spacing:-.045em;margin:7px 0 15px}
+.price-row,.set-footer{justify-content:space-between;gap:10px;flex-wrap:wrap}
+.price-row{font-weight:700}
+.more,.link{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;font-weight:400}
+.quiz{display:grid;grid-template-columns:47% 53%;background:var(--pale)}
+.texture{position:relative;min-height:500px}
+.texture img{position:absolute;inset:0;height:100%;object-position:62% center}
+.card{padding:clamp(55px,6vw,138px) var(--gutter) clamp(55px,6vw,138px) 6vw;align-self:center}
+.card h2{font-size:clamp(37px,3.65vw,66px);margin:21px 0 32px}
+.choices{display:grid;gap:12px}
+.pick{border:1px solid #ae9cb6;padding:15px 22px;border-radius:30px;display:flex;justify-content:space-between;position:relative;align-items:center;text-align:left;gap:10px}
+.pick:after{content:"";width:17px;height:17px;border:1px solid #917b9c;border-radius:50%;flex-shrink:0}
+.pick:hover,.pick[aria-pressed=true]{background:var(--cream)}
+.pick[aria-pressed=true]:after{background:var(--plum);box-shadow:inset 0 0 0 4px white}
+.quiz-buttons{margin-top:28px;gap:19px;flex-wrap:wrap}
+.fragments{display:grid;grid-template-columns:40% 1fr;align-items:start;gap:6%}
+.fragments h2{margin-bottom:28px}
+.fragments p{max-width:32em}
+.notes{border-top:1px solid var(--line)}
+summary{padding-block:22px;display:flex;justify-content:space-between;align-items:center;list-style:none;cursor:pointer;gap:24px;font:clamp(25px,2.35vw,42px)/1.1 var(--serif);letter-spacing:-.03em}
+summary:after{content:"+";font:26px Manrope}
+details[open] summary:after{content:"−"}
+summary::-webkit-details-marker{display:none}
+details{border-bottom:1px solid var(--line)}
+details p{padding:0 25px 26px 0;color:var(--sub)}
+.foot{flex-wrap:wrap;padding:48px var(--gutter);justify-content:space-between;gap:34px;background:#e8dcec}
+.foot p{font-size:14px;flex:1 1 310px;max-width:39em}
+.foot .logo{font-size:48px}
+dialog{color:var(--plum);max-height:calc(100dvh - 32px);width:min(100% - 30px,610px);max-width:none;border:none;border-radius:24px;padding:clamp(22px,4vw,52px);background:var(--cream);overscroll-behavior:contain;line-height:1.5}
+dialog::backdrop{background:#3b234454;backdrop-filter:blur(5px)}
+.close{position:absolute;top:12px;right:12px;color:var(--plum);background:var(--cream);height:42px;width:42px;border-radius:100%;font-size:26px;z-index:1}
+dialog h2{font-size:clamp(38px,3vw,54px);margin:0 0 18px;padding-right:22px}
+dialog h3{font-size:26px}
+dialog .cta{padding:15px 28px}
+dialog .set-footer{margin-top:26px;gap:18px}
+dialog .type{margin:0 0 8px}
+.dialog-image{height:clamp(145px,27vh,310px);margin-bottom:22px;object-position:50% 53%}
+.scent-pick{gap:8px;flex-wrap:wrap}
+.scent-pick button{border:1px solid var(--line);border-radius:24px;padding:9px 15px}
+.scent-pick [aria-pressed=true]{border-color:var(--plum);background:var(--pale)}
+.scent-title{font-weight:700;margin:22px 0 12px}
+#aroma-description,.note,.product-meta,dialog small{font-size:14px;color:var(--sub)}
+#aroma-description{margin-top:12px}
+.box-pick{gap:10px;padding:16px 0;cursor:pointer}
+input{accent-color:var(--plum);width:19px;height:19px;flex-shrink:0}
+.set-item{display:grid;grid-template-columns:1fr auto;gap:15px;align-items:center;border-bottom:1px solid var(--line);padding:18px 0}
+.product-meta{margin-top:8px}
+.amount{gap:12px;font-variant-numeric:tabular-nums}
+.amount button{border-radius:50%;width:36px;height:36px;background:var(--pale);font-size:19px}
+.amount button:hover{background:#ddcbe6}
+#bag-total{font:30px var(--serif)}
+#empty{margin-top:28px}
+#list{white-space:pre-line;user-select:all;line-height:1.75}
+#notice{margin-top:12px}
+@media(max-width:1030px){
+header{height:84px}
+nav,.shop{gap:19px}
+header{font-size:15px}
+.logo{font-size:52px}
+.hero{min-height:530px}
+h1{font-size:8.7vw}
+.hero-copy{width:48%}
+.hero p{font-size:16px}
+.stage{left:36%}
+.card{padding-inline:5vw}
+}
+@media(max-width:850px){
+header{grid-template-columns:1fr auto 1fr;height:73px}
+.burger{display:block;width:36px;height:44px}
+.burger:after,.burger:before{content:"";height:1px;background:var(--plum);display:block;width:26px;margin:7px 0}
+.burger[aria-expanded=true]:before{transform:translateY(4px) rotate(45deg)}
+.burger[aria-expanded=true]:after{transform:translateY(-4px) rotate(-45deg)}
+nav{display:none;position:absolute;top:100%;left:0;right:0;padding:18px var(--gutter);background:var(--cream);font-size:18px;gap:0}
+nav.show{display:grid}
+nav a{padding:14px 0}
+header .shop>a{display:none}
+.logo{font-size:45px}
+.cards{gap:20px}
+.item img{aspect-ratio:.86}
+.price-row{font-size:14px}
+.item .title{font-size:24px}
+.hero-copy{padding-left:4%}
+.hero .cta{min-width:0}
+.hero{min-height:485px}
+.quick{font-size:14px;bottom:18px}
+.texture{min-height:380px}
+.quiz{grid-template-columns:40% 60%}
+h2{font-size:41px}
+.fragments{grid-template-columns:1fr;gap:32px}
+}
+@media(min-width:851px){.mobile-only{display:none}}
+@media(max-width:680px){
+.bag{gap:5px;font-size:15px}
+.bag-title{display:none}
+header{height:66px}
+.logo{font-size:42px}
+.hero{display:grid;padding:0;min-height:0}
+.hero-copy{width:100%;padding:34px var(--gutter) 0}
+.hero-copy .bloom{width:36px;height:36px;margin-bottom:11px}
+h1{font-size:clamp(57px,15.9vw,82px);line-height:1.02;margin-bottom:17px}
+.hero p{font-size:15px;max-width:21em}
+.hero .cta,.cta{font-size:15px;min-height:50px;padding:14px 27px}
+.hero .cta{margin-top:20px}
+.stage{grid-row:2;left:0;min-height:310px;height:90vw;max-height:480px;position:relative;margin-top:-36px}
+.stage img{mask-image:linear-gradient(180deg,transparent,black 23%);object-position:49% center}
+.quick{bottom:16px;font-size:13px;right:var(--gutter);padding:5px 6px 5px 15px}
+.quick .round{width:32px;height:32px}
+.topline p{font-size:15px}
+.cards{grid-template-columns:1fr;gap:37px}
+.item img{aspect-ratio:1.38}
+.item .title{font-size:32px}
+.type{margin-top:14px}
+.price-row{font-size:16px}
+.quiz{grid-template-columns:1fr}
+.texture{min-height:0;height:43vw}
+.card{padding:42px var(--gutter) 52px}
+.card h2{margin:18px 0 25px;font-size:clamp(34px,8.4vw,50px)}
+.wrap{padding-block:60px}
+.fragments h2{margin-bottom:20px}
+.foot{flex-direction:column;align-items:flex-start;gap:18px}
+.foot p{flex-basis:auto}
+dialog h3{font-size:23px}
+dialog .cta{padding:14px 20px}
+dialog .set-footer{gap:16px}
+.scent-pick button{font-size:14px;padding:9px 12px}
+.amount{gap:7px}
+.amount button{width:32px;height:32px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body id="home">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="flower" viewBox="-30 -30 60 60" fill="none" stroke="currentColor" stroke-width="1.1">
+<ellipse rx="8.2" ry="28"/><ellipse rx="8.2" ry="28" transform="rotate(30)"/><ellipse rx="8.2" ry="28" transform="rotate(60)"/><ellipse rx="8.2" ry="28" transform="rotate(90)"/><ellipse rx="8.2" ry="28" transform="rotate(120)"/><ellipse rx="8.2" ry="28" transform="rotate(150)"/>
+</symbol></svg>
+<header>
+<button class="burger" aria-label="Меню" aria-expanded="false" aria-controls="navigation"></button>
+<nav id="navigation" aria-label="Навигация"><a href="#collection">Коллекция</a><a href="#quiz">Подбор ухода</a><a class="mobile-only" href="#notes">Ароматы</a></nav>
+<a href="#home" class="logo">liléa</a>
+<div class="shop">
+<a href="#notes">Ароматы</a><button class="bag" aria-label="Мой набор"><svg viewBox="0 0 24 27" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><path d="M3 8h18l1 16H2L3 8Z"/><path d="M8 12V6a4 4 0 0 1 8 0v6"/></svg><span><span class="bag-title">Мой набор </span>(<span id="digit">0</span>)</span></button>
+</div>
+</header>
+<main>
+<section class="hero">
+<div class="hero-copy">
+<svg class="bloom" aria-hidden="true"><use href="#flower"/></svg>
+<h1>Облако<br>лаванды</h1>
+<p>Ботанический уход за телом для долгих ванн и тихих вечеров.</p>
+<a class="cta" href="#quiz">Подобрать уход</a>
+</div>
+<div class="stage"><img src="oil.webp" alt="Прозрачный флакон масла liléa в окружении сиреневых цветов" fetchpriority="high"></div>
+<button class="quick" data-product="0" aria-label="Подробнее о масле для ванны">Масло для ванны<span class="round" aria-hidden="true">+</span></button>
+</section>
+<section class="wrap" id="collection">
+<div class="topline"><h2>Коллекция для тела</h2><p>Выберите текстуру и добавьте любимый аромат.</p></div>
+<div class="cards">
+<button class="item" data-product="0"><span class="image"><img src="oil.webp" alt="Масло во флаконе в форме капли" loading="lazy"></span><span class="type">Масло для ванны · 100 мл</span><span class="title">Вуаль</span><span class="price-row"><span>2 400 ₽</span><span class="more">Подробнее</span></span></button>
+<button class="item" data-product="1"><span class="image"><img src="salt.webp" alt="Стеклянная банка с розовой солью" loading="lazy"></span><span class="type">Соль для ванны · 350 г</span><span class="title">Кристалл</span><span class="price-row"><span>1 600 ₽</span><span class="more">Подробнее</span></span></button>
+<button class="item" data-product="2"><span class="image"><img src="duet.webp" alt="Молочко с дозатором и банка крема" loading="lazy"></span><span class="type">Молочко и крем · 200 + 75 мл</span><span class="title">Мягкий дуэт</span><span class="price-row"><span>3 500 ₽</span><span class="more">Подробнее</span></span></button>
+</div>
+</section>
+<section class="quiz" id="quiz" aria-label="Подбор ухода">
+<div class="texture"><img src="cream.webp" alt="Воздушная текстура лавандового крема" loading="lazy"></div>
+<div class="card">
+<div class="kicker" id="step">Подбор ухода</div>
+<h2 id="question" tabindex="-1" aria-live="polite">Как вы любите проводить вечер?</h2>
+<div id="answers" class="choices" role="group" aria-labelledby="question"></div>
+<p id="recommendation" hidden></p>
+<div class="quiz-buttons">
+<button id="next" class="cta" disabled>Далее</button>
+<button id="previous" class="link" hidden>Назад</button>
+</div>
+</div>
+</section>
+<section id="notes" class="wrap fragments">
+<div><h2>Три аромата</h2>
+<p>В одном наборе можно соединить разные ноты. Например, добавить к лавандовой соли молочко с прохладным белым чаем.</p></div>
+<div class="notes">
+<details open><summary>Лаванда</summary><p>Цветы лаванды, тёплое молоко и ваниль. Мягкий аромат с чуть терпким травяным началом и сладким послевкусием.</p></details>
+<details><summary>Белый чай</summary><p>Бергамот, молодые чайные листья и белый мускус. Свежий, почти прозрачный аромат с лёгкой цитрусовой горчинкой.</p></details>
+<details><summary>Кедр</summary><p>Хвоя, кора кедра и амбра. Вначале чувствуется прохлада леса после дождя, затем на коже остаётся тёплая древесная нота.</p></details>
+</div>
+</section>
+</main>
+<footer class="foot"><a class="logo" href="#home">liléa</a><p>Демонстрационный сайт вымышленной марки. Набор можно собрать и скопировать на этой странице. Заказы и оплата не оформляются.</p><a href="../" target="_top">Портфолио Mk_Im</a></footer>
+<dialog id="product" aria-labelledby="name">
+<button class="close" aria-label="Закрыть">×</button>
+<img class="dialog-image" id="sample" alt="" src="oil.webp">
+<span class="type" id="format"></span><h2 id="name"></h2>
+<p id="usage"></p>
+<div class="scent-title" id="scent-label">Аромат</div>
+<div class="scent-pick" role="group" aria-labelledby="scent-label"><button>Лаванда</button><button>Белый чай</button><button>Кедр</button></div>
+<p id="aroma-description" aria-live="polite"></p>
+<div class="set-footer"><strong id="cost"></strong><button id="add" class="cta">Добавить в набор</button></div>
+</dialog>
+<dialog id="set" aria-labelledby="set-title">
+<button class="close" aria-label="Закрыть">×</button>
+<h2 id="set-title">Мой набор</h2><p class="note">Это демо. Вы можете сохранить список для себя без заказа и оплаты.</p>
+<div id="empty" hidden><p>В наборе пока нет средств. Начните с любимого аромата или пройдите подбор ухода.</p><div class="set-footer"><a class="cta" href="#collection">К коллекции</a><a class="link" href="#quiz">Подобрать уход</a></div></div>
+<div id="filled">
+<div id="items"></div>
+<label class="box-pick"><input type="checkbox" id="wrap">Сиреневая коробка с лентой · 350 ₽</label>
+<p><a href="#collection" class="link">Добавить ещё</a></p>
+<div class="set-footer"><span id="bag-total" aria-live="polite"></span><button class="cta" id="finish">Составить список</button></div>
+</div>
+<div id="summary" hidden><p id="list"></p>
+<div class="set-footer"><button class="cta" id="copy">Скопировать</button><button class="link" id="change">Изменить</button><button class="link" id="clear">Очистить</button></div>
+<p id="notice" role="status"></p>
+</div>
+</dialog>
+<script>
+const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s)),rub=n=>n.toLocaleString('ru-RU')+' ₽';
+const menu=$('.burger'),navigation=$('#navigation');
+function toggle(open){menu.setAttribute('aria-expanded',open);navigation.classList.toggle('show',open)}
+menu.onclick=()=>toggle(menu.getAttribute('aria-expanded')==='false');
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
+const scents=['Лаванда','Белый чай','Кедр'],notes=['Цветы лаванды, тёплое молоко, ваниль','Бергамот, зелёные листья чая, белый мускус','Хвоя, кора кедра, амбра'];
+const inventory=[
+ {name:'Вуаль',type:'Масло для ванны · 100 мл',price:2400,image:'oil',description:'При контакте с водой прозрачное масло превращается в нежное молочное облако. Добавьте один колпачок в тёплую ванну и перемешайте воду рукой.'},
+ {name:'Кристалл',type:'Соль для ванны · 350 г',price:1600,image:'salt',description:'Крупные кристаллы розовой соли с ароматными травами. Пока набирается ванна, всыпьте под струю воды две ложки соли и дайте ей раствориться.'},
+ {name:'Мягкий дуэт',type:'Молочко и крем · 200 + 75 мл',price:3500,image:'duet',description:'После душа распределите лёгкое молочко по влажной коже плавными движениями. Для локтей и коленей возьмите немного густого крема из банки.'}
+];
+const quiz=[['Как вы любите проводить вечер?','Долго лежать в ванне','Принимать быстрый душ','Чередовать душ и ванну'],['Какая текстура нравится больше?','Маслянистая вуаль','Кристаллы соли','Воздушный крем'],['Какой аромат вам ближе?','Мягкий цветочный','Свежий чайный','Тёплый древесный']];
+let step=0,answers=[],chosen=0,scent=0;
+function updateQuiz(focus=true){
+ const final=step===quiz.length;
+ $('#step').textContent=final?'Ваш ритуал':'Подбор ухода · '+(step+1)+' из 3';
+ $('#previous').hidden=step===0;
+ $('#previous').textContent=final?'Сначала':'Назад';
+ $('#next').textContent=final?'Посмотреть средство':step===2?'Узнать результат':'Далее';
+ $('#next').disabled=!final&&answers[step]===undefined;
+ $('#answers').hidden=final;$('#recommendation').hidden=!final;
+ if(final){
+ const index=answers[0]===1?2:answers[1],product=inventory[index];
+ $('#question').textContent=product.name+' · '+scents[answers[2]].toLowerCase();
+ const lead=answers[0]===0&&index===2?'Оставьте несколько минут после ванны на уход за телом. ':answers[0]===1?'Для короткого вечера с душем подойдёт дуэт с лёгкой и плотной текстурами. ':answers[0]===2&&index!==2?'Вечером, когда захочется ванны, попробуйте этот ритуал. ':'';
+ $('#recommendation').textContent=lead+product.description+' В аромате — '+notes[answers[2]].toLowerCase()+'.';
+ }else{
+ const [question,...options]=quiz[step];$('#question').textContent=question;
+ $('#answers').replaceChildren();
+ options.forEach((label,i)=>{
+ const b=document.createElement('button');b.className='pick';b.textContent=label;b.setAttribute('aria-pressed',i===answers[step]);
+ b.onclick=()=>{answers[step]=i;all('.pick').forEach((btn,j)=>btn.setAttribute('aria-pressed',i===j));$('#next').disabled=false};
+ $('#answers').append(b);
+ });
+ }
+ if(focus)$('#question').focus({preventScroll:true});
+}
+$('#next').onclick=()=>{
+ if(step===quiz.length){openProduct(answers[0]===1?2:answers[1],answers[2]);return}
+ step++;updateQuiz();
+};
+$('#previous').onclick=()=>{if(step===quiz.length){answers=[];step=0}else step--;updateQuiz()};
+updateQuiz(false);
+all('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+all('dialog a').forEach(a=>a.onclick=()=>a.closest('dialog').close());
+const productDialog=$('#product'),bag=$('#set');
+function chooseScent(i){
+ scent=i;all('.scent-pick button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ $('#aroma-description').textContent=notes[i];
+}
+all('.scent-pick button').forEach((b,i)=>b.onclick=()=>chooseScent(i));
+function openProduct(i,s=0){
+ chosen=i;const p=inventory[i];
+ $('#sample').src=p.image+'.webp';$('#sample').alt=p.type;
+ $('#name').textContent=p.name;$('#usage').textContent=p.description;
+ $('#format').textContent=p.type;$('#cost').textContent=rub(p.price);chooseScent(s);
+ productDialog.showModal();productDialog.scrollTop=0;
+}
+all('[data-product]').forEach(b=>b.onclick=()=>openProduct(Number(b.dataset.product)));
+const picks=new Map();
+function renderBag(){
+ const empty=picks.size===0;
+ $('#set-title').textContent='Мой набор';$('#summary').hidden=true;
+ $('#empty').hidden=!empty;$('#filled').hidden=empty;
+ $('#items').replaceChildren();let total=0,count=0;
+ let list=['liléa · Мой набор',''];
+ for(const [key,n] of picks){
+ const p=inventory[Math.floor(key/3)],aroma=scents[key%3],name=p.name+' · '+aroma;
+ total+=n*p.price;count+=n;
+ list.push(name+' × '+n+' — '+rub(n*p.price));
+ const row=document.createElement('div');row.className='set-item';
+ row.innerHTML='<div><h3>'+p.name+'</h3><div class="product-meta">'+aroma+' · '+rub(p.price*n)+'</div></div><div class="amount"><button aria-label="Убрать — '+name+'">−</button><span>'+n+'</span><button aria-label="Добавить — '+name+'">+</button></div>';
+ const [minus,number,plus]=row.lastElementChild.children;
+ minus.onclick=()=>{if(n===1)picks.delete(key);else picks.set(key,n-1);renderBag()};
+ plus.onclick=()=>{picks.set(key,n+1);renderBag()};
+ $('#items').append(row);
+ }
+ if(!count)$('#wrap').checked=false;
+ if($('#wrap').checked){total+=350;list.push('Коробка с лентой — 350 ₽')}
+ $('#digit').textContent=count;$('.bag').setAttribute('aria-label','Мой набор, товаров '+count);
+ $('#bag-total').textContent=rub(total);
+ list.push('','Итого — '+rub(total));$('#list').textContent=list.join('\n');
+}
+function openBag(){renderBag();bag.showModal();bag.scrollTop=0}
+$('.bag').onclick=openBag;
+$('#add').onclick=()=>{
+ const key=chosen*3+scent;picks.set(key,(picks.get(key)||0)+1);productDialog.close();openBag();
+};
+$('#wrap').onchange=renderBag;
+$('#finish').onclick=()=>{
+ $('#set-title').textContent='Ваш список';$('#filled').hidden=true;$('#summary').hidden=false;$('#notice').textContent='';$('#copy').focus();bag.scrollTop=0;
+};
+$('#change').onclick=renderBag;
+$('#clear').onclick=()=>{picks.clear();renderBag()};
+$('#copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('#list').textContent);$('#notice').textContent='Список скопирован.'}
+ catch{let r=document.createRange();r.selectNodeContents($('#list'));const selection=getSelection();selection.removeAllRanges();selection.addRange(r);$('#notice').textContent='Список выделен. Скопируйте текст через меню браузера.'}
+};
+</script>
+</body>
+</html>

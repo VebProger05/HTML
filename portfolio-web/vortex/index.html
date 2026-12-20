@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101112">
+<title>VEKTOR S6 GT — электрическое купе</title>
+<meta name="description" content="Концепт полноприводного электрического купе. Познакомьтесь с режимами S6 GT и соберите свою версию в конфигураторе.">
+<link rel="preload" as="image" href="hero.webp">
+<style>
+@font-face{font-family:Mont;src:url(../fonts/mont-b.woff);font-weight:700;font-display:swap}
+@font-face{font-family:Jost;src:url(../fonts/jost.woff);font-display:swap}
+@font-face{font-family:Jost;src:url(../fonts/jost-b.woff);font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+:root{--red:#f03537;--night:#101112;--muted:#aeb0b4;--thin:#ffffff36;--rule:#cacacb;--side:clamp(24px,5.7vw,128px);--max:1710px;scroll-behavior:smooth;color-scheme:dark}
+body{background:var(--night);margin:0;color:white;font:18px/1.5 Jost,Arial,sans-serif}
+body:has(dialog[open]){overflow:hidden}
+a{text-decoration:none;color:inherit}
+button,input,a,summary{cursor:pointer;font:inherit;color:inherit;touch-action:manipulation}
+button{border:0;padding:0;background:none}
+a,button{transition:background .2s,color .2s,border-color .2s}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ff7072;outline-offset:4px}
+h1,h2,h3,p,figure,dl,dd,fieldset,legend{margin:0}
+h1,h2,h3{line-height:1.04;font-weight:400}
+h2{font-size:clamp(46px,5.3vw,92px);letter-spacing:-.055em}
+h3{font-size:clamp(28px,2.3vw,40px);letter-spacing:-.04em}
+svg,img{display:block}
+.wrap{max-width:var(--max);padding-inline:var(--side);margin-inline:auto}
+.brand{display:inline-flex;align-items:center;gap:13px;color:#fff;font:700 20px/1 Mont,Arial,sans-serif;letter-spacing:.23em}
+.brand svg{width:45px;height:33px}
+header{border-bottom:1px solid var(--thin);position:relative;z-index:3;background:#0c0d0e}
+header .wrap,nav,.line,footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px}
+header .wrap{height:83px}
+nav{gap:clamp(23px,3vw,55px);font-size:16px;color:#d5d7d8}
+nav a:hover,footer a:hover{color:#ff5658}
+.action{display:inline-flex;align-items:center;justify-content:center;gap:14px;background:white;color:#131414;line-height:1.3;padding:17px clamp(25px,2.2vw,36px);font-size:17px;font-weight:400;min-height:56px}
+.action:hover{background:#e3e5e6}
+.action.red{background:#de2329;color:white}
+.action.red:hover{background:#b31920}
+.action.outline{min-height:44px;color:white;background:transparent;border:1px solid #ffffff96;padding:11px 24px;font-size:16px}
+.action.outline:hover{background:white;color:#111}
+#menu{display:none}
+.stage{background:#090a0b;overflow:hidden;position:relative;isolation:isolate}
+.stage .wrap{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(630px,calc(100svh - 83px),max(50vw,750px))}
+.hero-photo{position:absolute;z-index:-1;top:0;bottom:0;right:min(-1vw,calc((100% - 1760px) / 2));width:min(77%,1365px)}
+.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:49% 52%}
+.hero-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#090a0b 0%,#090a0bdd 4%,#090a0b33 19%,transparent 38%),linear-gradient(0deg,#090a0b 1%,#090a0b9c 16%,transparent 37%,transparent 86%,#090a0b38)}
+.headline{margin-block:auto;padding:clamp(76px,8vw,128px) 0 35px;position:relative}
+.kicker{font-size:14px;letter-spacing:.16em;text-transform:uppercase;line-height:1.4;display:flex;align-items:center;gap:13px}
+.kicker::before{content:'';display:block;height:2px;width:35px;background:var(--red);flex:none}
+h1{font:700 clamp(110px,11.9vw,202px)/.95 Mont,Arial,sans-serif;letter-spacing:-.108em;margin:21px 0 14px;transform:skew(-12deg);width:fit-content;white-space:nowrap}
+h1 span{font-size:.41em;letter-spacing:-.08em;color:var(--red);display:inline-block;vertical-align:top;margin:.12em 0 0 .29em}
+.headline p{color:#d4d6d9;font-size:clamp(19px,1.56vw,26px);letter-spacing:-.017em;max-width:16em;line-height:1.36;margin:16px 0 31px}
+.headline .action{padding-inline:clamp(28px,3vw,54px)}
+.facts{display:flex;gap:clamp(25px,4.7vw,78px);align-items:center;padding:30px 0 clamp(40px,4.1vw,74px)}
+.facts>div{display:flex;flex-direction:column-reverse;gap:8px}
+.facts div+div{padding-left:clamp(25px,4.7vw,78px);border-left:1px solid var(--thin)}
+.facts dt{color:var(--muted);font-size:16px}
+.facts dd{font-size:clamp(32px,3.1vw,54px);line-height:1.05;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.facts small{font-size:.48em;letter-spacing:0}
+.facts .cost{margin-left:auto;align-items:flex-end;border-left:0;padding-left:0}
+.facts .cost dd{font-size:clamp(24px,2.1vw,35px);line-height:1.48;letter-spacing:-.025em}
+.details,.drive{padding-block:clamp(80px,8vw,144px)}
+.details .heading,.drive .heading{display:flex;justify-content:space-between;gap:38px;align-items:flex-end;margin-bottom:43px}
+.heading .kicker,.build .kicker{margin-bottom:23px;color:var(--muted)}
+.switch{display:flex;align-items:center;gap:clamp(26px,3vw,52px)}
+.switch button{padding:5px 0 12px;position:relative;color:#b5b6ba;font-size:19px;white-space:nowrap}
+.switch button::after{position:absolute;content:'';bottom:0;width:0;height:2px;background:var(--red);left:0;transition:width .25s}
+.switch button[aria-pressed=true]::after{width:100%}
+.switch button[aria-pressed=true],.switch button:hover{color:white}
+.details figure{display:grid;grid-template-columns:1.66fr 1fr;background:#1a1b1c}
+.details img{width:100%;height:100%;object-fit:cover;min-height:300px}
+.details figcaption{display:flex;flex-direction:column;justify-content:center;padding:clamp(32px,4.2vw,75px);gap:22px}
+.details p,.drive p{color:#c0c2c5;font-size:clamp(17px,1.45vw,23px);line-height:1.47}
+.details figcaption::before{content:'';width:40px;height:3px;background:var(--red);margin-bottom:12px}
+.drive{background:#161718}
+.modepanel{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--thin);padding-top:clamp(40px,4vw,70px);gap:10%;align-items:center}
+.drive p{max-width:26em;min-height:4.5em;margin-top:20px}
+.gauge{display:flex;flex-direction:column;gap:28px}
+.gauge span{display:block;font-size:17px;line-height:1.3}
+.gauge i{display:block;background:repeating-linear-gradient(to right,transparent 0,transparent calc(10% - 5px),#161718 calc(10% - 5px),#161718 10%),linear-gradient(to right,var(--red) var(--value),#404142 var(--value));height:9px;margin-top:12px}
+/* Configuration */
+.build{background:#f6f6f5;color:#18191b;color-scheme:light;padding-top:clamp(62px,7.5vw,125px);padding-bottom:clamp(70px,8vw,140px)}
+.build .kicker{color:#595b60}
+.builder{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:clamp(35px,5vw,96px);align-items:start;margin-top:clamp(35px,4.1vw,71px)}
+.preview{position:sticky;top:32px}
+.preview img{width:100%;aspect-ratio:1.58;object-fit:cover;transition:filter .4s}
+.preview figcaption{display:flex;gap:13px;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid var(--rule)}
+#variant{font:700 clamp(18px,1.5vw,27px) Mont,Arial;letter-spacing:-.035em}
+#paintName{color:#4e5053;font-size:17px}
+fieldset{padding:0 0 26px;border:0;min-width:0}
+fieldset+fieldset{border-top:1px solid var(--rule)}
+fieldset legend{font-size:24px;letter-spacing:-.03em;padding:0 0 14px;line-height:1.15}
+fieldset+fieldset legend{float:left;width:100%;padding:24px 0 16px}
+fieldset+fieldset legend+*{clear:both}
+.choose{display:flex;align-items:flex-start;gap:11px;margin:0;padding:10px 0;cursor:pointer}
+.choose input{accent-color:#18191b;width:19px;height:19px;margin:4px 0 0;flex:none}
+.choose span{display:block;font-size:18px;line-height:1.42}
+.choose small{display:block;color:#5c5f62;line-height:1.38;font-size:15px;margin-top:3px}
+.choose em,.surcharge{font-size:16px;line-height:1.5;white-space:nowrap;margin-left:auto;font-style:normal}
+#paint{display:flex;align-items:center;gap:15px;padding:3px}
+#paint button{width:43px;height:43px;border-radius:50%;background:linear-gradient(138deg,#fff5,transparent 49%,#0006 82%),var(--tone);border:2px solid #f6f6f5}
+#paint button[aria-pressed=true]{box-shadow:0 0 0 2px #252525}
+#paint button:hover{outline:1px solid #999}
+.paintline{margin-top:10px;font-size:17px}
+.pricebox{padding-top:24px;border-top:1px solid #777}
+.pricebox .line{align-items:baseline;gap:8px}
+#price{font-size:clamp(30px,2.6vw,45px);line-height:1;letter-spacing:-.045em;white-space:nowrap}
+.pricebox .action{width:100%;margin:24px 0 15px}
+#reset{font-size:16px;color:#484a50;padding:5px 0;display:block;margin-inline:auto;border-bottom:1px solid currentColor}
+#reset:hover{color:#bd1116}
+.fine{font-size:15px;color:#626367;line-height:1.4;margin-top:23px}
+.params{padding-block:clamp(70px,7vw,126px);display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:start}
+.params .kicker{margin-bottom:24px;color:var(--muted)}
+summary{display:flex;list-style:none;justify-content:space-between;gap:20px;align-items:center;font-size:clamp(21px,1.62vw,29px);padding:19px 0;border-top:1px solid var(--thin)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';color:#ff5355}
+details[open] summary::after{content:'−'}
+.params dl{padding-bottom:24px}
+.params dl div,.item{display:flex;justify-content:space-between;gap:25px;margin:10px 0}
+.params dt{color:#b3b5b9}
+.params dd,.item dd{text-align:right}
+footer{border-top:1px solid var(--thin)}
+footer .wrap{padding-block:43px;font-size:15px}
+footer p{max-width:44em;color:#b3b5b9}
+footer a{flex:none}
+dialog{padding:clamp(23px,4vw,57px);border:0;color-scheme:light;background:#fafafa;color:#1a1a1a;width:min(94%,570px);max-width:94vw;max-height:94svh}
+dialog::backdrop{background:#020203bb;backdrop-filter:blur(6px)}
+dialog h2{font-size:clamp(29px,3.1vw,48px)}
+dialog .line{gap:12px}
+dialog dl{padding:16px 0;border-bottom:1px solid #c5c6c7;margin-bottom:24px;font-size:17px}
+dialog .item{gap:16px}
+dialog .item dd{white-space:nowrap}
+#close{font-size:38px;line-height:1;width:38px}
+#close:hover,#edit:hover{color:#c31b22}
+#amount{font-size:28px;letter-spacing:-.035em;white-space:nowrap}
+#download{background:#161617;color:white;margin:20px 0 15px;width:100%}
+#download:hover{background:#343538}
+#edit{display:block;margin:auto;font-size:17px}
+@media(min-width:1760px){
+.hero-photo::after{background:linear-gradient(90deg,#090a0b 0%,#090a0bdd 4%,#090a0b33 19%,transparent 38%,transparent 89%,#090a0b),linear-gradient(0deg,#090a0b 1%,#090a0b9c 16%,transparent 37%)}
+}
+@media(max-width:1100px){
+:root{--side:4vw}
+.hero-photo{width:82%;right:-4%}
+.hero-photo img{object-fit:contain}
+.hero-photo::after{background:linear-gradient(90deg,#090a0b,#090a0b90 10%,transparent 29%),linear-gradient(0deg,#090a0b 0%,transparent 36%,transparent 64%,#090a0b 98%)}
+.stage .wrap{min-height:clamp(605px,67vw,734px)}
+.headline{padding-top:60px}
+.headline p{max-width:12em}
+.facts,.facts div+div{gap:3.4vw}
+.facts div+div{padding-left:3.4vw;gap:8px}
+.facts .cost{padding-left:0}
+.builder{grid-template-columns:minmax(0,1.2fr) minmax(336px,1fr);gap:32px}
+.details figure{grid-template-columns:1.25fr 1fr}
+.details figcaption{gap:16px;padding:28px}
+.switch{gap:22px}
+.params{gap:4%}
+}
+@media(max-width:880px){
+header .wrap{height:73px}
+nav{display:none}
+nav.open{position:absolute;display:grid;top:100%;left:0;right:0;background:#111214;padding:16px var(--side) 23px;gap:0;border-top:1px solid var(--thin);border-bottom:1px solid var(--thin)}
+nav a{padding:13px 0}
+#menu{display:grid;gap:6px;padding:14px 2px}
+#menu i{width:24px;height:1px;background:white}
+header .action{margin-left:auto}
+.facts{gap:4vw;justify-content:space-between;padding-top:20px}
+.facts div+div{padding-left:4vw}
+.facts .cost{display:none}
+.details .heading,.drive .heading{flex-direction:column;align-items:start;gap:28px;margin-bottom:28px}
+.details figure{grid-template-columns:1fr 1fr}
+.modepanel{gap:5%}
+.builder{grid-template-columns:1fr}
+.preview{position:relative;top:auto}
+.preview img{max-height:490px;object-fit:cover}
+.preview figcaption{padding:17px 0}
+#paint button{width:48px;height:48px}
+.params{grid-template-columns:1fr;gap:32px}
+footer .wrap{flex-wrap:wrap}
+footer p{order:3}
+}
+@media(max-width:680px){
+:root{--side:6vw}
+header .wrap{height:67px;gap:15px}
+.brand{font-size:15px;letter-spacing:.19em;gap:7px}
+.brand svg{width:33px;height:27px}
+.action.outline{padding:9px 13px;font-size:14px;min-height:39px}
+.kicker{font-size:12px;letter-spacing:.13em;gap:10px}
+.kicker::before{width:26px}
+.stage .wrap{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;min-height:0;padding-top:clamp(33px,6svh,68px);padding-bottom:40px}
+.headline{display:contents}
+.headline .kicker{grid-row:1}
+h1{grid-row:2;font-size:clamp(96px,24vw,136px);margin:18px 0 8px}
+.headline p{grid-row:3;font-size:18px;max-width:18em;line-height:1.35;margin:5px 0 3px}
+.hero-photo{position:relative;grid-row:4;width:calc(100% + 2 * var(--side));margin-inline:calc(-1 * var(--side));top:auto;right:auto;bottom:auto;z-index:-1;aspect-ratio:1.48;align-self:center}
+.hero-photo img{object-fit:cover;object-position:54% 50%}
+.hero-photo::after{background:linear-gradient(0deg,#090a0b 0%,transparent 28%,transparent 71%,#090a0b 100%)}
+.facts{grid-row:5;margin:0;padding:5px 0 29px;gap:0;justify-content:space-between}
+.facts>div,.facts div+div{gap:6px;align-items:flex-start}
+.facts div+div{padding-left:clamp(11px,4.5vw,30px)}
+.facts dd{font-size:clamp(26px,7vw,39px)}
+.facts dt{font-size:clamp(12px,3.2vw,16px)}
+.headline .action{grid-row:6;font-size:17px}
+h2{font-size:clamp(40px,10vw,58px)}
+.details,.drive{padding-block:60px}
+.heading .kicker,.build .kicker,.params .kicker{margin-bottom:16px}
+.details figure,.modepanel{display:block}
+.details img{min-height:0;aspect-ratio:1.4}
+.details figcaption{padding:28px 23px 32px}
+.modepanel{padding-top:30px}
+.drive p{min-height:0;margin-top:15px}
+.gauge{gap:19px;margin-top:28px}
+.switch button{font-size:17px}
+.builder{gap:26px}
+.preview figcaption{flex-wrap:wrap;gap:6px}
+#paintName,.choose em,.surcharge{font-size:15px}
+.choose{gap:9px}
+.choose span{font-size:17px}
+.choose small{font-size:14px}
+#price{font-size:29px}
+.params dl div{font-size:16px}
+footer .wrap{padding-block:30px}
+}
+@media(max-width:380px){
+header .wrap{gap:9px}
+header .action.outline{padding-inline:9px;font-size:13px}
+.brand{font-size:14px}
+h1{font-size:89px}
+.facts dd{font-size:24px}
+.facts dt{font-size:12px;letter-spacing:-.03em}
+.choose{display:grid;grid-template-columns:auto 1fr}
+.choose em{grid-column:2;margin-left:0}
+#price{font-size:25px}
+#amount{font-size:23px}
+footer .brand{font-size:13px}
+footer .wrap{gap:14px}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true"><symbol id="wing" viewBox="0 0 56 40"><path d="M0 3h15l14 20L43 3h13L29 38Zm16 0h22l-6 8h-9Z" fill="currentColor"/></symbol></svg>
+<header id="home"><div class="wrap">
+<a class="brand" href="#home"><svg aria-hidden="true"><use href="#wing"/></svg>VEKTOR</a>
+<nav id="nav" aria-label="Меню модели"><a href="#details">Дизайн</a><a href="#drive">Динамика</a><a href="#params">Характеристики</a></nav>
+<a href="#build" class="action outline">Собрать S6</a>
+<button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Меню"><i></i><i></i></button>
+</div></header>
+<main>
+<section class="stage"><div class="wrap">
+<div class="hero-photo"><img src="hero.webp" width="785" height="488" fetchpriority="high" alt="Алое купе Vektor S6 GT в бетонной галерее на закате"></div>
+<div class="headline">
+<div class="kicker">Электрическое купе</div>
+<h1>S6 <span>GT</span></h1>
+<p>Два электромотора.<br>Полный привод. 680 сил.</p>
+<a id="heroBuild" class="action red" href="#build">Собрать свою S6</a>
+</div>
+<dl class="facts">
+<div><dt>До 100 км/ч</dt><dd>3,2 <small>с</small></dd></div>
+<div><dt>Запас хода</dt><dd>540 <small>км</small></dd></div>
+<div><dt>Мощность</dt><dd>500 <small>кВт</small></dd></div>
+<div class="cost"><dt>Стоимость S6 GT</dt><dd>от 8 490 000 ₽</dd></div>
+</dl>
+</div></section>
+<section class="details wrap" id="details">
+<div class="heading"><div><div class="kicker">Дизайн S6</div><h2>Купе в деталях</h2></div>
+<div class="switch" aria-label="Часть автомобиля"><button data-scene="0" aria-pressed="true">Интерьер</button><button data-scene="1" aria-pressed="false">Кузов</button></div></div>
+<figure><img id="scene" loading="lazy" alt="Руль и центральная консоль в тёмной отделке" src="interior.webp"><figcaption aria-live="polite"><h3 id="sceneTitle">Вокруг водителя</h3><p id="sceneText">Низкая посадка, короткий руль и развёрнутая к водителю консоль. Под правой рукой — рельефная шайба выбора режима движения.</p></figcaption></figure>
+</section>
+<section class="drive" id="drive"><div class="wrap">
+<div class="heading"><div><div class="kicker">Динамика</div><h2>Режимы движения</h2></div><div class="switch" aria-label="Режим движения"><button data-mode="0" aria-pressed="true">Город</button><button data-mode="1" aria-pressed="false">Трасса</button><button data-mode="2" aria-pressed="false">Трек</button></div></div>
+<div class="modepanel" aria-live="polite">
+<div><h3 id="modeTitle">Мягкий старт</h3><p id="modeText">При отпускании педали машина активно замедляется и возвращает часть энергии в батарею. Подвеска сглаживает короткие неровности.</p></div>
+<div class="gauge">
+<span>Отклик педали<i style="--value:40%" role="meter" aria-label="Отклик педали" aria-valuenow="4" aria-valuemin="0" aria-valuemax="10"></i></span>
+<span>Жёсткость подвески<i style="--value:30%" role="meter" aria-label="Жёсткость подвески" aria-valuenow="3" aria-valuemin="0" aria-valuemax="10"></i></span>
+<span>Рекуперация<i style="--value:90%" role="meter" aria-label="Рекуперация" aria-valuenow="9" aria-valuemin="0" aria-valuemax="10"></i></span>
+</div></div>
+</div></section>
+<section class="build" id="build"><div class="wrap">
+<div class="kicker">Конфигуратор</div><h2>Ваша S6</h2>
+<div class="builder">
+<figure class="preview"><img id="car" alt="Купе S6 GT, цвет Гранат" src="studio.webp" width="785" height="488" style="height:auto"><figcaption><span id="variant">VEKTOR S6 GT</span><span id="paintName">Гранат · металлик</span></figcaption></figure>
+<form id="config">
+<fieldset><legend>Цвет кузова</legend><div id="paint">
+<button type="button" style="--tone:#bf0f24" aria-label="Гранат" title="Гранат" aria-pressed="true"></button>
+<button type="button" style="--tone:#124ab5" aria-label="Кобальт" title="Кобальт" aria-pressed="false"></button>
+<button type="button" style="--tone:#e08418" aria-label="Янтарь" title="Янтарь" aria-pressed="false"></button>
+<button type="button" style="--tone:#4d4f53" aria-label="Графит" title="Графит" aria-pressed="false"></button>
+</div><div class="line paintline" aria-live="polite"><span id="tone">Гранат</span><span class="surcharge" id="paintCost">Включено</span></div></fieldset>
+<fieldset><legend>Версия</legend>
+<label class="choose"><input type="radio" name="trim" value="0" checked><span>S6 GT<small>500 кВт · запас хода 540 км</small></span><em>8 490 000 ₽</em></label>
+<label class="choose"><input type="radio" name="trim" value="1" id="track"><span>S6 GT R<small>580 кВт · запас хода 490 км</small></span><em>9 680 000 ₽</em></label>
+</fieldset>
+<fieldset><legend>Дополнительные опции</legend>
+<label class="choose"><input type="checkbox" id="roof"><span>Крыша Eclipse<small>Стекло с переменным затемнением</small></span><em>+ 210 000 ₽</em></label>
+<label class="choose"><input type="checkbox" id="sound"><span>Акустика Stage<small>16 динамиков и сабвуфер</small></span><em>+ 145 000 ₽</em></label>
+<label class="choose"><input type="checkbox" id="winter"><span>Зимний пакет<small>Подогрев руля и ветрового стекла</small></span><em>+ 95 000 ₽</em></label>
+</fieldset>
+<div class="pricebox">
+<div class="line"><span>Итого</span><output id="price" aria-live="polite">8 490 000 ₽</output></div>
+<button class="action red" type="submit" id="review">Посмотреть комплектацию</button>
+<button id="reset" type="reset">Сбросить выбор</button>
+<p class="fine">Демо-конфигуратор. Изображение передаёт только цвет кузова. Итоговый расчёт можно сохранить без оформления заказа.</p>
+</div></form>
+</div></div></section>
+<section class="params wrap" id="params">
+<div><div class="kicker">S6 GT</div><h2>Характеристики</h2></div>
+<div>
+<details open><summary>Силовая установка</summary><dl><div><dt>Электромоторы</dt><dd>2, по одному на ось</dd></div><div><dt>Привод</dt><dd>Полный</dd></div><div><dt>Пиковая мощность</dt><dd>500 кВт</dd></div><div><dt>Крутящий момент</dt><dd>820 Н·м</dd></div></dl></details>
+<details><summary>Батарея и зарядка</summary><dl><div><dt>Полезная ёмкость</dt><dd>94 кВт·ч</dd></div><div><dt>Запас хода</dt><dd>540 км</dd></div><div><dt>Напряжение</dt><dd>800 В</dd></div><div><dt>Зарядка постоянным током</dt><dd>до 270 кВт</dd></div></dl></details>
+<details><summary>Кузов и габариты</summary><dl><div><dt>Посадочные места</dt><dd>2 + 2</dd></div><div><dt>Длина</dt><dd>4 748 мм</dd></div><div><dt>Ширина</dt><dd>1 954 мм</dd></div><div><dt>Высота</dt><dd>1 318 мм</dd></div><div><dt>Колёсная база</dt><dd>2 890 мм</dd></div></dl></details>
+</div></section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#home"><svg aria-hidden="true"><use href="#wing"/></svg>VEKTOR</a><p>Демонстрационный сайт вымышленного автомобиля. Цены и характеристики приведены для примера. Заказы не принимаются.</p><a href="../" target="_top">Портфолио Mk_Im</a></div></footer>
+<dialog id="summary" aria-labelledby="sumTitle">
+<div class="line"><h2 id="sumTitle">Ваша S6 GT</h2><button type="button" id="close" aria-label="Закрыть">&times;</button></div>
+<dl id="items"></dl>
+<div class="line"><span>Итого</span><span id="amount"></span></div>
+<p class="fine">Демонстрационный расчёт. Текстовый файл сохранится на вашем устройстве. Заказ не создаётся.</p>
+<button class="action" id="download">Скачать расчёт</button><button id="edit">Изменить комплектацию</button>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)];
+function openMenu(open){$('nav').classList.toggle('open',open);$('menu').setAttribute('aria-expanded',open)}
+$('menu').onclick=()=>openMenu(!$('nav').classList.contains('open'));
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))openMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')openMenu(false)});
+const scenes=[
+ ['interior','Руль и центральная консоль в тёмной отделке','Вокруг водителя','Низкая посадка, короткий руль и развёрнутая к водителю консоль. Под правой рукой — рельефная шайба выбора режима движения.'],
+ ['aero','Заднее крыло S6 и тонкая полоса задних фонарей','Плечевая линия','Дуга крыши плавно переходит в короткую корму. Тонкая линия фонарей подчёркивает ширину кузова, а под ней в крышку багажника встроен спойлер.']
+];
+const modes=[
+ ['Мягкий старт','При отпускании педали машина активно замедляется и возвращает часть энергии в батарею. Подвеска сглаживает короткие неровности.',4,3,9],
+ ['Свободный накат','На длинных прямых рекуперация ослабевает. Подвеска становится плотнее, а при ускорении оба мотора быстрее отвечают на нажатие педали.',7,6,2],
+ ['Точный отклик','Педаль острее реагирует на движение стопы. Жёсткая настройка амортизаторов уменьшает крены, а рекуперация помогает замедляться перед поворотами.',10,10,6]
+];
+function press(selector,index){all(selector).forEach((b,i)=>b.setAttribute('aria-pressed',i===index))}
+all('[data-scene]').forEach((b,i)=>b.onclick=()=>{
+ press('[data-scene]',i);
+ const [src,alt,title,text]=scenes[i];
+ $('scene').src=src+'.webp';$('scene').alt=alt;
+ $('sceneTitle').textContent=title;$('sceneText').textContent=text
+});
+all('[data-mode]').forEach((b,i)=>b.onclick=()=>{
+ press('[data-mode]',i);
+ const [title,text,...values]=modes[i];
+ $('modeTitle').textContent=title;$('modeText').textContent=text;
+ all('.gauge i').forEach((el,n)=>{el.style.setProperty('--value',values[n]*10+'%');el.setAttribute('aria-valuenow',values[n])})
+});
+const colors=[
+ ['Гранат',0,'none'],
+ ['Кобальт',120000,'hue-rotate(235deg) saturate(1.28)'],
+ ['Янтарь',165000,'hue-rotate(52deg) saturate(1.8) brightness(1.08)'],
+ ['Графит',80000,'grayscale(1) contrast(1.06)']
+];
+const extra=[['roof','Крыша Eclipse',210000],['sound','Акустика Stage',145000],['winter','Зимний пакет',95000]];
+const rub=n=>n.toLocaleString('ru-RU')+' ₽';
+let current=0,receipt='';
+function refresh(){
+ const [paint,surcharge,filter]=colors[current];
+ const r=$('track').checked;
+ const model=r?'S6 GT R':'S6 GT',base=r?9680000:8490000;
+ const selected=extra.filter(([id])=>$(id).checked);
+ const total=base+surcharge+selected.reduce((v,item)=>v+item[2],0);
+ press('#paint button',current);
+ $('car').style.filter=filter;$('car').alt='Купе '+model+', цвет '+paint;
+ $('variant').textContent='VEKTOR '+model;$('paintName').textContent=paint+' · металлик';
+ $('tone').textContent=paint;$('paintCost').textContent=surcharge?'+ '+rub(surcharge):'Включено';
+ $('price').textContent=$('amount').textContent=rub(total);$('sumTitle').textContent='Ваша '+model;
+ const rows=[['VEKTOR '+model,rub(base)],['Цвет «'+paint+'»',surcharge?rub(surcharge):'Включено'],...selected.map(([,name,cost])=>[name,rub(cost)])];
+ $('items').innerHTML=rows.map(([name,cost])=>'<div class="item"><dt>'+name+'</dt><dd>'+cost+'</dd></div>').join('');
+ receipt='VEKTOR · Демонстрационный расчёт\n\n'+rows.map(row=>row.join(' — ')).join('\n')+'\n\nИтого '+rub(total)+'\nЗаказ не оформлен.';
+ try{localStorage.setItem('vektor.config',JSON.stringify([current,r,...extra.map(([id])=>$(id).checked)]))}catch{}
+}
+all('#paint button').forEach((b,i)=>b.onclick=()=>{current=i;refresh()});
+$('config').onchange=refresh;
+$('config').onreset=()=>{current=0;setTimeout(refresh,0)};
+$('config').onsubmit=e=>{e.preventDefault();refresh();$('summary').showModal()};
+$('close').onclick=$('edit').onclick=()=>$('summary').close();
+$('summary').onclick=e=>{const b=$('summary').getBoundingClientRect();if(e.target===$('summary')&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))$('summary').close()};
+$('download').onclick=()=>{
+ const url=URL.createObjectURL(new Blob(['\ufeff'+receipt],{type:'text/plain;charset=utf-8'}));
+ const link=document.createElement('a');link.href=url;link.download='vektor-s6.txt';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)
+};
+try{
+ const data=JSON.parse(localStorage.getItem('vektor.config'));
+ if(Array.isArray(data)&&Number.isInteger(data[0])&&colors[data[0]]){
+  current=data[0];$('track').checked=data[1]===true;
+  if(!data[1])document.querySelector('[name=trim]').checked=true;
+  extra.forEach(([id],i)=>$(id).checked=data[i+2]===true)
+ }
+}catch{}
+refresh();
+</script>
+</body></html>

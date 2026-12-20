@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#20392c">
+<title>Межсосен — лесной отель в Карелии</title>
+<link rel="preload" href="cabin.webp" as="image">
+<style>
+@font-face{font-family:Silva;src:url(../fonts/cormorant.woff);font-display:swap}
+@font-face{font-family:Silva;src:url(../fonts/cormorant-i.woff);font-style:italic;font-display:swap}
+@font-face{font-family:J;src:url(../fonts/jost.woff);font-display:swap}
+:root{--pine:#20392c;--leaf:#365841;--honey:#edce93;--cream:#f6f2e7;--line:#c7c8ad;--mist:#e1e6d6;font:18px/1.52 J,Arial,sans-serif;color:var(--pine);background:var(--cream);scroll-padding:15px}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,fieldset,legend,dl,dd{margin:0;padding:0}
+a,button,summary,input,select{font:inherit;color:inherit;cursor:pointer}
+a{text-decoration:none}
+button,fieldset{appearance:none;background:none;border:none;padding:0}
+svg{display:block;flex:none}
+img{width:100%;display:block;object-fit:cover}
+:focus-visible{outline:2px solid #bd8026;outline-offset:4px}
+[hidden]{display:none!important}
+.wrap{width:min(88%,1400px);margin-inline:auto}
+.block{padding-block:clamp(75px,9vw,150px)}
+h1,h2,h3,.logo{font:400 clamp(55px,6vw,105px)/.99 Silva,Georgia,serif;letter-spacing:-.055em}
+h2{margin-bottom:34px}
+h3{font-size:clamp(40px,3.6vw,68px)}
+.eyebrow{text-transform:uppercase;font-size:14px;letter-spacing:.18em;margin-bottom:21px}
+.action{display:inline-flex;padding:17px 35px;justify-content:center;align-items:center;background:var(--pine);color:var(--cream);transition:background .22s,color .22s}
+.action:hover{background:var(--leaf)}
+.fine{font-size:15px;line-height:1.44}
+.hero{color:var(--cream);background:var(--pine)}
+header{display:grid;grid-template-columns:1fr auto 1fr;min-height:116px;align-items:center;gap:30px}
+.logo{display:flex;align-items:center;font-size:41px;letter-spacing:-.035em;gap:10px;line-height:1}
+.logo svg{width:40px;color:var(--honey)}
+header nav{display:flex;gap:clamp(22px,3vw,65px);align-items:center;font-size:17px}
+header nav:last-of-type{justify-content:flex-end}
+header nav a:hover,.line:hover,footer a:hover{color:var(--honey)}
+.line{border-bottom:1px solid currentColor}
+#menu,#mobile{display:none}
+.cover{display:grid;grid-template-columns:47fr 53fr;align-items:stretch;padding-bottom:clamp(68px,6.8vw,114px)}
+.story{padding:clamp(40px,5.75vw,110px) 0 clamp(54px,7vw,105px);align-self:center}
+.story .eyebrow{color:var(--honey);display:flex;gap:17px;align-items:center;margin:0 0 34px}
+.story .eyebrow:before{content:"";display:block;width:35px;border-top:1px solid}
+h1{font-size:clamp(86px,8.75vw,148px);line-height:.91;letter-spacing:-.052em}
+h1 i{display:block;margin-left:.51em}
+.story .copy{margin:32px 0 37px;max-width:min(330px,73%);font-size:clamp(18px,1.44vw,23px);color:#e3e2d2}
+.hero .action{color:var(--pine);background:var(--honey);gap:16px}
+.hero .action:hover{background:var(--cream)}
+.exterior{position:relative;min-height:min(45vw,765px)}
+.exterior>img:first-child{position:absolute;height:100%;object-position:center}
+.exterior .tea{position:absolute;left:-15%;bottom:-7%;width:38%;aspect-ratio:.88;border:clamp(7px,.8vw,15px) solid var(--pine)}
+.houses{display:grid;grid-template-columns:1fr .94fr;align-items:center;gap:clamp(50px,9vw,150px)}
+.houses figure{position:relative}
+#houseImg{aspect-ratio:.93}
+.houses figcaption{display:flex;justify-content:space-between;gap:15px;font-size:16px;margin-top:12px}
+.switch{display:flex;gap:35px;margin-bottom:32px}
+.switch button{border-bottom:1px solid transparent;color:#53634e;font-size:21px;padding-block:6px}
+.switch button[aria-pressed=true]{border-color:currentColor;color:var(--pine)}
+.switch button:hover{color:#7f562b}
+#description{max-width:37ch}
+.features{margin:24px 0 34px}
+.features div,.totals>div{display:flex;justify-content:space-between;gap:15px;padding:11px 0;border-bottom:1px solid var(--line)}
+.features dd,.totals dd{text-align:right}
+.features dt{color:#51604d}
+.ritual{background:var(--mist)}
+.ritual .wrap>p,.ritual h2{text-align:center}
+.ritual h2{margin-bottom:20px}
+.rituals{display:grid;grid-template-columns:repeat(3,1fr);margin-top:60px}
+.rituals article{padding-inline:3.8vw;display:flex;align-items:center;flex-direction:column;text-align:center}
+.rituals article+article{border-left:1px solid #a8b69b}
+.rituals svg{margin-bottom:18px;height:64px;color:var(--leaf)}
+.rituals h3{font-size:clamp(34px,3.05vw,52px)}
+.rituals p{max-width:25ch;margin:18px auto 28px;font-size:17px}
+.rituals button{border:1px solid #899e80;padding:11px 20px;display:flex;align-items:center;gap:12px;margin-top:auto;font-size:16px}
+.rituals button:before{content:'+';font-size:22px;line-height:1}
+.rituals button[aria-pressed=true],.rituals button:hover{background:var(--pine);color:var(--cream)}
+.rituals button[aria-pressed=true]:before{content:'✓';font-size:16px}
+#stay h2{margin-bottom:54px}
+.planner{display:grid;grid-template-columns:1fr 1fr;gap:clamp(44px,8vw,125px);align-items:start}
+fieldset{min-width:0}
+.fields{display:grid;grid-template-columns:1.4fr 1fr;gap:15px;margin:0 0 18px}
+.fields.dates{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields label{display:grid;gap:6px;min-width:0;font-size:16px}
+input,select{background:transparent;border:1px solid #a4ad96;min-width:0;padding:9px 12px;width:100%;border-radius:0;min-height:48px;font-size:18px}
+#calendar{margin-top:34px}
+#calendar nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+#calendar nav button{font-size:15px;border-bottom:1px solid currentColor}
+#calendar button:disabled{cursor:default;color:#999d91}
+#month{font-size:21px}
+#grid,.week{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.week{color:#667559;font-size:15px;margin-bottom:8px}
+#grid button{padding:10px 0}
+#grid .between{background:var(--mist)}
+#grid .chosen,#grid button:enabled:hover{background:var(--leaf);color:var(--cream)}
+#grid button:focus-visible{outline-offset:-2px}
+#hint{margin-top:15px}
+#warning{color:#922c14;margin-bottom:12px}
+.summary{background:var(--pine);padding:clamp(28px,4.1vw,72px);color:var(--cream)}
+.summary .eyebrow,.summary i{color:var(--honey)}
+#range{margin:15px 0 24px;color:#dcdfcd}
+.totals>div{border-color:#ffffff47;font-size:17px;padding-block:13px}
+.totals dd{white-space:nowrap}
+.totals .total{font-size:21px;align-items:center;border:none}
+#amount{font-size:clamp(26px,2.3vw,42px)}
+.summary .action{margin:22px 0 15px;width:100%;background:var(--honey);color:var(--pine);padding-inline:12px}
+.summary .action:hover{background:var(--cream)}
+.summary .action:disabled{opacity:.48;cursor:default}
+.summary .fine{color:#d2dccb}
+#extrasLink{margin-top:13px;display:inline-block;font-size:16px}
+#reset{display:block;margin:26px auto 0;font-size:16px}
+#notice{margin-top:15px;color:var(--honey);text-align:center}
+textarea{width:100%;height:180px;font:16px J}
+#questions{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1.3fr;gap:6%}
+details{border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;justify-content:space-between;gap:15px;list-style:none;font-size:21px;padding:20px 0}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:28px;line-height:1}
+details[open] summary:after{content:"−"}
+details p{color:#50644c;max-width:52ch;padding:0 0 24px}
+footer{background:var(--pine);color:var(--cream)}
+footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:58px 0;flex-wrap:wrap}
+footer p{color:#d4dacb;max-width:50ch}
+@media(max-width:1060px){
+.wrap{width:90%}header{gap:20px;min-height:100px}header nav{font-size:16px;gap:22px}.logo{font-size:36px}
+h1{font-size:8.8vw}.story .copy{font-size:18px;max-width:71%}
+.story{padding-block:34px 44px}.houses,.planner{gap:5vw}
+#houseImg{aspect-ratio:.76}.rituals article{padding-inline:2.6vw}
+}
+@media(max-width:860px){
+header{position:relative;display:flex;justify-content:space-between;min-height:88px}
+header nav{display:none}#menu{display:flex;align-items:center;gap:12px;font-size:16px}
+#mobile:not([hidden]){display:flex;position:absolute;top:100%;left:0;right:0;z-index:2;background:var(--cream);color:var(--pine);flex-direction:column;align-items:stretch;gap:0;padding:14px 24px}
+#mobile a{padding:10px 0}#mobile a:hover{color:#704518}
+.cover{grid-template-columns:49fr 51fr}
+.story .eyebrow{font-size:12px;margin-bottom:24px;gap:10px}
+.story .eyebrow:before{width:21px}
+.story .copy{margin-block:24px;max-width:85%;font-size:17px}
+.exterior .tea{left:-10%;bottom:-8%;width:41%}
+.hero .action{padding-inline:22px;font-size:17px}
+.planner{grid-template-columns:1fr;gap:38px;max-width:570px;margin:auto}
+#stay h2,#stay>.eyebrow{text-align:center}
+.houses{grid-template-columns:.9fr 1fr;align-items:stretch}
+.houses figure{display:flex;flex-direction:column}
+#houseImg{flex:1;aspect-ratio:.68}
+.houses figcaption{flex-wrap:wrap;gap:3px 15px}
+h2{font-size:48px}
+.rituals button{padding-inline:13px}
+.rituals h3{font-size:31px}
+.rituals p,.features,#description{font-size:16px}
+#questions{grid-template-columns:1fr;gap:8px}
+}
+@media(max-width:680px){
+.wrap{width:88%}header{min-height:82px}
+.logo{font-size:32px;gap:7px}.logo svg{width:30px}
+#menu{font-size:0;gap:0}
+.cover{display:flex;flex-direction:column;padding-bottom:62px}
+.story{width:100%;padding:27px 0 36px}
+h1{font-size:clamp(62px,16.5vw,93px)}
+h1 i{margin-left:.64em}
+.story .copy{font-size:17px;max-width:31ch;margin:24px 0}
+.story .eyebrow{font-size:12px;margin:0 0 19px;letter-spacing:.16em}
+.hero .action{padding:14px 26px;font-size:16px}
+.exterior{width:94%;align-self:flex-end;aspect-ratio:1.08}
+.exterior .tea{width:40%;left:-10%;bottom:-12%;aspect-ratio:1}
+.houses{display:flex;flex-direction:column;gap:27px}
+.houses figure{order:2}
+#houseImg{aspect-ratio:1.25;flex:auto}
+.houses h2{margin-bottom:17px}
+.block{padding-block:64px}
+.eyebrow{font-size:12px;margin-bottom:15px}
+.switch{margin-bottom:17px}.switch button{font-size:19px}
+#description{max-width:100%}
+.features{margin:13px 0 24px}
+.rituals{grid-template-columns:1fr;margin-top:12px}
+.ritual .wrap>p{font-size:16px}
+.rituals article{padding:32px 0}
+.rituals article+article{border:0;border-top:1px solid #a8b69b}
+.rituals article:last-child{padding-bottom:0}
+.rituals svg{height:51px}
+.rituals h3{font-size:35px}
+.rituals p{margin:12px 0 19px;max-width:32ch}
+.rituals button{padding-inline:20px}
+#stay h2{margin-bottom:33px}
+.fields{gap:10px}
+input,select{font-size:16px;padding:10px 6px;max-width:100%}
+#month{font-size:17px}
+#calendar nav button{font-size:14px}
+.summary{padding:29px 24px}
+.totals>div{font-size:16px}
+#questions h2{margin-bottom:10px}
+summary{font-size:19px}details p{font-size:16px}
+footer .wrap{flex-direction:column;align-items:start;gap:20px;padding-block:40px}
+}
+@media(max-width:370px){
+.fields.dates{grid-template-columns:1fr}
+.summary{padding-inline:17px}#month{font-size:16px}
+}
+</style>
+</head>
+<body id="top">
+<div class="hero">
+<header class="wrap">
+<nav aria-label="Об отеле"><a href="#houses">Дома</a><a href="#rituals">Чем заняться</a></nav>
+<a href="#top" class="logo"><svg aria-hidden="true" viewBox="0 0 44 58" stroke="currentColor" stroke-width="1.45" fill="none"><path d="M22 1V54M22 4Q20 11 15 15M22 4Q24 11 29 15M22 11Q17 20 11 22M22 11Q27 20 33 22M22 18Q15 28 7 30M22 18Q29 28 37 30M22 25Q14 36 4 38M22 25Q30 36 40 38M22 33Q14 44 1 47M22 33Q30 44 43 47"/></svg>Межсосен</a>
+<nav aria-label="Планирование"><a href="#questions">Вопросы</a><a href="#stay" class="line">Выбрать даты</a></nav>
+<button id="menu" aria-controls="mobile" aria-expanded="false" aria-label="Меню">Меню<svg width="28" height="24" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M0 6h28M6 17h22"/></svg></button>
+<nav id="mobile" hidden aria-label="Мобильное меню"><a href="#houses">Дома</a><a href="#rituals">Чем заняться</a><a href="#questions">Вопросы</a><a href="#stay">Выбрать даты</a></nav>
+</header>
+<section class="cover wrap" aria-label="Знакомство с отелем">
+<div class="story">
+<p class="eyebrow">Лесной отель · Карелия</p>
+<h1>Замедлить <i>время</i></h1>
+<p class="copy">Два дома среди сосен на&nbsp;берегу озера. Чтобы выспаться, заварить чай и&nbsp;никуда не&nbsp;спешить.</p>
+<a href="#houses" class="action">Выбрать дом</a>
+</div>
+<div class="exterior"><img src="cabin.webp" alt="Большое окно деревянного дома выходит на поляну среди сосен"><img src="tea.webp" alt="Керамическая чашка чая у окна" class="tea"></div>
+</section></div>
+<main>
+<section class="houses wrap block" id="houses">
+<figure><img src="interior.webp" id="houseImg" alt="Светлая спальня с видом на деревья" loading="lazy"><figcaption><span id="view">Спальня в доме «Мох»</span><span id="area">36 м²</span></figcaption></figure>
+<div>
+<p class="eyebrow">Дома</p>
+<h2>Где <i>проснуться?</i></h2>
+<div class="switch" role="group" aria-label="Посмотреть дом"><button aria-pressed="true">У леса</button><button aria-pressed="false">У воды</button></div>
+<div aria-live="polite">
+<p id="description"></p>
+<dl class="features"><div><dt>Дом</dt><dd id="name"></dd></div><div><dt>Спальные места</dt><dd id="beds"></dd></div><div><dt>За ночь</dt><dd id="rate"></dd></div></dl>
+</div>
+<a class="action" href="#stay" id="choose">Выбрать этот дом</a>
+</div>
+</section>
+<section class="ritual block" id="rituals"><div class="wrap">
+<h2>Время <i>для себя</i></h2>
+<p>Добавьте в план занятия на один из дней отдыха.</p>
+<div class="rituals">
+<article>
+<svg viewBox="0 0 86 64" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true"><path d="M16 27H61V33Q61 51 48 54H30Q16 50 16 27ZM61 30H66Q75 30 72 38Q69 45 58 45M7 55H76M17 59H66M30 21C38 14 23 13 31 5M43 21C52 13 37 10 45 1"/></svg>
+<h3>Завтрак</h3>
+<p>Принесём к двери корзину с калитками, творогом, вареньем и ягодным морсом.</p>
+<button aria-pressed="false" aria-label="Завтрак, 900 рублей за гостя">900 ₽ за гостя</button>
+</article>
+<article>
+<svg viewBox="0 0 86 64" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true"><path d="M4 41H81M25 41A17 17 0 1 1 59 41M42 9V1M11 13L20 21M5 28L13 31M73 13L64 21M79 28L71 31M8 47Q17 42 27 47T47 47T67 47Q74 43 79 47M17 54Q25 50 32 54T48 54T63 54M30 61Q38 57 47 61T60 61"/></svg>
+<h3>Лодка</h3>
+<p>На два часа оставим для вас у мостков вёсельную лодку и спасательные жилеты.</p>
+<button aria-pressed="false" aria-label="Лодка, 1 600 рублей на компанию">1 600 ₽ за выход</button>
+</article>
+<article>
+<svg viewBox="0 0 86 64" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true"><path d="M6 29L43 9L80 29M14 25V58H72V25M24 58V35H39V58M49 34H63V44H49ZM61 19V10H68V23M63 7Q61 0 75 2M6 58H80M14 51H24M39 51H72"/></svg>
+<h3>Баня</h3>
+<p>Растопим баню к закату. Внутри будут полотенца, берёзовые веники и травяной чай.</p>
+<button aria-pressed="false" aria-label="Баня, 4 500 рублей за два часа">4 500 ₽ за два часа</button>
+</article>
+</div>
+</div></section>
+<section class="wrap block" id="stay">
+<p class="eyebrow">План отдыха</p>
+<h2>Когда <i>приедете?</i></h2>
+<div class="planner">
+<fieldset aria-label="Ваше проживание">
+<div class="fields">
+<label>Дом<select id="house"><option value="0">Мох</option><option value="1">Гладь</option></select></label>
+<label>Гости<select id="guests"></select></label>
+</div>
+<div class="fields dates">
+<label>Заезд<input id="start" type="date" required aria-describedby="warning"></label>
+<label>Выезд<input id="end" type="date" required aria-describedby="warning"></label>
+</div>
+<div id="warning" role="alert"></div>
+<div id="calendar">
+<nav aria-label="Выбор месяца"><button id="prev">Раньше</button><span id="month" aria-live="polite"></span><button id="next">Позже</button></nav>
+<div class="week" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+<div id="grid" role="group" aria-label="Календарь"></div>
+<p class="fine" id="hint" aria-live="polite">Выберите день заезда, затем день выезда.</p>
+</div>
+</fieldset>
+<aside>
+<div class="summary">
+<p class="eyebrow">Ваш выбор</p>
+<h3 id="selection"></h3>
+<p id="range"></p>
+<dl class="totals" aria-live="polite">
+<div><dt id="nights">Проживание</dt><dd id="subtotal"></dd></div>
+<div id="basket" hidden><dt>Завтрак</dt><dd></dd></div>
+<div id="boat" hidden><dt>Лодка</dt><dd></dd></div>
+<div id="bath" hidden><dt>Баня</dt><dd></dd></div>
+<div class="total"><dt>Итого</dt><dd id="amount"></dd></div>
+</dl>
+<a id="extrasLink" class="line" href="#rituals">Выбрать занятия</a>
+<button class="action" id="save">Скопировать план</button>
+<p class="fine">Демо-расчёт. Даты условные, дом не бронируется. Данные остаются на вашем устройстве.</p>
+<p id="notice" role="status" class="fine"></p>
+<textarea readonly id="manual" hidden aria-label="Текст плана"></textarea>
+<button id="reset" class="line">Начать заново</button>
+</div>
+</aside>
+</div>
+</section>
+<section id="questions" class="wrap block">
+<h2>О <i>проживании</i></h2>
+<div>
+<details><summary>Во сколько заезд и выезд?</summary><p>Дом готов к 15:00 в день заезда. В день выезда можно неспешно позавтракать и оставить ключ в домике до 12:00.</p></details>
+<details><summary>Можно ли готовить в доме?</summary><p>В каждом доме есть небольшая кухня с плитой, чайником, холодильником и посудой. Масло, соль, кофе и чай уже на месте. Продукты лучше привезти с собой.</p></details>
+<details><summary>Подойдёт ли отель для поездки с детьми?</summary><p>Да. Для семей мы советуем дом «Гладь» с отдельной спальней. При расчёте укажите всех гостей, включая детей.</p></details>
+<details><summary>Будет ли интернет?</summary><p>В обоих домах есть Wi-Fi. Мобильная связь у озера иногда пропадает, особенно если уйти в лес.</p></details>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><a href="#top" class="logo">Межсосен</a><p class="fine">Демонстрационный сайт вымышленного лесного отеля. Бронирование и оплата недоступны.</p><a href="../" target="_top" class="line">Портфолио Mk_Im</a></div></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const houses=[
+{name:'Мох',where:'у леса',price:11500,capacity:2,area:36,img:'interior',caption:'Спальня в доме «Мох»',alt:'Светлая спальня с видом на деревья',beds:'Двуспальная кровать',desc:'Небольшой дом для двоих в глубине леса. В спальне окно во всю стену, у камина кресло с пледом, а на террасе пахнет хвоей.'},
+{name:'Гладь',where:'у воды',price:16800,capacity:4,area:58,img:'lake',caption:'Терраса дома «Гладь»',alt:'Дом на берегу озера с открытой террасой',beds:'Кровать и диван на двоих',desc:'Дом для компании до четырёх человек. Отдельная спальня, просторная гостиная и терраса, с которой видно, как солнце садится за озеро.'}
+];
+const buttons=[...document.querySelectorAll('.switch button')],activities=[...document.querySelectorAll('.rituals button')];
+const extras=['basket','boat','bath'];
+const active=[false,false,false];
+const cash=n=>n.toLocaleString('ru-RU')+' ₽';
+const now=new Date(),step=86400000,today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),last=today+365*step;
+const iso=t=>new Date(t).toISOString().slice(0,10);
+const display=(t,fmt={day:'numeric',month:'long',year:'numeric'})=>new Date(t).toLocaleDateString('ru-RU',{...fmt,timeZone:'UTC'});
+const first=t=>{const d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)};
+const shift=(t,k)=>{const d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+k,1)};
+let current=0,month=first(today),pickingEnd=false,text='';
+function preview(i){
+ const data=houses[i];current=i;
+ buttons.forEach((b,k)=>b.setAttribute('aria-pressed',i===k));
+ $('houseImg').src=data.img+'.webp';$('houseImg').alt=data.alt;$('area').textContent=data.area+' м²';
+ $('view').textContent=data.caption;$('description').textContent=data.desc;$('name').textContent='«'+data.name+'»';$('rate').textContent=cash(data.price);$('beds').textContent=data.beds;
+ $('choose').textContent='Выбрать «'+data.name+'»';
+}
+function selectHouse(i){
+ $('house').value=i;
+ const count=Math.min(houses[i].capacity,Number($('guests').value)||2);
+ $('guests').replaceChildren(...Array.from({length:houses[i].capacity},(_,k)=>new Option((k+1)+(k?' гостя':' гость'),k+1)));
+ $('guests').value=count;calculate();
+}
+buttons.forEach((b,i)=>b.onclick=()=>preview(i));
+$('choose').onclick=()=>selectHouse(current);
+$('house').onchange=()=>{preview(Number($('house').value));selectHouse(current)};
+$('guests').onchange=calculate;
+activities.forEach((b,i)=>b.onclick=()=>{active[i]=!active[i];calculate()});
+function setDay(t){
+ const start=$('start').valueAsNumber;
+ if(!pickingEnd||!Number.isFinite(start)||t<=start){
+  if(t===last)return;
+  $('start').value=iso(t);$('end').value='';pickingEnd=true;
+ }else{
+  $('end').value=iso(t);pickingEnd=false;
+ }
+ calculate();const btn=$('grid').querySelector('[data-time="'+t+'"]');if(btn)btn.focus({preventScroll:true});
+}
+function calendar(){
+ const start=$('start').valueAsNumber,end=$('end').valueAsNumber;
+ const title=display(month,{month:'long',year:'numeric'}).replace(/ г\.$/,'');
+ $('month').textContent=title[0].toUpperCase()+title.slice(1);
+ $('prev').disabled=month<=first(today);$('next').disabled=month>=first(last);
+ $('grid').replaceChildren();
+ const offset=(new Date(month).getUTCDay()+6)%7;
+ for(let t=month;t<shift(month,1);t+=step){
+  const b=document.createElement('button');b.type='button';b.textContent=new Date(t).getUTCDate();b.dataset.time=t;
+  if(t===month)b.style.gridColumnStart=offset+1;
+  b.disabled=t<today||t>last||(t===last&&!pickingEnd);
+  b.setAttribute('aria-label',display(t)+(t===start?', заезд':t===end?', выезд':''));
+  b.setAttribute('aria-pressed',t===start||t===end);
+  b.classList.toggle('chosen',t===start||t===end);b.classList.toggle('between',t>start&&t<end);
+  b.onclick=()=>setDay(t);$('grid').append(b);
+ }
+ $('hint').textContent=pickingEnd?'Выберите день выезда. Более ранняя дата изменит заезд.':'Выберите заезд и выезд в календаре или в полях выше. От 1 до 14 ночей.';
+}
+function calculate(){
+ const guest=Number($('guests').value),data=houses[Number($('house').value)];
+ const start=$('start').valueAsNumber,end=$('end').valueAsNumber,nights=(end-start)/step;
+ let warning='';
+ if(!Number.isFinite(start)||!Number.isFinite(end))warning=pickingEnd?'':'Укажите обе даты поездки.';
+ else if(start<today)warning='Заезд возможен с сегодняшнего дня.';
+ else if(start>=last||end>last)warning='Выберите период с выездом до '+display(last)+' включительно.';
+ else if(end<=start)warning='Выезд должен быть позже заезда.';
+ else if(nights>14)warning='Можно выбрать до 14 ночей. Сократите поездку.';
+ $('warning').textContent=warning;
+ const valid=!warning&&Number.isFinite(nights)&&nights>0;
+ const prices=[900*guest,1600,4500];
+ let total=nights*data.price;
+ $('selection').textContent='Дом «'+data.name+'»';
+ const guests=guest+(guest===1?' гость':' гостя');
+ $('range').textContent=(valid?display(start)+' — '+display(end):'Выберите даты')+' · '+guests;
+ $('nights').textContent=valid?nights+(nights===1?' ночь':nights<=4?' ночи':' ночей')+' × '+cash(data.price):'Проживание';
+ $('subtotal').textContent=valid?cash(total):'—';
+ const notes=[];
+ extras.forEach((id,i)=>{
+  const item=$(id);item.hidden=!active[i];activities[i].setAttribute('aria-pressed',active[i]);
+  if(active[i]){total+=prices[i];item.lastElementChild.textContent=cash(prices[i]);notes.push(item.firstElementChild.textContent+' '+cash(prices[i]))}
+ });
+ $('amount').textContent=valid?cash(total):'—';$('save').disabled=!valid;
+ $('extrasLink').textContent=active.some(Boolean)?'Изменить занятия':'Выбрать занятия';
+ $('notice').textContent='';$('manual').hidden=true;
+ text=['Межсосен · '+$('selection').textContent,$('range').textContent,'Заезд с 15:00, выезд до 12:00',$('nights').textContent,...notes,'Итого '+$('amount').textContent,'Демо-расчёт без бронирования.'].join('\n');
+ calendar()
+}
+$('prev').onclick=()=>{month=shift(month,-1);calendar()};$('next').onclick=()=>{month=shift(month,1);calendar()};
+for(const id of ['start','end']){
+ const el=$(id);
+ el.min=iso(today+(id==='start'?0:step));el.max=iso(last-(id==='start'?step:0));
+ el.oninput=()=>{pickingEnd=false;const v=el.valueAsNumber;if(v>=today&&v<=last)month=first(v);calculate()};
+}
+$('save').onclick=async()=>{
+ try{await navigator.clipboard.writeText(text);$('notice').textContent='План скопирован';$('manual').hidden=true}
+ catch{$('manual').hidden=false;$('manual').value=text;$('manual').select();$('notice').textContent='Скопируйте выделенный текст'}
+};
+function reset(){
+ const friday=today+((5-new Date(today).getUTCDay()+7)%7||7)*step;
+ month=first(friday);pickingEnd=false;active.fill(false);
+ $('start').value=iso(friday);$('end').value=iso(friday+2*step);
+ $('guests').value='2';preview(0);selectHouse(0)
+}
+$('reset').onclick=reset;reset();
+function menu(open){$('mobile').hidden=!open;$('menu').setAttribute('aria-expanded',open)}
+$('menu').onclick=()=>menu($('mobile').hidden);
+document.addEventListener('click',e=>{if(!$('menu').contains(e.target))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mobile').hidden){menu(false);$('menu').focus()}});
+</script>
+</body>
+</html>

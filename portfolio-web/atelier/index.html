@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Створ — архитектура и интерьеры</title>
+<meta name="theme-color" content="#f5f4ee">
+<link rel="preload" href="../fonts/cormorant.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="../fonts/cormorant-i.woff" as="font" type="font/woff" crossorigin>
+<style>
+@font-face{font-family:Book;src:url(../fonts/cormorant.woff);font-display:swap}
+@font-face{font-family:Book;src:url(../fonts/cormorant-i.woff);font-style:italic;font-display:swap}
+@font-face{font-family:Sans;src:url(../fonts/inter.woff);font-display:swap}
+@font-face{font-family:Sans;src:url(../fonts/inter-b.woff);font-weight:bold;font-display:swap}
+*{box-sizing:border-box}
+:root{--paper:#f5f4ee;--ink:#252722;--line:#c7c7bc;--hint:#63665b;--accent:#9d4527;--edge:5vw;--space:clamp(66px,8vw,155px)}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);margin:0;font:clamp(16px,1.12vw,24px)/1.55 Sans,Helvetica,Arial,sans-serif}
+a,button{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+img,svg{display:block}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{font:400 1em/.95 Book,Georgia,serif;letter-spacing:-.048em}
+h2{font-size:clamp(52px,6.15vw,136px)}
+header,nav,footer,.mark,.caption,.gallery,.info,.primary,.switch,.bottom,.pair,.bar{display:flex;align-items:center}
+header,footer,.bar,.bottom{justify-content:space-between}
+header{padding:clamp(20px,2.2vw,55px) var(--edge);position:relative;z-index:2}
+header,footer{font-size:clamp(14px,1.06vw,21px)}
+.mark{font-size:clamp(23px,2.15vw,52px);font-weight:bold;letter-spacing:.055em;text-transform:uppercase;gap:.44em;line-height:1}
+.mark svg{width:1.4em;height:1.25em}
+nav{gap:clamp(25px,3.2vw,62px)}
+nav a:hover,.text:hover,footer a:hover{color:var(--accent)}
+.text{padding:5px 0;border-bottom:1px solid;line-height:1.45}
+#menu{display:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+#projects{margin:0 var(--edge);display:grid;grid-template-columns:42% 58%;min-height:clamp(570px,46.5vw,1080px);margin-bottom:clamp(55px,6.3vw,170px)}
+.intro{padding:clamp(28px,3.6vw,90px) 2.6vw 0 0;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.caption{font-size:clamp(12px,.93vw,19px);letter-spacing:.13em;line-height:1.35;text-transform:uppercase;gap:1em}
+.caption::before{content:"";width:.62em;height:.62em;background:var(--accent);flex:none}
+h1{font-size:9.1vw;margin:.22em 0 .26em -.025em;line-height:.85}
+h1 i{display:block;margin:.02em 0 0 .38em}
+h1.long{font-size:7.8vw}
+.info{color:var(--hint);gap:.95em;flex-wrap:wrap;line-height:1.5}
+.info span+span:before{content:"/";color:#888b81;margin-right:.95em}
+.primary{display:inline-flex;justify-content:center;gap:1.6em;background:var(--ink);color:var(--paper);font-size:clamp(15px,1.04vw,23px);padding:1.05em 1.72em;line-height:1.35;transition:background .25s}
+.primary:hover,.primary:focus-visible{background:var(--accent)}
+.primary .plus{display:block;width:1em;height:1em;position:relative}
+.plus:before,.plus:after{content:'';width:100%;height:1px;background:currentColor;position:absolute;left:0;top:50%}
+.plus:after{transform:rotate(90deg)}
+#open{margin:clamp(24px,2.45vw,55px) 0 clamp(34px,3.5vw,96px)}
+.gallery{margin-top:auto;align-items:stretch;gap:clamp(8px,.93vw,20px)}
+.gallery button{position:relative;padding:0 0 7px;border-bottom:2px solid transparent}
+.gallery img{width:clamp(60px,6.5vw,155px);height:clamp(53px,5.55vw,130px);object-fit:cover;opacity:.7;transition:opacity .3s}
+.gallery button:hover img,.gallery [aria-pressed=true] img{opacity:1}
+.gallery [aria-pressed=true]{border-color:var(--ink)}
+.cover{display:block;position:relative;overflow:hidden;background:#c2afa2;cursor:zoom-in}
+.cover img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;position:absolute;inset:0;transition:transform 1s ease}
+.cover:hover img{transform:scale(1.015)}
+.split{margin:0 var(--edge);border-top:1px solid var(--line);padding:var(--space) 0;display:grid;grid-template-columns:36% 64%;align-items:start}
+.split>.caption{margin-top:.94em}
+#bureau h2{font-size:clamp(38px,4.35vw,105px);max-width:14.4em;line-height:1.03}
+#bureau h2 i{color:var(--accent)}
+.columns{display:grid;grid-template-columns:1fr 1fr;margin-top:4vw;gap:4vw}
+.columns p{max-width:30em}
+#studio{grid-column:1/-1;margin-top:clamp(38px,6.6vw,152px);display:grid;grid-template-columns:1fr 1.45fr;gap:9vw;align-items:end}
+#studio img{width:100%;object-fit:cover}
+#studio figure:first-child img{aspect-ratio:4/4.5}
+#studio figure:last-child img{aspect-ratio:1.63}
+figcaption{font-size:.9em;margin-top:10px;color:var(--hint)}
+#steps{grid-template-columns:42% 58%}
+#steps .caption{margin-bottom:2.6em}
+#steps h2{font-size:clamp(46px,5.8vw,155px)}
+#steps h2 i{display:block;margin-left:.4em}
+#steps details{border-top:1px solid var(--line)}
+#steps details:last-child{border-bottom:1px solid var(--line)}
+summary{position:relative;font-size:clamp(20px,1.9vw,44px);letter-spacing:-.03em;padding:1.25em 1.7em 1.25em 0;list-style:none;cursor:pointer;line-height:1.2}
+summary::-webkit-details-marker{display:none}
+summary::after,summary::before{content:"";width:.8em;position:absolute;right:3px;top:50%;height:1px;background:var(--ink)}
+summary::after{transform:rotate(90deg)}
+details[open] summary::after{transform:none}
+details p{max-width:35em;color:var(--hint);margin-bottom:1.3em}
+details small{font-size:.88em;display:block;color:var(--accent);margin-bottom:2em}
+#brief{background:#e6e7df;padding:var(--space) var(--edge)}
+#brief h2{margin-bottom:.7em}
+#brief form{display:grid;grid-template-columns:1fr 1fr;gap:8vw}
+fieldset{padding:0;margin:0;border:0;min-width:0}
+legend,.label{display:block;font-size:1.05em;letter-spacing:-.015em;padding:0;margin-bottom:.68em}
+#brief select,#area,textarea{display:block;background:none;border:1px solid #a4a698;font-size:1em;width:100%;padding:.85em .95em;border-radius:0}
+#brief select{margin-bottom:1.8em}
+textarea{resize:vertical;min-height:7em}
+#area{width:6em;text-align:right}
+.pair{gap:16px;margin-bottom:2em}
+.pair label{margin-right:auto}
+.slider{appearance:none;height:4px;background:#a4a698;flex:1;min-width:70px;cursor:pointer;accent-color:var(--ink)}
+.slider::-webkit-slider-thumb{appearance:none;background:var(--ink);width:16px;height:16px;border-radius:50%}
+.option{cursor:pointer;display:flex;gap:13px;border-top:1px solid #b1b4a7;padding:1.13em 0;line-height:1.35;align-items:flex-start}
+.option small{display:block;font-size:.91em;color:#4d5049;margin-top:.4em}
+.option input{width:19px;height:19px;margin:2px 0 0;accent-color:var(--ink);flex:none}
+.option b{font-weight:400;display:block;white-space:nowrap;margin-left:auto}
+.results{display:flex;flex-direction:column;align-items:stretch}
+.note,#source{font-size:.92em;color:#4e5148}
+#source{margin-bottom:20px}
+#source button{text-decoration:underline;margin-left:8px;text-underline-offset:3px}
+.estimate{border-top:1px solid #b1b4a7;margin-top:2em;padding-top:1.5em}
+#sum{display:block;font:400 clamp(44px,5.4vw,110px)/1.2 Book,Georgia,serif;letter-spacing:-.035em;margin:6px 0 10px}
+#make{margin-top:1.7em}
+footer{margin:0 var(--edge);gap:3vw;padding:3vw 0}
+footer p{max-width:34em;color:var(--hint)}
+dialog{background:var(--paper);max-width:none;max-height:91vh;width:min(1070px,92vw);padding:0;border:none;color:var(--ink);font-size:16px}
+dialog::backdrop{background:rgba(21,22,19,.69)}
+body:has(dialog[open]){overflow:hidden}
+.close{font-size:31px;line-height:1;display:grid;place-content:center;width:44px;height:44px;background:var(--paper)}
+#case .close{position:absolute;top:11px;right:11px;z-index:1}
+.dossier{display:grid;grid-template-columns:45% 55%;position:relative}
+.dossier figure{position:relative;min-height:440px}
+.dossier img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.sheet{padding:56px clamp(30px,3.5vw,54px) 40px}
+.sheet h2{font-size:clamp(40px,4.35vw,70px);margin:.36em 0 .44em}
+.sheet p{margin:1.4em 0}
+.sheet .info{font-size:15px;gap:.76em}
+.bottom{gap:16px;flex-wrap:wrap;margin-top:2.2em}
+#draft{width:min(610px,92vw);padding:27px clamp(20px,3.4vw,45px) 35px}
+#draft h2{font-size:48px}
+#report{white-space:pre-wrap;overflow-wrap:anywhere;border-block:1px solid var(--line);padding:22px 0;margin:24px 0}
+@media(max-width:1060px){
+#projects{min-height:505px}
+#brief form{gap:5vw}
+#steps h2{font-size:5.65vw}
+nav{gap:22px}
+.gallery{gap:10px}
+footer{flex-wrap:wrap}footer p{width:42%}
+}
+@media(max-width:900px){
+:root{--edge:4vw}
+#projects{min-height:455px}
+.info{font-size:14px;gap:.62em}
+.info span+span:before{margin-right:.62em}
+.caption{letter-spacing:.09em}
+.gallery img{width:7.35vw;height:6.9vw}
+.cover img{object-position:50% 50%}
+.intro{padding-top:20px}
+#brief form{grid-template-columns:1fr 1fr}
+.pair{flex-wrap:wrap;gap:12px}
+.pair .slider{order:3;flex-basis:100%;margin-top:13px}
+.mark{font-size:21px}
+.sheet{padding:50px 23px 25px}
+}
+@media(max-width:760px){
+:root{--edge:5vw}
+header{padding-top:15px;padding-bottom:15px}
+#menu{display:block;font-size:15px;border:1px solid var(--line);padding:9px 12px;margin-left:18px}
+header>.text{margin-left:auto}
+nav.open{display:grid;position:absolute;top:100%;left:0;right:0;background:var(--paper);padding:0 var(--edge) 25px;gap:0;border-bottom:1px solid var(--line)}
+nav{display:none}
+nav a{padding:15px 0;border-top:1px solid var(--line);font-size:17px}
+#projects{display:flex;flex-direction:column;align-items:stretch;gap:0;position:relative;border-top:1px solid var(--line)}
+.intro{display:contents}
+.intro>.caption{margin:26px 0 0}
+h1,h1.long{font-size:clamp(58px,13.7vw,94px);margin:.28em 0 .32em;line-height:.94}
+h1 i{display:inline;margin:0 0 0 .13em}
+h1.long{font-size:11.2vw}
+h1[data-key="1"]{font-size:12.2vw}
+.cover{order:1;width:100%;height:min(85vw,520px);margin:22px 0 16px}
+.gallery{order:2;gap:12px}
+.gallery img{width:clamp(56px,15vw,96px);height:clamp(46px,13vw,81px)}
+#open{order:3;margin:22px 0 0;width:100%;align-self:flex-start}
+.split,#steps{grid-template-columns:1fr}
+.split>.caption{margin:0 0 2.5em}
+#studio{gap:4vw;grid-template-columns:1fr 1fr}
+#studio figure:last-child img,#studio figure:first-child img{aspect-ratio:3/4}
+#steps h2{font-size:clamp(46px,10vw,78px);margin-bottom:.65em}
+#steps h2 i{display:inline;margin-left:0}
+#steps .caption{margin-bottom:1.5em}
+#brief form{grid-template-columns:1fr;gap:2em}
+#brief h2{font-size:clamp(45px,10vw,76px)}
+#area{width:6em}
+footer{padding-block:35px;align-items:start;flex-direction:column;gap:20px}
+footer p{width:auto}
+.dossier{grid-template-columns:1fr}
+.dossier figure{min-height:0;height:min(75vw,420px)}
+.dossier img{object-position:50% 42%}
+.sheet{padding-top:28px}
+#case .close{position:sticky;top:10px;float:right;margin:0 10px -44px 0}
+}
+@media(max-width:540px){
+header>.text{font-size:13px}
+#menu{margin-left:14px;padding:8px}
+.mark{font-size:19px}
+h1{font-size:13.4vw}
+h1.long{font-size:10.96vw}
+#studio{grid-template-columns:1fr 1fr}
+.columns{grid-template-columns:1fr;margin-top:29px}
+figcaption{font-size:14px}
+#steps h2 i{display:block}
+#brief .option small{font-size:14px}
+.option{display:grid;grid-template-columns:auto 1fr;gap:8px 12px}
+.option b{grid-column:2;margin-left:0}
+}
+@media(max-width:370px){
+header .mark{font-size:17px;gap:.32em}
+header>.text{font-size:12px}
+#menu{font-size:14px;margin-left:10px;padding:7px}
+h1.long{font-size:10.6vw}
+.gallery{gap:9px}
+#brief h2{font-size:40px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body id="top">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<symbol viewBox="0 0 48 42" id="sign"><path d="M2 40V14L21 3v27L2 40Zm12 0V14L33 3v27L14 40Zm12 0V14L45 3v27L26 40Z" fill="none" stroke="currentColor" stroke-width="2.5"/></symbol>
+</svg>
+<header>
+<a class="mark" href="#top"><svg aria-hidden="true"><use href="#sign"/></svg>Створ</a>
+<nav id="nav"><a href="#projects">Проекты</a><a href="#bureau">Бюро</a><a href="#steps">Этапы работы</a></nav>
+<a href="#brief" class="text">Рассчитать проект</a>
+<button id="menu" aria-expanded="false" aria-controls="nav">Меню</button>
+</header>
+<main>
+<section id="projects" aria-label="Избранные проекты">
+<div class="intro">
+<div class="caption" id="kind">Частная архитектура</div>
+<h1 id="name" aria-live="polite">Дом над <i>заливом</i></h1>
+<p class="info" id="spec"><span>Карелия</span><span>284 м²</span><span>2025</span></p>
+<button id="open" class="primary" aria-haspopup="dialog">Смотреть проект <span class="plus" aria-hidden="true"></span></button>
+<div class="gallery" role="group" aria-label="Переключить проект">
+<button data-project="0" aria-label="Дом над заливом" aria-pressed="true"><img src="1.webp" alt=""></button>
+<button data-project="1" aria-label="Квартира у парка" aria-pressed="false"><img src="2.webp" alt=""></button>
+<button data-project="2" aria-label="Мастерская на мысе" aria-pressed="false"><img src="3.webp" alt=""></button>
+<button data-project="3" aria-label="Тёплый двор" aria-pressed="false"><img src="4.webp" alt=""></button>
+</div>
+</div>
+<button class="cover" aria-label="Открыть описание проекта" aria-haspopup="dialog"><img id="hero" src="1.webp" alt="Двухэтажный дом из тёмного дерева среди сосен над заливом на закате" fetchpriority="high"></button>
+</section>
+<section class="split" id="bureau">
+<div class="caption">О бюро</div>
+<div>
+<h2>Проектируем дома и интерьеры, в которых хочется <i>остаться подольше.</i></h2>
+<div class="columns"><p>«Створ» — камерное бюро из Петербурга. Любим работать на Севере, где за один день свет в комнате успевает измениться десятки раз.</p><p>Первую встречу проводим на участке. Пробуем пройти от будущей калитки до кухни, ищем место для завтрака на солнце и тихое окно для рабочего стола.</p></div>
+</div>
+<div id="studio">
+<figure><img src="2.webp" alt="Ниша для книг и мягкое кресло под лучами солнца" loading="lazy"><figcaption>Дуб и лён в гостиной у парка</figcaption></figure>
+<figure><img src="4.webp" alt="Берёзы у водной глади за кирпичными стенами" loading="lazy"><figcaption>Кирпичный двор банного павильона</figcaption></figure>
+</div>
+</section>
+<section id="steps" class="split">
+<div><div class="caption">Этапы работы</div><h2>От замысла <i>до стройки</i></h2></div>
+<div>
+<details open><summary>Знакомство и обмеры</summary><p>Знакомимся с семьёй, разбираем распорядок дня, смотрим на участок или квартиру. Фиксируем размеры, пожелания к комнатам и бюджет.</p><small>1–2 недели · задание и обмерный план</small></details>
+<details><summary>Эскизный проект</summary><p>Сравниваем два варианта планировки. Для выбранного решения показываем виды из основных помещений, собираем палитру материалов и уточняем габариты.</p><small>4–6 недель · планы, фасады и визуализации</small></details>
+<details><summary>Рабочие чертежи</summary><p>Привязываем решения к обмерам, прорисовываем узлы примыканий, составляем ведомости отделки. Проверяем, как пройдут инженерные сети в конструкциях.</p><small>6–9 недель · альбом для строителей</small></details>
+<details><summary>Авторский надзор</summary><p>Дважды в месяц выезжаем на площадку, сравниваем образцы при естественном свете, сверяем работы с чертежами и заносим изменения в журнал.</p><small>По желанию · ежемесячные отчёты</small></details>
+</div>
+</section>
+<section id="brief">
+<h2>Расчёт <i>проекта</i></h2>
+<form id="calc">
+<div>
+<p id="source" hidden><span id="reference"></span> <button type="button" id="drop">Убрать</button></p>
+<label for="object" class="label">Тип объекта</label>
+<select id="object"><option value="house">Частный дом</option><option value="flat">Интерьер квартиры</option><option value="public">Мастерская или павильон</option></select>
+<div class="pair"><label for="area">Площадь, м²</label><input id="range" class="slider" type="range" min="30" max="500" value="150" aria-label="Изменить площадь"><input id="area" type="number" min="30" max="500" step="1" value="150" required></div>
+<fieldset>
+<legend>Состав проекта</legend>
+<label class="option"><input type="radio" name="pack" id="sketch" checked><span>Эскизный проект<small>Обмеры, планировки и виды</small></span><b id="rateA">2 800 ₽/м²</b></label>
+<label class="option"><input type="radio" name="pack" id="full"><span>Полный проект<small>Эскиз и рабочие чертежи</small></span><b id="rateB">5 600 ₽/м²</b></label>
+<label class="option"><input type="checkbox" id="watch"><span>Авторский надзор<small>Первые три месяца стройки</small></span><b>+ 135 000 ₽</b></label>
+</fieldset>
+</div>
+<div class="results">
+<label for="wish" class="label">Пожелания к проекту</label>
+<textarea id="wish" rows="4" maxlength="800" placeholder="Например, собрать семью за большим столом с видом на воду"></textarea>
+<div class="estimate">
+<p>Предварительная стоимость</p>
+<output id="sum" aria-live="polite"></output>
+<p id="math" class="note"></p>
+<p class="note">Стоимость строительства и материалов рассчитывается отдельно. Демо-бриф сохраняется только у вас и не отправляется в бюро.</p>
+<button class="primary" type="submit" id="make" aria-haspopup="dialog">Составить бриф <span class="plus" aria-hidden="true"></span></button>
+</div>
+</div>
+</form>
+</section>
+</main>
+<footer><a class="mark" href="#top"><svg aria-hidden="true"><use href="#sign"/></svg>Створ</a><p>Демонстрационный сайт вымышленного бюро. Проекты и расценки приведены для примера.</p><a href="../" target="_top">Портфолио Mk_Im</a></footer>
+<dialog id="case" aria-labelledby="caseName">
+<button type="button" class="close" aria-label="Закрыть описание" autofocus>×</button>
+<article class="dossier">
+<figure><img id="casePhoto" src="1.webp" alt=""></figure>
+<div class="sheet">
+<div id="caseKind" class="caption"></div><h2 id="caseName"></h2>
+<div id="caseSpec" class="info"></div>
+<p id="task"></p><p id="method"></p><p id="materials" class="note"></p>
+<div class="bottom"><button id="take" class="primary">Взять за основу</button><button class="text" id="next">Другой проект</button></div>
+</div>
+</article>
+</dialog>
+<dialog id="draft" aria-labelledby="draftTitle">
+<div class="bar"><h2 id="draftTitle">Ваш бриф</h2><button type="button" class="close" aria-label="Закрыть бриф">×</button></div>
+<p id="report"></p><p class="note">Локальный черновик. Данные никуда не переданы.</p><div class="bottom"><button class="primary" id="download">Скачать бриф (.txt)</button><button class="text" id="edit">Изменить</button></div>
+</dialog>
+<script>
+'use strict';
+const $=selector=>document.querySelector(selector);
+const nav=$('#nav'),menu=$('#menu');
+function setOpen(open){nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',open);menu.textContent=open?'Закрыть':'Меню'}
+menu.onclick=()=>setOpen(!nav.classList.contains('open'));
+document.addEventListener('click',e=>{if(e.target!==menu)setOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){setOpen(false);menu.focus()}});
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+const projects=[
+{title:'Дом над',italic:'заливом',region:'Карелия',year:2025,m:284,object:'house',kind:'Частная архитектура',
+alt:'Двухэтажный дом из тёмного дерева среди сосен над заливом на закате',
+task:'Участок на Ладоге обрывается к воде гранитной ступенью. Семья хотела видеть закат из гостиной и сохранить три сосны на кромке скалы.',
+method:'Мы отступили от обрыва и вынесли спальни второго этажа на консоль. Под ней получилась крытая терраса. Днём она укрывает гостиную от солнца, вечером низкий луч проходит в глубину дома.',
+finish:'Обожжённая лиственница, монолитный бетон, дуб.'},
+{title:'Квартира',italic:'у парка',region:'Петербург',year:2024,m:96,object:'flat',kind:'Интерьер',
+alt:'Гостиная с библиотекой и рыжим креслом у окна',
+task:'Для двух переводчиков мы разделили гостиную на тихую читальню рядом с окном и обеденную зону для большой компании.',
+method:'Утопили стеллажи в глубокую стену между комнатами. Сидя в кресле, можно дотянуться до любимой полки. Раздвижная перегородка закрывает стол от читальни во время работы.',
+finish:'Натуральный дуб, травертин, льняные шторы.'},
+{title:'Мастерская',italic:'на мысе',region:'Выборг',year:2026,m:176,object:'public',kind:'Рабочие пространства',
+alt:'Светлая мастерская под металлической крышей на берегу озера',
+task:'Скульптору требовались высокий зал с ровным светом и отдельная небольшая студия, чтобы работать с глиной и вести занятия.',
+method:'За ломаной линией крыши скрываются два объёма разной высоты. Большое окно развёрнуто на север. Работы можно вывезти прямо из зала на дорожку вокруг мастерской.',
+finish:'Светлый кирпич, фальцевая кровля, стекло.'},
+{title:'Тёплый',italic:'двор',region:'Приозерск',year:2025,m:82,object:'public',kind:'Банный павильон',
+alt:'Кирпичная стена огораживает двор с водой и берёзами',
+task:'С соседней дороги был виден весь участок. Нужно было устроить тихую купель под открытым небом и сохранить взрослые берёзы.',
+method:'Повернули к дороге глухую кирпичную стену. Из предбанника открыли длинный вид вдоль воды. Вечером нагретый солнцем кирпич отдаёт тепло маленькому двору.',
+finish:'Керамический кирпич, осина, серый гранит.'}
+];
+let active=0,source=null;
+function nameOf(p){return p.title+' '+p.italic}
+function display(index){
+active=index;const p=projects[index];
+$('#kind').textContent=p.kind;
+$('#name').innerHTML=p.title+' <i>'+p.italic+'</i>';
+$('#name').dataset.key=index;$('#name').classList.toggle('long',index===2);
+$('#spec').innerHTML='<span>'+p.region+'</span><span>'+p.m+' м²</span><span>'+p.year+'</span>';
+$('#hero').src=(index+1)+'.webp';$('#hero').alt=p.alt;
+document.querySelectorAll('[data-project]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.project)===index));
+}
+document.querySelectorAll('[data-project]').forEach(b=>b.onclick=()=>display(Number(b.dataset.project)));
+function showCase(){
+const p=projects[active],d=$('#case');
+$('#casePhoto').src=$('#hero').src;$('#casePhoto').alt=p.alt;
+$('#caseKind').textContent=p.kind;
+$('#caseName').textContent=nameOf(p);
+$('#caseSpec').innerHTML=$('#spec').innerHTML;
+$('#task').textContent=p.task;$('#method').textContent=p.method;$('#materials').textContent=p.finish;
+if(!d.open)d.showModal();d.scrollTop=0
+}
+$('#open').onclick=$('.cover').onclick=showCase;
+$('#next').onclick=()=>{display((active+1)%projects.length);showCase()};
+const rates={house:[2800,5600],flat:[2200,4900],public:[3100,6400]};
+const rub=n=>new Intl.NumberFormat('ru-RU').format(n)+' ₽';
+function quote(){
+const area=$('#area').valueAsNumber,price=rates[$('#object').value],full=$('#full').checked,watch=$('#watch').checked;
+const rate=price[full?1:0],sum=rate*area+(watch?135000:0);
+const calc=area+' м² × '+rub(rate)+(watch?' + 135 000 ₽ за надзор':'');
+return {area,price,full,watch,rate,sum,calc}
+}
+function update(){
+const q=quote(),legal=$('#area').validity.valid;
+$('#rateA').textContent=rub(q.price[0])+'/м²';$('#rateB').textContent=rub(q.price[1])+'/м²';
+$('#sum').textContent=legal?rub(q.sum):'—';
+$('#math').textContent=legal?q.calc+'.':'Укажите целую площадь от 30 до 500 м².';
+$('#source').hidden=source===null;$('#reference').textContent=source===null?'':'Пример — «'+nameOf(projects[source])+'».';
+}
+$('#calc').oninput=e=>{
+if(e.target.id==='range')$('#area').value=e.target.value;
+if(e.target.id==='area'&&e.target.validity.valid)$('#range').value=e.target.value;
+update()
+};
+$('#take').onclick=()=>{
+source=active;const p=projects[source];$('#object').value=p.object;$('#area').value=$('#range').value=p.m;
+update();$('#case').close();$('#brief').scrollIntoView();$('#object').focus({preventScroll:true})
+};
+$('#drop').onclick=()=>{source=null;update()};
+$('#calc').onsubmit=e=>{
+e.preventDefault();const q=quote(),kind=$('#object').selectedOptions[0].textContent;
+$('#report').textContent=[
+kind+' · '+q.area+' м²',source===null?'':'За основу взят проект «'+nameOf(projects[source])+'».',
+q.full?'Полный проект с рабочими чертежами':'Эскизный проект',
+q.watch?'Авторский надзор на три месяца':'Без авторского надзора',
+'Расчёт — '+q.calc,'Итого за проект — '+rub(q.sum),
+$('#wish').value.trim()?'\nПожелания\n'+$('#wish').value.trim():''
+].filter(Boolean).join('\n');
+$('#draft').showModal()
+};
+$('#edit').onclick=()=>$('#draft').close();
+$('#download').onclick=()=>{
+const content='Створ · предварительный бриф\n\n'+$('#report').textContent+'\n\nДемонстрационный расчёт без стоимости стройки и материалов.';
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+content],{type:'text/plain;charset=utf-8'}));a.download='stvor-brief.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+};
+window.addEventListener('pageshow',update);update();
+</script>
+</body>
+</html>

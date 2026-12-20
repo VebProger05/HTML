@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Разряд — фестиваль независимой музыки в Казани</title>
+<meta name="theme-color" content="#141413">
+<link rel="preload" as="font" href="../fonts/oswald-b.woff" type="font/woff" crossorigin>
+<style>
+@font-face{font-family:O;src:url(../fonts/oswald-b.woff);font-weight:700;font-display:swap}
+@font-face{font-family:I;src:url(../fonts/inter.woff);font-display:swap}
+@font-face{font-family:I;src:url(../fonts/inter-b.woff);font-weight:700;font-display:swap}
+@font-face{font-family:C;src:url(../fonts/caveat-b.woff);font-weight:700;font-display:swap}
+:root{--k:#141413;--w:#f4f1e8;--a:#d6ff27;--r:#ff511f;--gap:clamp(18px,5vw,125px);color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--k);color:var(--w);font:16px/1.5 I,Arial,sans-serif}
+a,button{color:inherit;text-decoration:none;cursor:pointer}
+button{background:none;font:inherit;border:0;padding:0}
+a:focus-visible,button:focus-visible,summary:focus-visible,label:has(:focus-visible){outline:3px solid #568eff;outline-offset:4px}
+img,svg{display:block}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.loud,.logo,.stripe{font:700 1em/.98 O,Impact,sans-serif;text-transform:uppercase}
+nav,header,.logo,.actions,.row,.controls,.counter,footer,.filters{display:flex;align-items:center}
+header{justify-content:space-between;padding:17px var(--gap);position:relative;z-index:4;border-bottom:1px solid #42423e;background:var(--k)}
+.logo{gap:.25em;font-size:31px;letter-spacing:-.035em;transform:skewX(-7deg)}
+.logo svg{height:1.12em;color:var(--a)}
+nav{gap:clamp(20px,3.3vw,80px)}
+nav a,header .stub{font-weight:700;font-size:15px}
+nav a:hover,footer a:hover,.textlink:hover{color:var(--a)}
+#toggle{display:none}
+.stub,.solid{display:inline-flex;align-items:center;justify-content:center;gap:12px;font-weight:700;font-size:17px;line-height:1.2;min-height:56px;padding:13px 27px;color:var(--k);background:var(--a);border:0;transition:transform .18s}
+.stub{mask:radial-gradient(7px at 0 50%,transparent 94%,black) left / 51% 100% no-repeat,radial-gradient(7px at 100% 50%,transparent 94%,black) right / 51% 100% no-repeat}
+.stub svg{width:23px;height:23px;transform:rotate(-13deg)}
+header .stub{min-height:43px;padding:10px 25px;background:var(--w);gap:9px}
+.stub:hover,.solid:hover{transform:rotate(-2deg)}
+header .stub:hover{background:var(--a)}
+.hero{min-height:clamp(530px,45vw,1000px);position:relative;display:flex;align-items:center;isolation:isolate;background:var(--k);overflow:hidden}
+.poster{position:absolute;inset:0 0 0 48%;z-index:-1;clip-path:polygon(4% 0,100% 0,100% 100%,2% 100%,1% 98%,2% 97%,1% 95%,2.3% 88%,1% 87%,3% 82%,1.5% 78%,2% 74%,1% 73%,2% 67%,1% 66%,2% 60%,0 59%,1.5% 55%,1% 50%,2% 48%,1% 44%,2.4% 40%,1% 35%,2% 30%,1% 29%,1.8% 24%,1.5% 19%,3% 14%,2% 12%,2.5% 10%,2% 7%,3.5% 4%)}
+.poster img{width:100%;height:100%;object-fit:cover;object-position:52% 39%}
+.headline{width:51%;padding:48px 0 58px var(--gap)}
+.kicker{font-size:clamp(13px,1.1vw,26px);letter-spacing:.08em;text-transform:uppercase;font-weight:700;display:flex;align-items:center;gap:.8em}
+.kicker::before{content:"";background:var(--r);width:.75em;height:.75em;flex-shrink:0;border-radius:100%}
+h1{position:relative;font-size:13.85vw;letter-spacing:-.056em;line-height:1.07;transform:rotate(-4deg) skewX(-9deg);margin:.025em 0 .26em -.038em;display:table;-webkit-text-stroke:.012em}
+h1 svg{position:absolute;width:96%;height:.22em;left:0;bottom:-.22em;color:var(--r);transform:rotate(-1deg)}
+.when{font-size:clamp(31px,3.5vw,90px);margin-top:.3em;letter-spacing:-.025em;line-height:1.15}
+.where{font-size:clamp(17px,1.55vw,36px);margin:.42em 0 0}
+.actions{gap:2vw;margin-top:clamp(25px,3vw,72px);flex-wrap:wrap}
+.textlink{font-weight:700;padding:6px 0;border-bottom:2px solid}
+.seal{position:absolute;bottom:6%;left:44%;width:clamp(124px,12vw,270px);aspect-ratio:1;background:var(--a);display:grid;place-content:center;text-align:center;clip-path:polygon(50% 0,56% 9%,65% 2%,68% 12%,79% 9%,80% 20%,91% 21%,88% 32%,98% 35%,91% 44%,100% 50%,91% 56%,98% 65%,88% 68%,91% 79%,80% 80%,79% 91%,68% 88%,65% 98%,56% 91%,50% 100%,44% 91%,35% 98%,32% 88%,21% 91%,20% 80%,9% 79%,12% 68%,2% 65%,9% 56%,0 50%,9% 44%,2% 35%,12% 32%,9% 21%,20% 20%,21% 9%,32% 12%,35% 2%,44% 9%);transform:rotate(12deg);color:var(--k);font:700 clamp(27px,2.65vw,60px)/.85 C,cursive;letter-spacing:-.07em}
+.seal span{display:block;font-size:.8em}
+.scribble{position:absolute;right:4.2%;top:8%;width:7%;color:var(--a);transform:rotate(13deg)}
+.stripe{overflow:hidden;white-space:nowrap;background:var(--a);color:var(--k);font-size:clamp(25px,2.65vw,60px);line-height:1.3;padding:.4em 0;display:flex;gap:.52em;align-items:center}
+.stripe b{font:700 1.02em/.8 Arial;color:var(--k)}
+.stripe span:first-child{margin-left:-.15em}
+.wrap{padding:clamp(57px,7vw,140px) var(--gap)}
+h2{font-size:clamp(49px,6.8vw,146px);letter-spacing:-.04em;line-height:1.05}
+#artists{background:var(--w);color:var(--k)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:5vw;margin-top:3.5vw}
+.act{display:grid;grid-template-columns:.84fr 1fr;align-items:center;gap:2.1vw}
+.act img{width:100%;transform:rotate(-2deg)}
+.act:last-child img{transform:rotate(2deg)}
+.act h3{font-size:clamp(31px,3.5vw,74px);letter-spacing:-.035em;margin:.35em 0;line-height:1.12}
+.act p{max-width:34em}
+.act b{font-size:14px;letter-spacing:.02em}
+.act button{margin-top:20px;background:var(--k);color:var(--w);padding:10px 18px;font-size:15px;font-weight:bold}
+.act button[aria-pressed=true],.pick[aria-pressed=true]{color:var(--k);background:var(--a);border-color:var(--a)}
+.sub{font-size:clamp(16px,1.45vw,25px);max-width:38em;margin:20px 0 28px}
+.controls{justify-content:space-between;gap:18px;flex-wrap:wrap;padding-bottom:28px}
+.filters{gap:5px;flex-wrap:wrap}
+.filters button,#save{border:1px solid #86867b;padding:11px 17px;line-height:1.4;font-weight:bold;font-size:15px}
+.filters button[aria-pressed=true]{background:var(--w);color:var(--k);border-color:var(--w)}
+#save{border-color:var(--a);color:var(--a)}
+#save:disabled{cursor:default;color:#a5a59a;border-color:#67675e}
+#notice{color:var(--a);padding:0 0 18px}
+#notice:empty{padding:0}
+.row{display:grid;grid-template-columns:.8fr 2fr 1fr auto;gap:18px;padding:22px 0;border-top:1px solid #50504a}
+.row:last-child{border-bottom:1px solid #50504a}
+.row .loud{font-size:clamp(26px,2.65vw,50px);line-height:1.15}
+.time{font-size:clamp(18px,1.7vw,33px);font-weight:bold;letter-spacing:-.04em}
+.row small{font:400 15px/1.4 I,sans-serif;color:#ccc9c1;display:block;margin-top:5px}
+.row .clash{color:#ff815f}
+.pick{display:grid;place-items:center;width:47px;height:47px;font-size:29px;border:1px solid var(--w);line-height:1}
+#plan .row:has([aria-pressed=true]) .loud{color:var(--a)}
+#pass{background:var(--r);color:var(--k);display:grid;grid-template-columns:1fr 1.12fr;gap:8vw;align-items:start}
+#pass h2{font-size:clamp(60px,8.5vw,175px)}
+#pass p{max-width:27em}
+form{background:var(--w);padding:clamp(20px,3vw,65px)}
+fieldset{margin:0;border:0;padding:0 0 20px;min-width:0}
+legend{font:bold 22px/1.3 I,sans-serif;padding:0 0 .7em}
+label{display:flex;align-items:center;justify-content:space-between;cursor:pointer;gap:12px;padding:16px 0;border-top:1px solid #bfbdb4;font-weight:700}
+label b{margin-left:auto;white-space:nowrap}
+input[type=radio]{appearance:none;margin:0;width:19px;height:19px;border:2px solid var(--k);border-radius:50%;flex:none}
+input:checked{background:var(--k);box-shadow:inset 0 0 0 3px var(--w)}
+.counter{border-top:2px dashed var(--k);padding:22px 0;gap:14px;font-weight:700;flex-wrap:wrap}
+.counter button{width:40px;height:40px;font-size:22px;border:1px solid;line-height:1}
+.counter button:disabled{color:#969390;cursor:default}
+.counter span{margin-right:auto}
+#checkout{width:100%;color:var(--w);background:var(--k);font-size:clamp(15px,1.22vw,22px);flex-wrap:wrap}
+#checkout:hover{transform:none;color:var(--a)}
+form small{display:block;margin-top:14px;font-size:14px}
+#place{display:grid;grid-template-columns:1fr 1fr;gap:7vw}
+#place img{width:100%;height:100%;max-height:680px;object-fit:cover}
+details{border-top:1px solid #66665f}
+summary{list-style:none;cursor:pointer;font-weight:700;font-size:18px;padding:18px 32px 18px 0;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';position:absolute;right:4px;top:8px;font-size:31px;color:var(--a)}
+details[open] summary::after{content:'−'}
+details p{padding-bottom:18px;color:#dfdbd1}
+footer{border-top:1px solid #55554e;justify-content:space-between;gap:26px;flex-wrap:wrap;padding:32px var(--gap);font-size:14px}
+footer p{max-width:38em;color:#c7c4bb}
+footer>a:last-child{text-decoration:underline;text-underline-offset:4px}
+dialog{width:min(480px,92vw);background:var(--w);color:var(--k);border:none;padding:clamp(22px,4vw,44px)}
+dialog::backdrop{background:#090909c9}
+dialog h2{font-size:40px}
+dialog .solid{color:var(--w);background:var(--k);margin-top:22px}
+#bill{white-space:pre-line;border-block:2px dashed;margin:24px 0;padding:22px 0;font-size:19px;font-weight:700}
+body:has(dialog[open]){overflow:hidden}
+@media(min-width:1700px){body{font-size:19px}.stub,.solid{font-size:20px}.actions .stub{padding:20px 36px}}
+@media(max-width:1080px){
+.acts{gap:3.5vw}.act{grid-template-columns:1fr;align-content:start}.act img{aspect-ratio:1.55;object-fit:cover;transform:none!important;object-position:50% 32%}
+.hero{min-height:49vw}.headline{padding-bottom:47px}.seal{left:45%;bottom:4%;width:11vw;font-size:2.4vw}.textlink{font-size:15px}.actions .stub{font-size:16px;min-height:49px;padding:12px 18px}.kicker{letter-spacing:.03em}
+#pass{gap:4vw;grid-template-columns:.79fr 1.12fr}
+}
+@media(max-width:850px){
+header{padding-block:14px}.logo{font-size:26px}header .stub{margin-left:auto}#toggle{display:grid;place-content:center;margin-left:18px;min-width:38px;height:42px;gap:6px}#toggle::before,#toggle::after{content:'';width:29px;border-top:2px solid}
+#toggle[aria-expanded=true]::before{transform:translateY(4px) rotate(45deg)}#toggle[aria-expanded=true]::after{transform:translateY(-4px) rotate(-45deg)}
+nav{display:none;position:absolute;left:0;top:100%;width:100%;padding:19px var(--gap) 29px;gap:0;background:var(--k);border-bottom:1px solid #565650}nav.open{display:grid}nav a{border-top:1px solid #565650;padding:13px 0;font-size:18px}
+.actions{gap:18px}.headline{padding-block:38px}.kicker{font-size:12px;letter-spacing:0}.when{font-size:27px}.actions .stub{gap:8px;font-size:15px;padding:10px 16px}.actions .textlink{font-size:14px}.seal{left:48%;width:13vw;font-size:2.8vw}
+#pass{grid-template-columns:1fr 1.4fr}#place{gap:4vw}#place img{height:480px}.row{grid-template-columns:1.1fr 2fr 1.3fr auto}
+}
+@media(max-width:700px){
+header .stub{font-size:14px;padding:10px 18px;min-height:39px}header{padding-block:10px}.logo{font-size:24px}#toggle{margin-left:10px}
+.hero{display:block;min-height:0}.headline{width:100%;padding:27px var(--gap) 17px}.kicker{font-size:clamp(11px,2.98vw,16px);letter-spacing:.04em}
+h1{font-size:27vw;letter-spacing:-.045em;margin-top:-.018em;margin-bottom:.31em}
+.when{font-size:clamp(24px,7vw,42px)}.where{font-size:clamp(15px,4vw,20px);margin-top:4px}
+.poster{position:relative;inset:auto;width:100%;height:min(83vw,440px);clip-path:polygon(0 5%,8% 3%,9% 4%,22% 2%,25% 4%,31% 2%,41% 4%,43% 2%,58% 3%,65% 0,79% 2%,84% 0,100% 2%,100% 100%,0 100%)}.poster img{object-position:50% 36%}
+.actions{margin-top:21px;gap:5vw}.actions .stub{min-height:45px}.actions .textlink{font-size:15px}.seal{width:25vw;font-size:5.5vw;left:auto;right:3%;top:auto;bottom:min(68vw,350px);transform:rotate(10deg)}.scribble{width:14%;top:auto;bottom:10%;right:5%}
+.acts{grid-template-columns:1fr;gap:36px;margin-top:28px}.act{gap:15px}
+.filters{gap:4px}.filters button,#save{padding:11px 13px;font-size:14px}
+.row{grid-template-columns:1fr auto;gap:8px;padding:17px 0}.pick{grid-row:1/4;grid-column:2}.time,.row small{display:inline;font-size:15px}.time small{margin-left:8px}.row .loud small,.row .clash{display:block}
+#pass,#place{grid-template-columns:1fr;gap:12px}#pass p{margin:16px 0}#place img{height:auto;aspect-ratio:1.4;margin-bottom:15px}
+footer{align-items:start;flex-direction:column}
+}
+@media(max-width:370px){
+header .stub svg,.actions svg{display:none}.kicker{letter-spacing:0}.actions{gap:15px}.actions .textlink{font-size:14px}
+.counter{gap:9px}.counter span,label{font-size:14px}label{gap:7px}.counter button{width:34px;height:36px}
+#checkout{padding:12px 8px;gap:6px}.filters button{padding:10px 8px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body id="start">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="bolt" viewBox="0 0 41 40"><path fill="currentColor" d="M13 0h12l-9 14 9-3L4 39l6-20-10 3zm16 0h12l-9 14 9-3-21 28 6-20-10 3z"/></symbol>
+<symbol id="ticket" viewBox="0 0 24 24"><path d="M2 5h20v4a3 3 0 000 6v4H2v-4a3 3 0 000-6V5ZM15 5v3m0 3v2m0 3v3" stroke="currentColor" stroke-width="1.9" fill="none"/></symbol>
+</defs></svg>
+<header>
+<a href="#start" class="logo"><svg aria-hidden="true" viewBox="0 0 41 40"><use href="#bolt"/></svg>Разряд</a>
+<nav id="nav"><a href="#artists">Лайнап</a><a href="#plan">Расписание</a><a href="#place">Площадка</a></nav>
+<a href="#pass" class="stub"><svg aria-hidden="true"><use href="#ticket"/></svg>Билеты</a>
+<button id="toggle" type="button" aria-controls="nav" aria-expanded="false" aria-label="Меню"></button>
+</header>
+<main>
+<section class="hero" aria-label="Разряд 2027">
+<div class="headline">
+<p class="kicker">Фестиваль независимой музыки</p>
+<h1>Разряд<svg viewBox="0 0 520 40" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M2 23 48 12 27 14 82 6 97 9 200 1 256 3 270 2 259 6 442 8 463 12 439 12 514 23 462 18 487 23 426 17 380 18 391 15 213 14 202 17 321 20 432 32 340 27 326 28 201 20 77 24 109 20 11 31 39 26Z"/></svg></h1>
+<p class="loud when">14–15 августа 2027</p>
+<p class="where">Казань, двор «Литейная»</p>
+<div class="actions"><a class="stub" href="#pass"><svg aria-hidden="true"><use href="#ticket"/></svg>Выбрать билет</a><a class="textlink" href="#plan">Расписание</a></div>
+</div>
+<div class="poster"><img src="1.webp" alt="Вокалистка с микрофоном на огненно-красной афише" fetchpriority="high"></div>
+<svg class="scribble" viewBox="0 0 100 90" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="square" aria-hidden="true"><path d="M17 15 28 6 17 42 43 29 29 59 57 47 41 83 84 35M73 8 88 19M87 6 74 19"/></svg>
+<div class="seal">2 дня<span>2 сцены</span></div>
+</section>
+<div class="stripe" aria-hidden="true"><span>Гул улиц</span><b>✳</b><span>Петля 9</span><b>✳</b><span>Ржавая луна</span><b>✳</b><span>Точка росы</span><b>✳</b><span>Линии сна</span><b>✳</b><span>Низина</span><b>✳</b><span>Шум в соснах</span><b>✳</b><span>Майский лёд</span><b>✳</b><span>Гул улиц</span></div>
+<section class="wrap" id="artists">
+<h2>Хедлайнеры</h2>
+<div class="acts">
+<article class="act"><img src="2.webp" alt="Гитарист на синей афише «Гула улиц»" loading="lazy"><div>
+<b>14 августа · 21:00</b><h3>Гул улиц</h3><p>Гаражное трио вернётся на сцену с первым акустическим сетом. Электрогитары достанут на бис.</p>
+<button data-id="3" aria-pressed="false">В мой план</button>
+</div></article>
+<article class="act"><img src="4.webp" alt="Дуэт «Петля 9» на жёлтом постере" loading="lazy"><div>
+<b>15 августа · 21:00</b><h3>Петля 9</h3><p>Дуэт из Уфы замыкает уикенд. Вживую склеят полевые записи Волги и ломаный бас на двух кассетниках.</p>
+<button data-id="7" aria-pressed="false">В мой план</button>
+</div></article>
+</div>
+</section>
+<section class="wrap" id="plan">
+<h2>Расписание</h2>
+<p class="sub">Нажмите «+» у любимых артистов. Покажем, какие сеты пересекаются, и соберём ваш план в один файл.</p>
+<div class="controls"><div class="filters" role="group" aria-label="Фильтр концертов">
+<button data-day="14" aria-pressed="true">14 августа</button>
+<button data-day="15" aria-pressed="false">15 августа</button>
+<button data-day="mine" aria-pressed="false">Мой план <span id="count">0</span></button>
+</div><button id="save" disabled>Скачать план (.txt)</button></div>
+<p id="notice" role="status"></p><div id="shows"></div>
+</section>
+<section class="wrap" id="pass">
+<div><h2>Билеты</h2><p class="sub">На один день или на весь фестиваль. В каждый билет входит проход на обе сцены и повторный вход по браслету.</p></div>
+<form id="tickets">
+<fieldset><legend>Когда придёте?</legend>
+<label><input type="radio" name="pass" value="sat" checked>14 августа<b>2 900 ₽</b></label>
+<label><input type="radio" name="pass" value="sun">15 августа<b>2 900 ₽</b></label>
+<label><input type="radio" name="pass" value="weekend">Оба дня<b>4 800 ₽</b></label>
+</fieldset>
+<div class="counter"><span>Билетов</span><button type="button" id="less" aria-label="Уменьшить количество" disabled>−</button><output id="quantity">1</output><button type="button" id="more" aria-label="Увеличить количество">+</button></div>
+<button id="checkout" class="solid" type="submit">Проверить заказ <span id="total">2 900 ₽</span></button>
+<small>До шести билетов. Это демоверсия, оплата и бронирование отключены.</small>
+</form>
+</section>
+<section class="wrap" id="place">
+<img src="3.webp" alt="Зрители под прожекторами главной сцены" loading="lazy">
+<div><h2>Площадка</h2><p class="sub">Двор «Литейная» в Казани. Главная сцена под открытым небом, вторая — в цехе по соседству. Между ними пять минут пешком.</p>
+<details><summary>Когда открываются ворота?</summary><p>Оба дня впускаем с 15:00. Вход через арку с красной молнией. Заранее приготовьте билет на экране или бумаге.</p></details>
+<details><summary>Где оставить рюкзак?</summary><p>Камеры хранения стоят справа за входом. Ячейка вмещает обычный городской рюкзак. Заберите вещи до 23:30.</p></details>
+<details><summary>Как быть, если пойдёт дождь?</summary><p>Сцена «Цех» и столики у корнеров под крышей. Для концертов во дворе захватите дождевик. Зонтики оставьте в камере хранения, чтобы не закрывать обзор.</p></details>
+<details><summary>Можно ли взять воду?</summary><p>Берите пустую многоразовую бутылку без стекла. Наполнить её можно в питьевой зоне между сценами.</p></details>
+</div>
+</section>
+</main>
+<footer><a href="#start" class="logo"><svg aria-hidden="true" viewBox="0 0 41 40"><use href="#bolt"/></svg>Разряд</a><p>Демонстрационный сайт вымышленного фестиваля. Покупка билетов недоступна, ваш план хранится в браузере.</p><a href="../" target="_top">Портфолио Mk_Im</a></footer>
+<dialog id="receipt" aria-labelledby="title"><h2 id="title">Ваш выбор</h2><p id="bill"></p><p>Это пример расчёта. Билеты не забронированы, деньги не списываются.</p><button class="solid" id="edit" autofocus>Изменить выбор</button></dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
+const nav=$('#nav'),toggle=$('#toggle');
+function menu(show){nav.classList.toggle('open',show);toggle.setAttribute('aria-expanded',show)}
+toggle.onclick=()=>menu(!nav.classList.contains('open'));
+document.addEventListener('click',e=>{if(!e.target.closest('#toggle'))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){menu(false);toggle.focus()}});
+const gigs=[
+[14,'16:00','17:00','Линии сна','Шугейз','Двор'],
+[14,'16:45','17:40','Точка росы','Постпанк','Цех'],
+[14,'18:20','19:35','Ржавая луна','Нойз-рок','Двор'],
+[14,'21:00','22:30','Гул улиц','Гаражный рок','Двор'],
+[15,'16:00','17:10','Низина','Дарквейв','Цех'],
+[15,'17:00','18:10','Шум в соснах','Психоделический рок','Двор'],
+[15,'19:00','20:15','Майский лёд','Синт-поп','Цех'],
+[15,'21:00','22:30','Петля 9','Брейкбит','Двор']
+].map(([day,from,to,name,genre,stage],id)=>({day,from,to,name,genre,stage,id}));
+const key='razryad.2027.plan';
+let selected=new Set(),day='14';
+try{selected=new Set(JSON.parse(localStorage.getItem(key)||'[]').filter(id=>Number.isInteger(id)&&gigs[id]))}catch{}
+function chosen(){return gigs.filter(g=>selected.has(g.id))}
+function overlap(g){return chosen().find(o=>o.day===g.day&&o.id!==g.id&&g.from<o.to&&g.to>o.from)}
+function render(){
+const mine=day==='mine',list=mine?chosen():gigs.filter(g=>g.day===Number(day));
+$('#save').disabled=!selected.size;
+$('#count').textContent=selected.size;
+all('[data-day]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.day===day));
+$('#notice').textContent=!list.length?'В плане пока пусто. Выберите дату и добавьте концерты.':chosen().some(overlap)?'Есть пересечения по времени. В «Моём плане» они выделены цветом.':'';
+$('#shows').innerHTML=list.map(g=>{
+const c=selected.has(g.id)&&overlap(g);
+return '<article class="row"><div class="time">'+g.from+'–'+g.to+'<small>'+g.day+' августа</small></div><div class="loud">'+g.name+'<small>'+g.genre+'</small>'+(c?'<small class="clash">Пересечение с «'+c.name+'»</small>':'')+'</div><div>Сцена «'+g.stage+'»</div><button class="pick" data-id="'+g.id+'"></button></article>'
+}).join('');
+all('[data-id]').forEach(b=>{
+const id=Number(b.dataset.id),on=selected.has(id);
+b.setAttribute('aria-pressed',on);
+const action=on?'Убрать из плана':'В мой план';
+b.setAttribute('aria-label',action+' — '+gigs[id].name);
+b.textContent=b.classList.contains('pick')?(on?'−':'+'):action;
+});
+}
+document.addEventListener('click',event=>{
+const b=event.target.closest('[data-id],[data-day]');if(!b)return;
+if(b.dataset.day){day=b.dataset.day;render();return}
+const id=Number(b.dataset.id),inPlan=b.classList.contains('pick'),index=all('.pick').indexOf(b);
+if(selected.has(id))selected.delete(id);else selected.add(id);
+try{localStorage.setItem(key,JSON.stringify([...selected]))}catch{}
+render();
+if(inPlan)(all('.pick')[index]||all('.pick').at(-1)||$('[data-day=mine]')).focus({preventScroll:true});
+});
+$('#save').onclick=()=>{
+if(!selected.size)return;
+const text='Разряд 2027 · Казань · двор «Литейная»\n\n'+chosen().map(g=>g.day+' августа · '+g.from+'–'+g.to+' · '+g.name+' · Сцена «'+g.stage+'»'+(overlap(g)?' (пересечение с «'+overlap(g).name+'»)':'')).join('\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+text],{type:'text/plain;charset=utf-8'}));a.download='razryad-2027.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+};
+render();
+let qty=1;
+const fare=()=>({sat:['14 августа',2900],sun:['15 августа',2900],weekend:['14 и 15 августа',4800]})[$('input[name=pass]:checked').value];
+const rub=n=>n.toLocaleString('ru-RU')+' ₽';
+function update(delta=0){
+qty=Math.min(6,Math.max(1,qty+delta));$('#less').disabled=qty===1;$('#more').disabled=qty===6;
+$('#quantity').value=qty;$('#total').textContent=rub(qty*fare()[1])
+}
+$('#less').onclick=()=>update(-1);$('#more').onclick=()=>update(1);$('#tickets').onchange=()=>update();
+$('#tickets').onsubmit=e=>{
+e.preventDefault();
+const [dates,price]=fare();$('#bill').textContent='Разряд · '+dates+' 2027\n'+qty+' × '+rub(price)+' = '+rub(qty*price);
+$('#receipt').showModal()
+};
+$('#edit').onclick=()=>$('#receipt').close();
+window.addEventListener('pageshow',()=>update());
+</script>
+</body>
+</html>

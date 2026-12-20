@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff1d7">
+<title>ГРОМ — кофе свежей обжарки</title>
+<link rel="preload" href="../fonts/oswald-b.woff" as="font" type="font/woff" crossorigin>
+<style>
+@font-face{font-family:Press;src:url(../fonts/oswald-b.woff);font-weight:700;font-display:swap}
+@font-face{font-family:Grotesk;src:url(../fonts/plex.woff);font-display:swap}
+@font-face{font-family:Grotesk;src:url(../fonts/plex-b.woff);font-weight:700;font-display:swap}
+:root{--ink:#102354;--paper:#fff1d7;--blue:#1536a2;--fire:#ff672c;--yellow:#ffd652;--rule:2px solid var(--ink);--edge:clamp(20px,4.2vw,125px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,dl,dt,dd,fieldset,legend,figure{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.4 Grotesk,Arial,sans-serif}
+a,button,input,select{font:inherit;color:inherit}
+a{text-decoration:none}
+button,a,select{touch-action:manipulation}
+button,fieldset{background:none;border:none;padding:0;min-width:0}
+button,select{cursor:pointer}
+:focus-visible{outline:3px dashed currentColor;outline-offset:3px}
+img,svg{display:block;max-width:100%;height:auto}
+[hidden]{display:none!important}
+h1,h2,h3,.label,.strong,.brand{font:700 clamp(40px,6.4vw,140px)/1.04 Press,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.035em}
+h3,.strong{font-size:clamp(26px,2.75vw,70px)}
+header,nav,.row,.brand,.basket,.btn,.inline,footer{display:flex;align-items:center}
+header,.row,footer{justify-content:space-between;gap:16px}
+header{border-bottom:var(--rule);padding:16px var(--edge);position:relative;z-index:2}
+.brand{font-size:clamp(40px,3.5vw,78px);line-height:1;letter-spacing:-.055em;gap:6px}
+.brand svg{height:1em;width:auto}
+nav{gap:clamp(24px,3vw,60px);font-weight:700}
+nav a:hover,footer a:hover,.link{text-decoration:underline;text-underline-offset:.3em}
+.basket{gap:10px;font-weight:700}
+.basket svg{width:25px}
+#count{background:var(--ink);color:var(--paper);min-width:29px;height:29px;border-radius:50%;display:grid;place-items:center;padding-inline:5px;font-size:15px}
+.hero{display:grid;grid-template-columns:52% 48%;border-bottom:var(--rule);background:var(--fire)}
+.intro{padding:clamp(60px,5vw,140px) var(--edge) clamp(60px,6vw,150px);display:flex;flex-direction:column;align-items:start;justify-content:center;gap:clamp(26px,2.65vw,72px);min-width:0}
+.intro p{font-size:clamp(17px,1.48vw,38px);max-width:34ch}
+h1{font-size:10.65vw;line-height:.97;margin-left:-.05em;margin-top:-.05em;letter-spacing:-.045em}
+.btn{display:inline-flex;justify-content:center;gap:16px;background:var(--ink);color:var(--paper);font-weight:700;font-size:clamp(16px,1.2vw,24px);padding:17px 27px;border:var(--rule);line-height:1.25;text-align:center;min-height:56px;transition:background .18s,color .18s}
+.btn svg{width:26px;height:26px}
+.btn:hover{background:var(--yellow);color:var(--ink)}
+.sun{background:var(--yellow);color:var(--ink)}
+.sun:hover{background:var(--paper)}
+figure{position:relative;border-left:var(--rule)}
+figure img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0}
+.stamp{position:absolute;bottom:7%;left:-13.75%;width:30%;height:auto;transform:rotate(-15deg);color:var(--ink);filter:drop-shadow(3px 4px #102354)}
+.band{border-bottom:var(--rule);overflow:hidden;display:flex;background:var(--blue);color:var(--paper);min-height:57px}
+.band span{display:flex;align-items:center;justify-content:space-around;gap:3vw;white-space:nowrap;padding:14px 0 14px 3vw;font-weight:700;text-transform:uppercase;letter-spacing:.045em;font-size:clamp(15px,1.25vw,32px)}
+.band svg{width:1.25em;height:1.25em;color:var(--yellow)}
+.block{padding:clamp(66px,7vw,170px) var(--edge)}
+.upper{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:clamp(30px,4.2vw,95px)}
+.upper p{max-width:33ch}
+.category{font-size:14px;text-transform:uppercase;font-weight:700;letter-spacing:.09em;margin-bottom:1.3em}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.4vw}
+article{display:flex;flex-direction:column;align-items:flex-start}
+article .shot{display:block;border:var(--rule);width:100%;overflow:hidden}
+.shot img{width:100%;transition:transform .4s}
+.shot:hover img{transform:scale(1.045)}
+article h3{margin:26px 0 10px}
+article p{margin-bottom:22px}
+article .row{width:100%;padding-top:19px;border-top:var(--rule);margin-top:auto;flex-wrap:wrap}
+article .row .btn{padding:12px 18px;min-height:46px}
+article b{font-size:clamp(17px,1.4vw,28px)}
+article .kind{font-size:14px;font-weight:bold;letter-spacing:.04em;text-transform:uppercase;margin:19px 0 -14px}
+#match{display:grid;grid-template-columns:1.05fr .95fr;gap:8vw;align-items:center;background:var(--blue);color:var(--paper);border-block:var(--rule)}
+#match h2{font-size:clamp(45px,6.1vw,125px)}
+fieldset{margin-block:30px}
+legend{font-weight:bold;margin-bottom:11px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills label{position:relative}
+.pills input{position:absolute;opacity:0;width:1px;height:1px}
+.pills input:focus-visible+span{outline:3px dashed currentColor;outline-offset:3px}
+.pills span{border:1.5px solid currentColor;padding:9px 15px;display:block;cursor:pointer}
+.pills input:checked+span{color:var(--ink);background:var(--yellow);border-color:var(--yellow)}
+.pick{background:var(--paper);border:var(--rule);color:var(--ink);box-shadow:10px 10px var(--ink);display:flex;flex-direction:column;align-items:center;text-align:center;transform:rotate(2deg);padding:clamp(20px,2.6vw,58px);max-width:600px;width:100%;justify-self:center;position:relative}
+.pick img{width:58%;height:auto;border:var(--rule);margin-bottom:25px}
+.pick p{max-width:34ch;margin:14px 0 25px}
+#brew{display:grid;grid-template-columns:1fr 1fr;gap:8vw;background:var(--yellow)}
+#brew h2{margin-bottom:32px}
+#brew .pills input:checked+span,dialog .pills input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+input[type=range]{width:100%;margin:14px 0;accent-color:var(--ink);cursor:pointer;height:28px}
+#recipe{padding:clamp(20px,3vw,80px);border:var(--rule);background:var(--paper);align-self:center;box-shadow:8px 8px var(--ink)}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:23px 10px}
+dt{font-size:15px;margin-bottom:8px}
+dd{font-weight:700}
+#guide{border-top:var(--rule);padding-top:19px;margin-top:25px}
+footer{background:var(--ink);padding:40px var(--edge);color:var(--paper);font-size:15px}
+footer p{max-width:43ch}
+footer>a:last-of-type{white-space:nowrap}
+dialog{color:var(--ink);background:var(--paper);padding:0;border:var(--rule);width:min(840px,94vw);max-width:94vw;max-height:92svh}
+dialog::backdrop{background:#0a10329c}
+body:has(dialog[open]){overflow:hidden}
+.close{width:43px;height:43px;background:var(--ink);color:var(--paper);font-size:29px;line-height:1;position:absolute;right:0;top:0;z-index:1}
+.buy{display:grid;grid-template-columns:40% 60%}
+.buy img{width:100%;height:100%;object-fit:cover;border-right:var(--rule)}
+.buy form{padding:44px 32px 32px;min-width:0}
+.buy h2,dialog .title{font-size:clamp(34px,3vw,50px);margin-bottom:12px}
+.buy fieldset{margin-block:22px}
+select{display:block;width:100%;padding:10px 9px;border:var(--rule);background:var(--paper);border-radius:0;margin-top:9px;min-width:0}
+.buy .btn{margin-top:24px;width:100%;flex-wrap:wrap;gap:7px}
+#cart{width:min(550px,94vw);padding:clamp(22px,4vw,40px)}
+#cart h2{padding-right:35px}
+#lineitems{margin-block:30px}
+.line{border-top:var(--rule);padding:20px 0;display:grid;grid-template-columns:80px 1fr;gap:16px}
+.line:last-child{border-bottom:var(--rule)}
+.line h3{font-size:24px}
+.line p{font-size:15px;margin:8px 0 14px}
+.qty{display:flex;gap:12px;align-items:center}
+.qty button{border:var(--rule);width:34px;height:34px;font-size:21px;line-height:1}
+#cart .btn{width:100%;margin:20px 0 10px}
+#cart small{display:block}
+#reset{margin-top:18px}
+#draft{width:100%;resize:vertical;background:transparent;color:var(--ink);font:inherit;border:var(--rule);padding:12px;min-height:180px;margin-top:20px}
+#edit{display:block;margin-top:14px}
+#feedback{font-size:15px}
+#empty{padding:18px 0}
+@media(min-width:1700px){body{font-size:20px}}
+@media(max-width:1010px){
+ .intro{gap:25px}
+ .intro p{max-width:30ch}
+ .hero{grid-template-columns:54% 46%}
+ .stamp{bottom:4%;width:34%}
+ #brew,#match{gap:4.5vw}
+ article .row{align-items:stretch;flex-direction:column}
+ .grid{gap:2vw}
+ #recipe{box-shadow:5px 5px var(--ink)}
+ .line .row{flex-wrap:wrap}
+}
+@media(max-width:760px){
+ body{font-size:16px}
+ header{flex-wrap:wrap;gap:14px;padding:13px var(--edge) 0}
+ nav{order:3;flex-basis:100%;justify-content:space-between;gap:9px;border-top:1px solid var(--ink)}
+ nav a{padding:12px 0;font-size:15px}
+ .hero{grid-template-columns:1fr}
+ .intro{padding-block:42px 45px;gap:22px}
+ h1{font-size:22vw}
+ .intro p{font-size:17px;max-width:34ch}
+ figure{border-left:none;border-top:var(--rule);height:clamp(270px,66vw,440px)}
+ .stamp{width:clamp(110px,29%,185px);top:-25%;left:auto;right:5%;bottom:auto}
+ .btn{padding:14px 18px;gap:10px;min-height:48px}
+ .upper{align-items:start;flex-direction:column;gap:16px}
+ h2,#match h2{font-size:clamp(42px,10vw,70px)}
+ h3,.strong{font-size:clamp(25px,6vw,36px)}
+ .grid{grid-template-columns:1fr;gap:42px}
+ article{display:grid;grid-template-columns:40% 1fr;column-gap:20px;align-items:start}
+ .shot{grid-row:1/5}
+ article .kind{margin:0}
+ article h3{margin:10px 0}
+ article p{margin-bottom:16px}
+ article .row{gap:10px;flex-direction:row;align-items:center;flex-wrap:wrap}
+ article .row .btn{flex:1 0 120px}
+ #match,#brew{grid-template-columns:1fr;gap:35px}
+ .pick{width:94%;max-width:420px}
+ .pick img{max-width:220px}
+ #match fieldset:last-child{margin-bottom:0}
+ #brew fieldset{margin-bottom:22px}
+ footer{flex-direction:column;text-align:center;gap:23px}
+ .buy{grid-template-columns:1fr}
+ .buy img{width:100%;height:clamp(145px,28svh,260px);border-right:0;border-bottom:var(--rule);object-fit:contain;background:#ead9bd}
+ .buy form{padding:24px}
+ .line{grid-template-columns:62px 1fr}
+ .band span{gap:25px;padding-left:25px;font-size:14px}
+}
+@media(max-width:500px){
+ .grid{gap:52px}
+ article{display:flex}
+ article .kind{margin-top:22px}
+ article h3{font-size:34px}
+ article .row{flex-direction:row}
+ article .row .btn{max-width:47%}
+ .intro .btn{font-size:15px;padding:14px 13px}
+ .intro .btn svg{width:23px}
+ .stamp{top:-20%;right:4%}
+ .pills span{padding:8px 11px}
+ .line{grid-template-columns:1fr}
+ .line img{display:none}
+ .row{gap:9px}
+}
+@media(max-width:360px){
+ .stamp{width:92px;top:-14%}
+ .basket{gap:5px}
+ .intro .btn svg{display:none}
+ article .row .btn{max-width:none}
+ .buy form{padding:18px}
+ #recipe{padding:17px}
+ dd.strong{font-size:22px}
+ nav a{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
+ .band{align-items:center;justify-content:space-evenly;gap:0}
+ .band span{padding:15px 0;letter-spacing:.05em}
+ @media(max-width:790px){.band :nth-child(6),.band :nth-child(7){display:none}}
+ @media(max-width:590px){.band :nth-child(8),.band :nth-child(9){display:none}.band span{font-size:clamp(12px,3.35vw,15px)}.band svg{width:16px;height:16px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="bolt" d="M20 0 0 25h13L7 48l27-30H20L30 0Z" fill="currentColor"/>
+<symbol id="burst" viewBox="-30 -30 60 60"><path d="M-28 0h56M0-28v56M-20-20l40 40M-20 20l40-40" stroke="currentColor" stroke-width="9"/></symbol>
+<symbol id="bean" viewBox="0 0 28 28"><g transform="rotate(39 14 14)" stroke="currentColor" stroke-width="2.3" fill="none"><ellipse cx="14" cy="14" rx="9" ry="13"/><path d="M14 1C4 12 24 16 14 27"/></g></symbol>
+</defs></svg>
+<header id="top">
+<a href="#top" class="brand" aria-label="Гром, в начало"><svg viewBox="0 0 34 48" aria-hidden="true"><use href="#bolt"/></svg>ГРОМ</a>
+<nav aria-label="Разделы"><a href="#store">Магазин</a><a href="#match">Подбор кофе</a><a href="#brew">Рецепты</a></nav>
+<button id="bag" class="basket"><svg viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8H24L21 22H5ZM7 8L11 1M19 8L15 1M10 12V18M16 12V18"/></svg>Корзина <span id="count">0</span></button>
+</header>
+<main>
+<section class="hero">
+<div class="intro">
+<h1>Свежая<br>обжарка</h1>
+<p>Кофе для фильтра и эспрессо. Жарим в&nbsp;Петербурге, отправляем по России.</p>
+<a href="#match" class="btn"><svg aria-hidden="true"><use href="#bean"/></svg>Подобрать кофе</a>
+</div>
+<figure>
+<img src="coffee.webp" alt="Стальной совок с кофейными зёрнами средней обжарки" fetchpriority="high" width="625" height="625">
+<svg viewBox="-105 -105 210 210" class="stamp" role="img" aria-label="Гром, обжарено в Петербурге">
+<circle r="100" fill="#ffd652" stroke="currentColor" stroke-width="3"/><circle r="67" stroke="currentColor" stroke-width="2" fill="none"/>
+<defs><path id="seal" d="M0 80a80 80 0 1 1 0-160a80 80 0 1 1 0 160"/></defs>
+<text font-family="Grotesk,Arial,sans-serif" font-weight="700" font-size="18.5" fill="currentColor" letter-spacing="1.7"><textPath href="#seal" startOffset="50%" text-anchor="middle" dy="6">✶ ОБЖАРЕНО В ПЕТЕРБУРГЕ ✶</textPath></text>
+<g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path fill="currentColor" d="M-46 -14H31Q28 36 4 36H-19Q-41 35 -46 -14Z"/><path d="M32-9C64-17 55 19 25 21M-44 42H37M-22 -27c10-12-9-10 1-22M-3 -27c9-12-10-10 0-22M14 -27c10-12-10-10 1-22"/></g>
+<path d="M-5-9-20 11H-9L-13 26 6 4H-5L1-9Z" fill="#ffd652"/>
+<text y="90" text-anchor="middle" font-family="Press,sans-serif" font-weight="bold" font-size="21" letter-spacing="1" fill="currentColor">ГРОМ</text>
+</svg>
+</figure>
+</section>
+<div class="band" aria-hidden="true">
+<svg><use href="#burst"/></svg><span>Зерно и помол</span>
+<svg><use href="#burst"/></svg><span>Кофе для дома</span>
+<svg><use href="#burst"/></svg><span>Арабика</span>
+<svg><use href="#burst"/></svg><span>Санкт-Петербург</span><svg><use href="#burst"/></svg>
+</div>
+<section class="block" id="store">
+<div class="upper"><div><div class="category">Магазин</div><h2>Три вкуса</h2></div><p>Каждый сорт доступен в зерне или с&nbsp;помолом под ваш способ заваривания.</p></div>
+<div class="grid">
+<article><button class="shot" data-id="0" aria-label="Выбрать Бразилию"><img src="orange.webp" width="625" height="625" alt="Оранжевая пачка с синими волнами"></button><p class="kind">Эспрессо</p><h3>Бразилия Серрадо</h3><p>Фундук, карамель, тёмный шоколад</p><div class="row"><b>790 ₽ / 250 г</b><button data-id="0" class="btn">Выбрать</button></div></article>
+<article><button class="shot" data-id="1" aria-label="Выбрать Эфиопию"><img src="blue.webp" width="625" height="625" loading="lazy" alt="Синяя пачка в белый горох"></button><p class="kind">Фильтр</p><h3>Эфиопия Сидамо</h3><p>Жасмин, лимон, белый персик</p><div class="row"><b>990 ₽ / 250 г</b><button data-id="1" class="btn">Выбрать</button></div></article>
+<article><button class="shot" data-id="2" aria-label="Выбрать Колумбию"><img src="cream.webp" width="625" height="625" loading="lazy" alt="Жёлтая пачка с оранжевой звездой"></button><p class="kind">Универсальный</p><h3>Колумбия Уила</h3><p>Красное яблоко, миндаль, ириска</p><div class="row"><b>890 ₽ / 250 г</b><button data-id="2" class="btn">Выбрать</button></div></article>
+</div>
+</section>
+<section id="match" class="block">
+<form id="matcher">
+<div class="category">Подбор кофе</div>
+<h2>Что заварим?</h2>
+<fieldset><legend>В чём готовите?</legend>
+<div class="pills">
+<label><input type="radio" name="method" value="machine" checked><span>Кофемашина</span></label>
+<label><input type="radio" name="method" value="pour"><span>Воронка</span></label>
+<label><input type="radio" name="method" value="cup"><span>Чашка</span></label>
+<label><input type="radio" name="method" value="turk"><span>Турка</span></label>
+</div></fieldset>
+<fieldset><legend>Как относитесь к кислинке?</legend>
+<div class="pills">
+<label><input type="radio" name="acid" value="0" checked><span>Почти без неё</span></label>
+<label><input type="radio" name="acid" value="2"><span>В меру</span></label>
+<label><input type="radio" name="acid" value="1"><span>Люблю яркую</span></label>
+</div></fieldset>
+<fieldset><legend>С чем пьёте?</legend>
+<div class="pills">
+<label><input type="radio" name="milk" value="yes" checked><span>С молоком</span></label>
+<label><input type="radio" name="milk" value="no"><span>Чёрный</span></label>
+</div></fieldset>
+</form>
+<div class="pick" aria-live="polite">
+<div class="category">Ваш кофе</div>
+<img id="pick-pic" width="625" height="625" loading="lazy" src="orange.webp" alt="">
+<h3 id="pick-name">Бразилия Серрадо</h3>
+<p id="why"></p>
+<button id="pick-btn" class="btn" aria-label="Выбрать вес и помол">Выбрать помол</button>
+</div>
+</section>
+<section class="block" id="brew">
+<div>
+<div class="category">Рецепты</div><h2>Доза кофе</h2>
+<form id="calc">
+<fieldset><legend>Способ заваривания</legend><div class="pills">
+<label><input type="radio" name="tool" value="0" checked><span>Воронка</span></label>
+<label><input type="radio" name="tool" value="1"><span>Френч-пресс</span></label>
+<label><input type="radio" name="tool" value="2"><span>Чашка</span></label>
+</div></fieldset>
+<div class="row"><label for="volume"><b>Объём воды</b></label><output id="water" class="strong" for="volume">300 мл</output></div>
+<input id="volume" type="range" min="150" max="900" step="50" value="300">
+<div class="row"><span>150 мл</span><span>900 мл</span></div>
+</form>
+</div>
+<div id="recipe" aria-live="polite">
+<dl>
+<div><dt>Кофе</dt><dd id="grams" class="strong">18 г</dd></div>
+<div><dt>Температура</dt><dd id="degrees" class="strong">93 °C</dd></div>
+<div><dt>Помол</dt><dd id="grind">Средний</dd></div>
+<div><dt>Время</dt><dd id="minutes">3 минуты</dd></div>
+</dl><p id="guide"></p>
+</div>
+</section>
+</main>
+<footer><a href="#top" class="brand"><svg viewBox="0 0 34 48" aria-hidden="true"><use href="#bolt"/></svg>ГРОМ</a><p>Демонстрационный магазин. Выбор хранится в браузере. Оплата и отправка отключены.</p><a class="link" href="../" target="_top">Портфолио Mk_Im</a></footer>
+<dialog id="product" aria-labelledby="itemtitle">
+<button class="close" aria-label="Закрыть">×</button>
+<div class="buy">
+<img id="bagpic" src="orange.webp" width="625" height="625" alt="">
+<form id="choose">
+<h2 id="itemtitle">Бразилия Серрадо</h2>
+<p id="itemdesc"></p>
+<fieldset><legend>Вес пачки</legend>
+<div class="pills">
+<label><input type="radio" name="mass" value="250" checked><span>250 г</span></label>
+<label><input type="radio" name="mass" value="500"><span>500 г</span></label>
+<label><input type="radio" name="mass" value="1000"><span>1 кг</span></label>
+</div></fieldset>
+<label for="format"><b>Помол</b></label>
+<select id="format">
+<option value="machine">В зерне</option>
+<option value="turk">В пыль для турки</option>
+<option value="espresso">Мелкий для эспрессо</option>
+<option value="pour">Средний для воронки</option>
+<option value="cup">Средний для чашки</option>
+<option value="press">Крупный для френч-пресса</option>
+</select>
+<button type="submit" class="btn">В корзину · <output id="cost"></output></button>
+</form>
+</div>
+</dialog>
+<dialog id="cart" aria-labelledby="title">
+<button class="close" aria-label="Закрыть">×</button>
+<h2 class="title" id="title">Корзина</h2>
+<div id="contents">
+<div id="empty"><p>Здесь пока пусто.</p><a class="btn" href="#store">Выбрать кофе</a></div>
+<div id="order">
+<div id="lineitems"></div>
+<div class="row"><b>Сумма за кофе</b><b class="strong" id="total"></b></div>
+<button class="btn" id="write">Составить заказ</button>
+<small>Демо без оплаты и отправки. Доставка в сумму не включена.</small>
+<button id="reset" class="link">Очистить корзину</button>
+</div></div>
+<div id="ready" hidden><p>Черновик готов. Заказ никуда не отправлен.</p>
+<textarea id="draft" readonly aria-label="Черновик заказа"></textarea>
+<button class="btn" id="copy">Скопировать заказ</button><p role="status" id="feedback"></p>
+<button class="link" id="edit">Изменить заказ</button>
+</div>
+</dialog>
+<script>
+const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s),money=v=>v.toLocaleString('ru-RU')+' ₽';
+const coffee=[
+ {name:'Бразилия Серрадо',prices:[790,1470,2790],pic:'orange.webp',why:'Плотный и шоколадный, с низкой кислотностью. С молоком напоминает ореховую пасту.',info:'Натуральная обработка. Средне-тёмная обжарка. В чашке фундук, карамель и тёмный шоколад.'},
+ {name:'Эфиопия Сидамо',prices:[990,1880,3590],pic:'blue.webp',why:'Лёгкий, с яркой лимонной кислинкой. В чёрном кофе хорошо слышны цветочные ноты.',info:'Мытая обработка. Светлая обжарка. Во вкусе лимон, белый персик и жасмин.'},
+ {name:'Колумбия Уила',prices:[890,1690,3190],pic:'cream.webp',why:'Умеренная кислинка и сладость ириски. Мягкий вкус и в фильтре, и с молоком.',info:'Мытая обработка. Средняя обжарка. Ноты красного яблока, миндаля и ириски.'}
+];
+let current=0,pick=0;
+const product=$('#product'),cart=$('#cart'),choose=$('#choose'),matcher=$('#matcher'),grind=$('#format');
+function score(){
+ const f=new FormData(matcher),scores={machine:[2,0,1],pour:[0,2,1],cup:[0,1,2],turk:[2,0,1]}[f.get('method')].slice();
+ scores[+f.get('acid')]+=3;
+ if(f.get('milk')==='yes'){scores[0]+=2;scores[2]++}else scores[1]++;
+ pick=scores.indexOf(Math.max(...scores));
+ const c=coffee[pick];
+ $('#pick-pic').src=c.pic;$('#pick-name').textContent=c.name;$('#why').textContent=c.why;
+ $('#pick-btn').textContent=({machine:'В зерне',pour:'Для воронки',cup:'Для чашки',turk:'Для турки'})[f.get('method')]+' · от '+money(c.prices[0])
+}
+matcher.onchange=score;score();
+const price=()=>coffee[current].prices[+choose.elements.mass.value===250?0:+choose.elements.mass.value===500?1:2];
+function showPrice(){$('#cost').textContent=money(price())}
+function selectCoffee(id,method='machine'){
+ current=id;let c=coffee[id];choose.reset();grind.value=method;
+ $('#itemtitle').textContent=c.name;$('#itemdesc').textContent=c.info;$('#bagpic').src=c.pic;
+ showPrice();product.showModal();product.scrollTop=0
+}
+all('[data-id]').forEach(b=>b.onclick=()=>selectCoffee(+b.dataset.id));
+choose.onchange=showPrice;
+$('#pick-btn').onclick=()=>selectCoffee(pick,matcher.elements.method.value);
+all('dialog').forEach(d=>{
+ d.querySelector('.close').onclick=()=>d.close();
+ d.addEventListener('click',e=>{
+ const r=d.getBoundingClientRect();
+ if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()
+ })
+});
+let items=[];
+try{
+ const saved=JSON.parse(sessionStorage.getItem('grom-cart')||'[]');
+ if(Array.isArray(saved))items=saved.filter(x=>x&&Number.isInteger(x.id)&&coffee[x.id]&&Number.isInteger(x.count)&&x.count>0&&typeof x.price==='number')
+}catch{}
+function draw(){
+ try{sessionStorage.setItem('grom-cart',JSON.stringify(items))}catch{}
+ $('#count').textContent=items.reduce((v,x)=>v+x.count,0);
+ $('#total').textContent=money(items.reduce((v,x)=>v+x.count*x.price,0));
+ $('#order').hidden=!items.length;$('#empty').hidden=!!items.length;
+ const lines=$('#lineitems');lines.replaceChildren();
+ items.forEach((item,i)=>{
+ const box=document.createElement('div');box.className='line';
+ box.innerHTML='<img alt=""><div><h3></h3><p></p><div class="row"><div class="qty"><button aria-label="Уменьшить количество">−</button><span></span><button aria-label="Увеличить количество">+</button></div><b></b></div></div>';
+ box.querySelector('img').src=coffee[item.id].pic;box.querySelector('h3').textContent=coffee[item.id].name;
+ box.querySelector('p').textContent=item.details;box.querySelector('span').textContent=item.count;
+ box.querySelector('b').textContent=money(item.count*item.price);
+ box.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{
+ item.count+=j?1:-1;if(!item.count)items.splice(i,1);draw();
+ lines.children[i]?.querySelectorAll('button')[j].focus()
+ });lines.append(box)
+ })
+}
+function showCart(){
+ $('#contents').hidden=false;$('#ready').hidden=true;$('#title').textContent='Корзина';draw();
+ if(!cart.open)cart.showModal();cart.scrollTop=0;$('#cart .close').focus()
+}
+choose.onsubmit=e=>{
+ e.preventDefault();const details=choose.elements.mass.value+' г · '+grind.selectedOptions[0].textContent;
+ const like=items.find(x=>x.id===current&&x.details===details);
+ if(like)like.count++;else items.push({id:current,details,count:1,price:price()});
+ product.close();showCart()
+};
+$('#empty a').onclick=()=>cart.close();$('#bag').onclick=showCart;
+$('#reset').onclick=()=>{items=[];showCart()};
+$('#write').onclick=()=>{
+ $('#title').textContent='Ваш заказ';$('#contents').hidden=true;$('#ready').hidden=false;$('#feedback').textContent='';
+ $('#draft').value=['ГРОМ · черновик',...items.map(x=>coffee[x.id].name+' × '+x.count+' · '+money(x.price*x.count)+'\n'+x.details),'Без доставки: '+$('#total').textContent].join('\n\n');
+ cart.scrollTop=0;$('#copy').focus()
+};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#draft').value);$('#feedback').textContent='Заказ скопирован.'}catch{$('#draft').select();$('#feedback').textContent='Текст выделен. Скопируйте его через меню браузера.'}};
+$('#edit').onclick=showCart;draw();
+function recipe(){
+ const tool=+$('#calc').elements.tool.value,water=+$('#volume').value;
+ const grams=water*[60,65,55][tool]/1000;
+ $('#water').textContent=water+' мл';$('#grams').textContent=grams.toLocaleString('ru-RU',{maximumFractionDigits:1})+' г';
+ $('#degrees').textContent=[93,94,95][tool]+' °C';$('#grind').textContent=['Средний','Крупный','Средний'][tool];
+ $('#minutes').textContent=[water>500?'4–5 минут':'3 минуты','4 минуты','5 минут'][tool];
+ $('#guide').textContent=['Смочите бумажный фильтр и засыпьте кофе. Влейте '+Math.round(grams*3)+' мл воды, подождите 30 секунд. Остаток воды влейте в три приёма.','Засыпьте кофе в колбу, влейте всю воду и перемешайте. Через четыре минуты плавно опустите поршень. Разлейте кофе сразу.',(water<=300?'Насыпьте кофе в чашку. ':water<=600?'Разделите кофе и воду поровну на две чашки. ':'Разделите кофе и воду поровну на три чашки. ')+'Залейте кофе горячей водой. Через четыре минуты размешайте корочку и дайте гуще осесть ещё минуту.'][tool]
+}
+$('#calc').oninput=recipe;recipe();
+</script>
+</body></html>

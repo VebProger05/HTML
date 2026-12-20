@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffc9d6">
+<title>MUZA — московская студия флористики</title>
+<link rel="preload" href="../fonts/play.woff" as="font" type="font/woff" crossorigin>
+<style>
+@font-face{font-family:Display;src:url(../fonts/play.woff);font-display:swap}
+@font-face{font-family:Display;src:url(../fonts/play-i.woff);font-style:italic;font-display:swap}
+@font-face{font-family:Sans;src:url(../fonts/manrope.woff);font-display:swap}
+@font-face{font-family:Sans;src:url(../fonts/manrope-b.woff);font-weight:700;font-display:swap}
+:root{--red:#a20a26;--ink:#730f24;--base:#ffc9d6;--petal:#fff4f0;--wine:#80061c;--edge:clamp(20px,4vw,90px);--rule:1px solid #980f2c47;scroll-behavior:smooth}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,fieldset{margin:0}
+body{background:var(--petal);color:var(--ink);font:16px/1.48 Sans,Arial,sans-serif}
+a,button,input,textarea,select{font:inherit;color:inherit}
+button,a{touch-action:manipulation}
+button,fieldset{border:none;background:none;padding:0;min-width:0}
+a{text-decoration:none}
+button,summary{cursor:pointer}
+img,svg{display:block;max-width:100%}
+img{height:auto}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,h3,.serif{font:400 clamp(44px,5.5vw,99px)/1.06 Display,Georgia,serif;letter-spacing:-.053em}
+h3,.sub{font-size:clamp(26px,2.6vw,52px)}
+.hero{background:var(--base);color:var(--red)}
+header,nav,.bar,.inline,.action,.row,footer{display:flex;align-items:center}
+header,footer,.row{justify-content:space-between;gap:15px}
+header{height:84px;position:relative;margin-inline:var(--edge);border-bottom:var(--rule);z-index:2}
+nav,.bar{gap:clamp(22px,2.75vw,55px)}
+header a:not(.logo):hover,.line,footer a:hover,.plain{text-decoration:underline;text-underline-offset:.28em}
+.logo{position:absolute;left:50%;transform:translateX(-50%)}
+.flower{width:53px;aspect-ratio:1}
+.inline{gap:9px}
+.bag{width:22px}
+.menu{display:none}
+.stage{height:clamp(650px,calc(100svh - 84px),1080px);position:relative;overflow:hidden;isolation:isolate;max-width:2120px;margin:auto}
+h1{position:absolute;top:2.2%;left:50%;transform:translateX(-50%);width:min(94%,163svh,1650px)}
+h1 svg{width:100%;fill:currentColor;overflow:visible;letter-spacing:-25px}
+.hero-image{position:absolute;height:min(46vw,71%);width:auto;bottom:2%;left:50%;transform:translateX(-50%) rotate(-5deg);filter:drop-shadow(0 15px 16px #690c1b22)}
+.bottom{position:absolute;bottom:7.5%;left:var(--edge);right:var(--edge);display:flex;align-items:flex-end;justify-content:space-between;gap:1em}
+.bottom p{font:italic clamp(24px,2.45vw,48px)/1.18 Display,Georgia,serif;letter-spacing:-.03em}
+.action{border-radius:4em;background:var(--red);color:#fff5ee;padding:17px 30px;justify-content:center;gap:14px;text-align:center;line-height:1.25;min-height:54px;transition:background .2s,color .2s}
+.action:hover{background:#73071c}
+.action .flower{width:25px}
+.action.light{background:var(--base);color:var(--ink)}
+.action.light:hover{background:#ffeff3}
+.section{padding:clamp(65px,8.2vw,160px) var(--edge);max-width:2048px;margin:auto}
+.kicker{font-size:13px;text-transform:uppercase;letter-spacing:.13em;font-weight:bold;margin-bottom:1.1em}
+#shop{text-align:center}
+#shop h2{margin:0 0 .85em}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,2vw,45px)}
+article{text-align:left;min-width:0}
+article button{display:block;text-align:inherit;width:100%}
+article .art{position:relative;background:var(--wash);padding:10% 4% 12%;overflow:hidden}
+.art img{transition:transform .45s cubic-bezier(.29,.55,.28,1);width:100%}
+article button:hover img{transform:rotate(-4deg) scale(1.045)}
+.art:after{content:'+';position:absolute;bottom:12px;right:12px;width:38px;text-align:center;background:var(--petal);border-radius:100%;font:26px/38px Sans}
+article .row{margin:1em 0 .65em;align-items:baseline;flex-wrap:wrap;gap:8px}
+article p{max-width:32ch;font-size:15px;color:#835460}
+article .serif{font-size:clamp(22px,2vw,40px)}
+.bespoke{background:#f7dce1}
+.duo{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:7.5%}
+.display{display:grid;place-items:center;gap:14px}
+.display img{transition:transform .35s;width:100%;max-width:675px;filter:drop-shadow(0 14px 16px #52101617)}
+#desc{text-align:center;font-style:italic;font-size:clamp(22px,2vw,42px)}
+h2+p,.intro{margin-top:22px;max-width:43ch}
+fieldset{margin-top:26px}
+legend,.caption{margin-bottom:11px;font-weight:bold;padding:0;font-size:15px}
+.options{display:flex;flex-wrap:wrap;gap:10px}
+.options label{position:relative;display:block}
+.options input{width:1px;height:1px;position:absolute;opacity:0}
+.options span{display:block;border:var(--rule);border-radius:40px;padding:9px 18px;cursor:pointer;transition:background-color .18s}
+.options input:checked+span{background:var(--ink);color:var(--petal)}
+.options input:focus-visible+span{outline:2px solid currentColor;outline-offset:3px}
+.options.colors{gap:16px}
+.colors span{width:42px;height:42px;padding:0;background:var(--paint)!important;border:1px solid #7a203239}
+.colors input:checked+span{outline:2px solid var(--ink);outline-offset:3px}
+.colors input:focus-visible+span{outline:3px double var(--ink);outline-offset:6px}
+textarea{display:block;width:100%;border:var(--rule);border-radius:14px;background:transparent;resize:vertical;padding:.85em 1em}
+textarea::placeholder{color:#885663}
+label.caption{display:block;margin-top:26px}
+.total{margin-top:26px;border-top:var(--rule);padding-top:24px}
+.total output{white-space:nowrap;font-size:clamp(28px,2.6vw,52px)}
+#gift{background:var(--wine);color:var(--petal);overflow:hidden}
+#gift .section{padding-block:clamp(85px,10vw,200px)}
+#gift .options span{border-color:#fdd5db80}
+#gift .options input:checked+span{background:var(--petal);color:var(--ink)}
+#gift .action{margin-top:27px}
+.ticket{display:flex;flex-direction:column;justify-content:space-between;align-items:center;aspect-ratio:1.65;position:relative;isolation:isolate;background:var(--base);color:var(--red);transform:rotate(6deg);margin:4%;box-shadow:6px 25px 50px #30051159;border-radius:14px;padding:5% 6%;overflow:hidden}
+.ticket img{position:absolute;width:59%;right:-13%;bottom:-25%;z-index:-1;transform:rotate(-25deg)}
+.ticket span{align-self:flex-start;font-size:clamp(12px,1vw,19px);letter-spacing:.05em}
+.ticket .serif{font-size:clamp(50px,7.8vw,158px);margin-right:14%}
+.ticket output{align-self:flex-start;font-size:clamp(20px,1.8vw,35px)}
+#care{align-items:start}
+details{border-top:var(--rule)}
+details:last-child{border-bottom:var(--rule)}
+summary{display:flex;list-style:none;align-items:center;justify-content:space-between;gap:12px;padding:24px 0;font-size:clamp(17px,1.4vw,26px)}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';font-size:1.25em}
+details[open] summary:after{content:'−'}
+details p{padding-bottom:25px;max-width:52ch}
+footer{padding:36px var(--edge);background:var(--base);font-size:14px}
+footer p{max-width:46ch;text-align:center}
+dialog{width:min(510px,100%);max-width:100%;max-height:100%;height:100%;border:0;margin:0 0 0 auto;padding:clamp(22px,4vw,43px);color:var(--ink);background:var(--petal)}
+dialog::backdrop{background:#3f041b66;backdrop-filter:blur(4px)}
+body:has(dialog[open]){overflow:hidden}
+dialog h2{font-size:38px}
+dialog .action{width:100%;margin:20px 0 12px}
+.close{font-size:34px;line-height:1.1;width:36px}
+#items{margin:34px 0;border-top:var(--rule)}
+.item{display:grid;grid-template-columns:78px 1fr;gap:16px;border-bottom:var(--rule);padding:22px 0}
+.item img{width:100%}
+.item h3{font-size:26px}
+.item p,dialog small,#feedback{display:block;font-size:14px;margin:10px 0;overflow-wrap:anywhere;white-space:pre-line}
+.counter{display:flex;align-items:center;gap:10px}
+.counter button{border:var(--rule);width:35px;height:35px;border-radius:50%;font-size:20px}
+#summary{margin:25px 0;min-height:220px;font-size:15px}
+#clear{margin-top:24px}
+#empty{margin:50px 0}
+@media(max-width:1050px){
+ .stage{height:clamp(640px,85vw,840px)}
+ .hero-image{height:57%;bottom:8%}
+ .bottom{bottom:5%}
+ .grid{grid-template-columns:1fr 1fr;row-gap:42px}
+ article .serif{font-size:30px}
+ .duo{gap:4%}
+ .action{padding:16px 24px}
+ .total{flex-wrap:wrap}
+ .ticket .serif{margin-right:20%}
+ .total .action{flex:1 1 auto}
+}
+@media(max-width:800px){
+ header{height:72px}
+ .logo .flower{width:44px}
+ .menu{display:flex;align-items:center;gap:8px;min-height:44px}
+ .menu:before{content:'';width:20px;height:7px;border-block:1.6px solid}
+ nav,.bar>a,.bag-name{display:none}
+ .bar button{gap:7px;min-height:44px}
+ nav.shown{display:grid;position:absolute;top:100%;left:calc(-1 * var(--edge));right:calc(-1 * var(--edge));background:var(--base);padding:24px var(--edge) 35px;box-shadow:0 12px 22px #61071912;border-top:var(--rule);gap:0}
+ nav.shown a{padding:14px 0;border-bottom:var(--rule);font-size:19px}
+ .stage{height:clamp(620px,calc(100svh - 72px),960px);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:0;padding:5% 0 36px}
+ h1,.hero-image,.bottom{position:static;transform:none;flex:none}
+ h1{width:min(96%,65svh)}
+ .hero-image{width:auto;max-width:96%;height:auto;max-height:65%;flex:1;min-height:0;object-fit:contain;transform:rotate(-4deg);margin-top:-3%;margin-bottom:1%}
+ .bottom{flex-direction:column;align-items:center;text-align:center;gap:22px}
+ .bottom p{font-size:clamp(20px,5.5vw,30px)}
+ .bottom p br{display:none}
+ .bottom .action{padding-inline:34px}
+ .duo{grid-template-columns:1fr;gap:44px}
+ .display img{width:min(80%,400px)}
+ .ticket{grid-row:1}
+ .ticket .serif{font-size:15vw}
+ .ticket output{font-size:5vw}
+ footer{flex-direction:column;text-align:center}
+ article .serif{font-size:24px}
+}
+@media(min-width:801px){.mobile{display:none}}
+@media(max-width:560px){
+ .grid{gap:32px 14px}
+ article .row{display:grid;gap:7px}
+ article .art{padding:12% 4% 17%}
+ .art:after{width:30px;line-height:30px;font-size:21px;right:5px;bottom:6px}
+ article .serif{font-size:clamp(21px,5.4vw,27px)}
+ article p{font-size:14px}
+ .bottom p br{display:block}
+ .bottom p{font-size:24px}
+ .stage{padding-top:7%}
+ .hero-image{margin-top:-6%;height:55%}
+ .options span{padding:9px 13px}
+ .duo{gap:38px}
+ .ticket .serif{margin-right:24%}
+ .ticket span{font-size:11px}
+ .options.colors span{padding:0}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="petal" d="M0 -4 C-4 -7 -13 -14 -7 -21 C-6 -27 -2 -26 0 -23 C2 -26 6 -27 7 -21 C13 -14 4 -7 0 -4Z"/>
+<g id="flower" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+<use href="#petal"/><use href="#petal" transform="rotate(45)"/><use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(135)"/><use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(225)"/><use href="#petal" transform="rotate(270)"/><use href="#petal" transform="rotate(315)"/><circle r="3" fill="currentColor"/></g>
+</defs></svg>
+<div class="hero" id="top">
+<header>
+<button class="menu" aria-expanded="false" aria-controls="nav">Меню</button>
+<nav id="nav" aria-label="Разделы">
+<a href="#shop">Букеты</a><a href="#build">Собрать свой</a><a class="mobile" href="#gift">Сертификат</a><a href="#care">Доставка</a>
+</nav>
+<a class="logo" href="#top" aria-label="MUZA, в начало"><svg class="flower" viewBox="-28 -28 56 56"><use href="#flower"/></svg></a>
+<div class="bar">
+<a href="#gift">Сертификат</a>
+<button id="bag" class="inline" aria-label="Открыть корзину">
+<svg class="bag" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8H21L22.5 24H1.5L3 8Z M7 12V6A5 5 0 0 1 17 6V12"/></svg>
+<span class="bag-name">Корзина</span> <span id="count">(0)</span></button></div>
+</header>
+<div class="stage">
+<h1 aria-label="MUZA"><svg viewBox="0 0 1390 405" aria-hidden="true"><text x="679" y="381" text-anchor="middle" font-size="520">MUZA</text></svg></h1>
+<img class="hero-image" src="scarlet.webp" width="627" height="627" fetchpriority="high" alt="Алые пионы, антуриумы и каскад амаранта с шёлковым бантом">
+<div class="bottom"><p>Студия флористики<br> в Москве</p><a class="action" href="#shop"><svg class="flower" viewBox="-28 -28 56 56" aria-hidden="true"><use href="#flower"/></svg>Выбрать букет</a></div>
+</div>
+</div>
+<main>
+<section class="section" id="shop">
+<p class="kicker">В цвету</p><h2>Букеты <i>сезона</i></h2>
+<div class="grid">
+<article><button data-color="0" aria-label="Настроить букет Алый шёлк"><div class="art" style="--wash:#f6c5cb"><img src="scarlet.webp" width="627" height="627" alt=""></div><span class="row"><span class="serif">Алый шёлк</span><span>от 6 900 ₽</span></span></button><p>Пионы, антуриумы, амарант</p></article>
+<article><button data-color="1" aria-label="Настроить букет Румянец"><div class="art" style="--wash:#f6dfd9"><img loading="lazy" src="pink.webp" width="627" height="627" alt=""></div><span class="row"><span class="serif">Румянец</span><span>от 5 400 ₽</span></span></button><p>Пионы и пионовидные тюльпаны</p></article>
+<article><button data-color="2" aria-label="Настроить букет Молоко"><div class="art" style="--wash:#e7e6d5"><img loading="lazy" src="orchid.webp" width="627" height="627" alt=""></div><span class="row"><span class="serif">Молоко</span><span>от 7 500 ₽</span></span></button><p>Орхидеи фаленопсис и каллы</p></article>
+<article><button data-color="3" aria-label="Настроить букет Вишня"><div class="art" style="--wash:#ead1da"><img loading="lazy" src="moss.webp" width="627" height="627" alt=""></div><span class="row"><span class="serif">Вишня</span><span>от 6 200 ₽</span></span></button><p>Гортензия, бордовый антуриум, амарант</p></article>
+</div>
+</section>
+<section id="build" class="bespoke">
+<div class="section duo">
+<div class="display"><img id="preview" src="scarlet.webp" width="627" height="627" loading="lazy" alt="Алый шёлк"><p class="serif" id="desc" aria-live="polite">Алый шёлк</p></div>
+<form id="custom">
+<p class="kicker">По вашему эскизу</p>
+<h2>Соберите<br><i>свой букет</i></h2>
+<fieldset><legend>Палитра букета</legend>
+<div class="options colors">
+<label><input type="radio" name="palette" value="0" aria-label="Алый шёлк" checked><span style="--paint:#ad0922"></span></label>
+<label><input type="radio" name="palette" value="1" aria-label="Румянец"><span style="--paint:#f57eaf"></span></label>
+<label><input type="radio" name="palette" value="2" aria-label="Молоко"><span style="--paint:#fffdef"></span></label>
+<label><input type="radio" name="palette" value="3" aria-label="Вишня"><span style="--paint:linear-gradient(130deg,#a7ae54 50%,#4f061e 51%)"></span></label>
+</div></fieldset>
+<fieldset><legend>Диаметр</legend><div class="options">
+<label><input type="radio" name="size" value="25" checked><span>25 см</span></label>
+<label><input type="radio" name="size" value="35"><span>35 см</span></label>
+<label><input type="radio" name="size" value="45"><span>45 см</span></label>
+</div></fieldset>
+<fieldset><legend>Оформление</legend><div class="options">
+<label><input type="radio" name="wrap" value="Шёлковая лента" checked><span>Шёлковая лента</span></label>
+<label><input type="radio" name="wrap" value="Бумага и лента"><span>Бумага и лента · +350 ₽</span></label>
+</div></fieldset>
+<label class="caption" for="note">Открытка в подарок</label>
+<textarea name="note" id="note" maxlength="180" rows="2" placeholder="Напишите пару слов, если хотите"></textarea>
+<div class="row total"><output class="serif" id="price">6 900 ₽</output><button type="submit" class="action">В корзину</button></div>
+</form>
+</div>
+</section>
+<section id="gift"><div class="section duo">
+<form id="card">
+<p class="kicker">Электронный подарок</p><h2>Подарочная<br><i>карта</i></h2>
+<p>Пусть адресат сам выберет цветы и день доставки. Карту можно потратить на любой букет в течение года.</p>
+<fieldset><legend>Номинал</legend><div class="options">
+<label><input type="radio" name="value" value="5000" checked><span>5 000 ₽</span></label>
+<label><input type="radio" name="value" value="7500"><span>7 500 ₽</span></label>
+<label><input type="radio" name="value" value="10000"><span>10 000 ₽</span></label>
+</div></fieldset>
+<button class="action light" type="submit">Добавить карту в корзину</button>
+</form>
+<div class="ticket"><span>Подарочная карта</span><div class="serif">MUZA</div><output id="value">5 000 ₽</output><img loading="lazy" src="pink.webp" width="627" height="627" alt=""></div>
+</div></section>
+<section class="section duo" id="care">
+<h2>Доставка<br><i>и уход</i></h2>
+<div>
+<details open><summary>Где и когда доставляете?</summary><p>Ежедневно с 10 до 21 часа в пределах МКАД. Доставка курьером стоит 550 ₽. Для букетов на сумму от 10 000 ₽ она бесплатна.</p></details>
+<details><summary>Что входит в упаковку?</summary><p>У каждого букета есть лента, запас воды в транспортировочном пакете и памятка по уходу. Для открытки оставьте текст при сборке букета.</p></details>
+<details><summary>Как сохранить цветы дольше?</summary><p>Снимите транспортировочный пакет, подрежьте стебли острым секатором и поставьте цветы в чистую вазу. Обновляйте воду каждый день и держите букет подальше от солнца и батарей.</p></details>
+</div></section>
+</main>
+<footer><a class="serif sub" href="#top">MUZA</a><p>Демонстрационный магазин. Заказы и оплата недоступны, данные остаются в браузере.</p><a class="line" href="../" target="_top">Портфолио Mk_Im</a></footer>
+<dialog id="basket" aria-labelledby="cart-title">
+<div class="row"><h2 id="cart-title">Корзина</h2><button class="close" aria-label="Закрыть">×</button></div>
+<div id="edit">
+<div id="empty" hidden><p>Пока здесь нет цветов.</p><a href="#shop" class="action">Посмотреть букеты</a></div>
+<div id="items"></div>
+<div id="bill">
+<div class="row" id="shiprow"><span>Доставка по Москве</span><span id="ship"></span></div>
+<div class="row total"><span>Итого</span><strong id="sum"></strong></div>
+<button class="action" id="result">Составить заказ</button>
+<small>Демо. Покажем список без отправки заказа и оплаты.</small>
+<button class="plain" id="clear">Очистить корзину</button>
+</div>
+</div>
+<div id="done" hidden><p class="intro">Это черновик. Заказ никуда не отправлен.</p>
+<textarea id="summary" aria-label="Состав заказа" readonly></textarea><button class="action" id="copy">Скопировать список</button>
+<p id="feedback" role="status"></p><button id="back" class="plain">Изменить заказ</button></div>
+</dialog>
+<script>
+const $=s=>document.querySelector(s), money=x=>x.toLocaleString('ru-RU')+' ₽';
+const menu=$('.menu'),nav=$('nav'),basket=$('#basket'),custom=$('#custom'),card=$('#card');
+function toggleMenu(open){nav.classList.toggle('shown',open);menu.setAttribute('aria-expanded',open);menu.textContent=open?'Закрыть':'Меню'}
+menu.onclick=()=>toggleMenu(!nav.classList.contains('shown'));
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggleMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)});
+const bouquets=[['Алый шёлк',6900,'scarlet'],['Румянец',5400,'pink'],['Молоко',7500,'orchid'],['Вишня',6200,'moss']];
+function selection(){
+ const f=new FormData(custom),[name,base,file]=bouquets[+f.get('palette')],size=+f.get('size'),wrap=f.get('wrap'),msg=f.get('note').trim();
+ const price=base+({25:0,35:2200,45:4800})[size]+(wrap==='Бумага и лента'?350:0);
+ $('#desc').textContent=name;$('#preview').src=file+'.webp';$('#preview').alt=name;
+ $('#preview').style.transform='scale('+({25:.81,35:.91,45:1})[size]+')';
+ $('#price').textContent=money(price);
+ return {name,file,price,detail:size+' см · '+wrap+(msg?'\nОткрытка: '+msg:'')};
+}
+custom.onchange=selection;
+document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{
+ custom.elements.palette.value=b.dataset.color;selection();$('#build').scrollIntoView({block:'start'})
+});
+function gift(){const price=Number(new FormData(card).get('value'));$('#value').textContent=money(price);return {name:'Подарочная карта',file:'pink',price,detail:'Электронная · '+money(price),gift:true}}
+card.onchange=gift;
+let cart=[];
+try{const arr=JSON.parse(sessionStorage.getItem('muza-order')||'[]');if(Array.isArray(arr))cart=arr.filter(x=>x&&['scarlet','pink','orchid','moss'].includes(x.file)&&Number.isInteger(x.qty)&&x.qty>0&&typeof x.price==='number')}catch{}
+function render(){
+ try{sessionStorage.setItem('muza-order',JSON.stringify(cart))}catch{}
+ $('#count').textContent='('+cart.reduce((n,x)=>n+x.qty,0)+')';
+ $('#empty').hidden=!!cart.length;$('#bill').hidden=$('#items').hidden=!cart.length;
+ const list=$('#items');list.replaceChildren();
+ cart.forEach((item,i)=>{
+ const line=document.createElement('div');line.className='item';
+ line.innerHTML='<img alt=""><div><h3></h3><p></p><div class="row"><div class="counter"><button aria-label="Уменьшить">−</button><span></span><button aria-label="Увеличить">+</button></div><strong></strong></div></div>';
+ line.querySelector('img').src=item.file+'.webp';line.querySelector('h3').textContent=item.name;line.querySelector('p').textContent=item.detail;
+ line.querySelector('strong').textContent=money(item.price*item.qty);line.querySelector('span').textContent=item.qty;
+ line.querySelectorAll('button').forEach((btn,j)=>btn.onclick=()=>{item.qty+=j?1:-1;if(!item.qty)cart.splice(i,1);render();list.children[i]?.querySelectorAll('button')[j].focus()});
+ list.append(line);
+ });
+ const flowers=cart.reduce((n,x)=>n+(x.gift?0:x.price*x.qty),0),shipping=flowers>0&&flowers<10000?550:0;
+ $('#shiprow').hidden=!flowers;$('#ship').textContent=shipping?money(shipping):'Бесплатно';
+ $('#sum').textContent=money(cart.reduce((n,x)=>n+x.price*x.qty,shipping))
+}
+function openBag(){
+ $('#done').hidden=true;$('#edit').hidden=false;$('#cart-title').textContent='Корзина';render();
+ if(!basket.open)basket.showModal();basket.scrollTop=0;$('.close').focus()
+}
+function add(item){
+ const like=cart.find(x=>x.name===item.name&&x.detail===item.detail&&x.price===item.price);
+ if(like)like.qty++;else cart.push({...item,qty:1});openBag()
+}
+custom.onsubmit=e=>{e.preventDefault();add(selection())};
+card.onsubmit=e=>{e.preventDefault();add(gift())};
+$('#bag').onclick=openBag;$('.close').onclick=$('#empty a').onclick=()=>basket.close();
+basket.onclick=e=>{if(e.target===basket&&e.clientX<basket.getBoundingClientRect().left)basket.close()};
+$('#clear').onclick=()=>{cart=[];openBag()};
+$('#result').onclick=()=>{
+ $('#done').hidden=false;$('#edit').hidden=true;$('#cart-title').textContent='Ваш выбор';$('#feedback').textContent='';
+ $('#summary').value=['MUZA · черновик',...cart.map(x=>x.name+' × '+x.qty+' · '+money(x.price*x.qty)+'\n'+x.detail),...($('#shiprow').hidden?[]:['Доставка: '+$('#ship').textContent]),'Итого: '+$('#sum').textContent].join('\n\n');
+ basket.scrollTop=0;$('#copy').focus()
+};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#summary').value);$('#feedback').textContent='Список скопирован.'}catch{$('#summary').select();$('#feedback').textContent='Текст выделен. Скопируйте его через меню браузера.'}};
+$('#back').onclick=openBag;
+selection();gift();render();
+</script>
+</body></html>
