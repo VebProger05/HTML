@@ -84,7 +84,7 @@ summary::-webkit-details-marker{display:none}
 details{border-bottom:1px solid var(--line)}
 details p{padding:0 25px 26px 0;color:var(--sub)}
 .foot{flex-wrap:wrap;padding:48px var(--gutter);justify-content:space-between;gap:34px;background:#e8dcec}
-.foot p{font-size:14px;flex:1 1 310px;max-width:39em}
+
 .foot .logo{font-size:48px}
 dialog{color:var(--plum);max-height:calc(100dvh - 32px);width:min(100% - 30px,610px);max-width:none;border:none;border-radius:24px;padding:clamp(22px,4vw,52px);background:var(--cream);overscroll-behavior:contain;line-height:1.5}
 dialog::backdrop{background:#3b234454;backdrop-filter:blur(5px)}
@@ -178,7 +178,7 @@ h1{font-size:clamp(57px,15.9vw,82px);line-height:1.02;margin-bottom:17px}
 .wrap{padding-block:60px}
 .fragments h2{margin-bottom:20px}
 .foot{flex-direction:column;align-items:flex-start;gap:18px}
-.foot p{flex-basis:auto}
+
 dialog h3{font-size:23px}
 dialog .cta{padding:14px 20px}
 dialog .set-footer{gap:16px}
@@ -243,7 +243,7 @@ dialog .set-footer{gap:16px}
 </div>
 </section>
 </main>
-<footer class="foot"><a class="logo" href="#home">liléa</a><p>Демонстрационный сайт вымышленной марки. Набор можно собрать и скопировать на этой странице. Заказы и оплата не оформляются.</p><a href="../" target="_top">Портфолио Mk_Im</a></footer>
+<footer class="foot"><a class="logo" href="#home">liléa</a><a href="../" target="_top">Портфолио Mk_Im</a></footer>
 <dialog id="product" aria-labelledby="name">
 <button class="close" aria-label="Закрыть">×</button>
 <img class="dialog-image" id="sample" alt="" src="oil.webp">
@@ -256,7 +256,7 @@ dialog .set-footer{gap:16px}
 </dialog>
 <dialog id="set" aria-labelledby="set-title">
 <button class="close" aria-label="Закрыть">×</button>
-<h2 id="set-title">Мой набор</h2><p class="note">Это демо. Вы можете сохранить список для себя без заказа и оплаты.</p>
+<h2 id="set-title">Мой набор</h2><p class="note">Список можно сохранить без оформления заказа и оплаты.</p>
 <div id="empty" hidden><p>В наборе пока нет средств. Начните с любимого аромата или пройдите подбор ухода.</p><div class="set-footer"><a class="cta" href="#collection">К коллекции</a><a class="link" href="#quiz">Подобрать уход</a></div></div>
 <div id="filled">
 <div id="items"></div>

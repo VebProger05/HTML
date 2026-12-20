@@ -93,7 +93,7 @@ summary:after{content:"+";color:var(--amber);font:26px jost}
 details[open] summary:after{content:"−"}
 details p{margin:0 0 25px;color:var(--dim)}
 footer{justify-content:space-between;gap:40px;border-top:1px solid var(--rule);padding:43px var(--pad);font-size:16px;flex-wrap:wrap}
-footer p{color:var(--dim);max-width:37em;flex:1 1 260px}
+
 footer a:not(.brand),.plain{text-decoration:underline;text-underline-offset:.28em}
 dialog{width:min(100% - 24px,620px);max-width:none;max-height:calc(100dvh - 32px);padding:clamp(22px,4.4vw,48px);margin:auto;background:#1e1612;color:var(--paper);border:1px solid var(--rule);overscroll-behavior:contain}
 dialog::backdrop{background:#070403bd;backdrop-filter:blur(5px)}
@@ -180,7 +180,7 @@ h2{font-size:clamp(48px,13vw,72px)}
 .meal:has(.counter span:not([hidden])){grid-template-columns:1fr auto}
 .summary-line{gap:12px}
 footer{flex-direction:column;align-items:flex-start;gap:23px}
-footer p{flex-basis:auto}
+
 .fields{grid-template-columns:1fr;gap:12px}
 .choices{gap:6px}
 #seats{grid-template-columns:1fr}
@@ -240,11 +240,11 @@ footer p{flex-basis:auto}
 </div>
 </section>
 </main>
-<footer><a class="brand" href="#top"><svg class="mark" aria-hidden="true"><use href="#crocus"/></svg><span class="wordmark">Sáfran</span></a><p>Демонстрационный сайт вымышленного ресторана. Планируйте вечер на этой странице без отправки данных и бронирования.</p><a href="../" target="_top">Портфолио Mk_Im</a></footer>
+<footer><a class="brand" href="#top"><svg class="mark" aria-hidden="true"><use href="#crocus"/></svg><span class="wordmark">Sáfran</span></a><a href="../" target="_top">Портфолио Mk_Im</a></footer>
 <dialog id="dinner" aria-labelledby="dinner-title">
 <button class="close" aria-label="Закрыть">×</button>
 <h2 id="dinner-title">Ваш <em>вечер</em></h2>
-<p class="note">Демо. Здесь можно составить план ужина. Бронь и заказ в ресторан не отправляются.</p>
+<p class="note">План ужина останется у вас. Стол не бронируется, заказ не отправляется.</p>
 <form id="planning">
 <div class="fields"><label>Дата<input id="date" type="date" required></label><label>Гостей<select id="guests"><option value="1">1 гость</option><option value="2" selected>2 гостя</option><option value="3">3 гостя</option><option value="4">4 гостя</option><option value="5">5 гостей</option><option value="6">6 гостей</option></select></label></div>
 <fieldset><legend>Время по Москве</legend><div class="choices" id="times"></div></fieldset>

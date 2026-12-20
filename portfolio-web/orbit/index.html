@@ -161,7 +161,7 @@ details[open] summary::after{content:'−'}
 #faq p{font-size:16px}
 footer{border-top:1px solid var(--line);color:#595974;font-size:14px}
 footer .bound{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:35px 0}
-footer p{max-width:45em}
+
 footer a{flex:none;font-weight:700}
 footer .brand{color:var(--ink)}
 @media(max-width:1080px){
@@ -202,7 +202,7 @@ nav a{padding:11px}
 .lower{grid-template-columns:1fr;gap:35px;max-width:540px}
 .pricebox{border-left:0;border-top:1px solid #686488;padding:29px 0 0}
 footer .bound{flex-wrap:wrap}
-footer p{order:3}
+
 .chart-inner{flex-direction:row}
 #donut{width:45%}
 }
@@ -317,7 +317,7 @@ footer .bound{gap:16px}
 <div class="columns" id="tasks" aria-label="Задачи"></div>
 </div>
 </section>
-<p class="note"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg><span id="storage" role="status">Демодоска сохраняет изменения только в этом браузере.</span></p>
+<p class="note"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg><span id="storage" role="status">Изменения сохраняются только в этом браузере.</span></p>
 </div>
 <section id="progress" class="lower">
 <div><h2>Как продвигается проект?</h2><p>Откройте задачу и смените статус или перетащите карточку в другую колонку. Диаграмма покажет долю готовых задач по всему выбранному проекту.</p><a href="#board" class="primary">К задачам</a></div>
@@ -334,14 +334,14 @@ footer .bound{gap:16px}
 <details><summary>Как вернуть исходные карточки?</summary><p>Нажмите кнопку с круговым значком в меню доски и подтвердите сброс. Оба проекта вернутся к начальному состоянию.</p></details>
 </div></section>
 </main>
-<footer><div class="bound"><a class="brand" href="#home"><svg aria-hidden="true"><use href="#mark"/></svg>Виток</a><p>Демонстрация вымышленного сервиса. Команда и задачи приведены для примера. Приглашения и оплата отключены.</p><a href="../" target="_top">Портфолио Mk_Im</a></div></footer>
+<footer><div class="bound"><a class="brand" href="#home"><svg aria-hidden="true"><use href="#mark"/></svg>Виток</a><a href="../" target="_top">Портфолио Mk_Im</a></div></footer>
 <dialog id="editor" class="dialog" aria-labelledby="edithead">
 <form id="editform">
 <div class="row"><h2 id="edithead">Новая задача</h2><button type="button" class="close" aria-label="Закрыть"><svg class="icon"><use href="#close"/></svg></button></div>
 <label>Название<input id="title" required maxlength="100" pattern=".*\S.*" autofocus placeholder="Что нужно сделать?"></label>
 <label>Описание<textarea id="description" maxlength="700" rows="3"></textarea></label>
 <div class="split"><label>Исполнитель<select id="person"></select></label><label>Статус<select id="state"></select></label><label>Метка<select id="kind"></select></label><label>Срок<input type="date" id="due" required min="1900-01-01" max="2200-12-31"></label></div>
-<p class="secondary">Задача сохранится только на демодоске в этом браузере.</p>
+<p class="secondary">Задача сохранится только в этом браузере.</p>
 <div class="row"><button type="button" class="danger ghost" id="erase">Удалить</button><button type="button" class="close cancel">Отмена</button><button class="primary" id="save">Сохранить</button></div>
 </form></dialog>
 <dialog id="confirmbox" class="dialog dangerbox" aria-labelledby="confirmtitle"><h2 id="confirmtitle">Вернуть пример?</h2><p id="confirmtext"></p><div class="row"><button class="close">Отмена</button><button id="yes" class="primary">Подтвердить</button></div></dialog>

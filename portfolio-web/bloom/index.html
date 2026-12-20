@@ -104,7 +104,7 @@ summary:after{content:'+';font-size:1.25em}
 details[open] summary:after{content:'−'}
 details p{padding-bottom:25px;max-width:52ch}
 footer{padding:36px var(--edge);background:var(--base);font-size:14px}
-footer p{max-width:46ch;text-align:center}
+
 dialog{width:min(510px,100%);max-width:100%;max-height:100%;height:100%;border:0;margin:0 0 0 auto;padding:clamp(22px,4vw,43px);color:var(--ink);background:var(--petal)}
 dialog::backdrop{background:#3f041b66;backdrop-filter:blur(4px)}
 body:has(dialog[open]){overflow:hidden}
@@ -263,7 +263,7 @@ dialog .action{width:100%;margin:20px 0 12px}
 <details><summary>Как сохранить цветы дольше?</summary><p>Снимите транспортировочный пакет, подрежьте стебли острым секатором и поставьте цветы в чистую вазу. Обновляйте воду каждый день и держите букет подальше от солнца и батарей.</p></details>
 </div></section>
 </main>
-<footer><a class="serif sub" href="#top">MUZA</a><p>Демонстрационный магазин. Заказы и оплата недоступны, данные остаются в браузере.</p><a class="line" href="../" target="_top">Портфолио Mk_Im</a></footer>
+<footer><a class="serif sub" href="#top">MUZA</a><a class="line" href="../" target="_top">Портфолио Mk_Im</a></footer>
 <dialog id="basket" aria-labelledby="cart-title">
 <div class="row"><h2 id="cart-title">Корзина</h2><button class="close" aria-label="Закрыть">×</button></div>
 <div id="edit">
@@ -273,7 +273,7 @@ dialog .action{width:100%;margin:20px 0 12px}
 <div class="row" id="shiprow"><span>Доставка по Москве</span><span id="ship"></span></div>
 <div class="row total"><span>Итого</span><strong id="sum"></strong></div>
 <button class="action" id="result">Составить заказ</button>
-<small>Демо. Покажем список без отправки заказа и оплаты.</small>
+<small>Список можно сохранить без отправки заказа и оплаты.</small>
 <button class="plain" id="clear">Очистить корзину</button>
 </div>
 </div>

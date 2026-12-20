@@ -122,7 +122,7 @@ details[open] summary::after{content:'−'}
 .params dd,.item dd{text-align:right}
 footer{border-top:1px solid var(--thin)}
 footer .wrap{padding-block:43px;font-size:15px}
-footer p{max-width:44em;color:#b3b5b9}
+
 footer a{flex:none}
 dialog{padding:clamp(23px,4vw,57px);border:0;color-scheme:light;background:#fafafa;color:#1a1a1a;width:min(94%,570px);max-width:94vw;max-height:94svh}
 dialog::backdrop{background:#020203bb;backdrop-filter:blur(6px)}
@@ -178,7 +178,7 @@ header .action{margin-left:auto}
 #paint button{width:48px;height:48px}
 .params{grid-template-columns:1fr;gap:32px}
 footer .wrap{flex-wrap:wrap}
-footer p{order:3}
+
 }
 @media(max-width:680px){
 :root{--side:6vw}
@@ -302,7 +302,7 @@ footer .wrap{gap:14px}
 <div class="line"><span>Итого</span><output id="price" aria-live="polite">8 490 000 ₽</output></div>
 <button class="action red" type="submit" id="review">Посмотреть комплектацию</button>
 <button id="reset" type="reset">Сбросить выбор</button>
-<p class="fine">Демо-конфигуратор. Изображение передаёт только цвет кузова. Итоговый расчёт можно сохранить без оформления заказа.</p>
+<p class="fine">На изображении меняется только цвет кузова. Итоговый расчёт можно сохранить без оформления заказа.</p>
 </div></form>
 </div></div></section>
 <section class="params wrap" id="params">
@@ -313,12 +313,12 @@ footer .wrap{gap:14px}
 <details><summary>Кузов и габариты</summary><dl><div><dt>Посадочные места</dt><dd>2 + 2</dd></div><div><dt>Длина</dt><dd>4 748 мм</dd></div><div><dt>Ширина</dt><dd>1 954 мм</dd></div><div><dt>Высота</dt><dd>1 318 мм</dd></div><div><dt>Колёсная база</dt><dd>2 890 мм</dd></div></dl></details>
 </div></section>
 </main>
-<footer><div class="wrap"><a class="brand" href="#home"><svg aria-hidden="true"><use href="#wing"/></svg>VEKTOR</a><p>Демонстрационный сайт вымышленного автомобиля. Цены и характеристики приведены для примера. Заказы не принимаются.</p><a href="../" target="_top">Портфолио Mk_Im</a></div></footer>
+<footer><div class="wrap"><a class="brand" href="#home"><svg aria-hidden="true"><use href="#wing"/></svg>VEKTOR</a><a href="../" target="_top">Портфолио Mk_Im</a></div></footer>
 <dialog id="summary" aria-labelledby="sumTitle">
 <div class="line"><h2 id="sumTitle">Ваша S6 GT</h2><button type="button" id="close" aria-label="Закрыть">&times;</button></div>
 <dl id="items"></dl>
 <div class="line"><span>Итого</span><span id="amount"></span></div>
-<p class="fine">Демонстрационный расчёт. Текстовый файл сохранится на вашем устройстве. Заказ не создаётся.</p>
+<p class="fine">Текстовый файл сохранится на вашем устройстве. Заказ не создаётся.</p>
 <button class="action" id="download">Скачать расчёт</button><button id="edit">Изменить комплектацию</button>
 </dialog>
 <script>
@@ -372,7 +372,7 @@ function refresh(){
  $('price').textContent=$('amount').textContent=rub(total);$('sumTitle').textContent='Ваша '+model;
  const rows=[['VEKTOR '+model,rub(base)],['Цвет «'+paint+'»',surcharge?rub(surcharge):'Включено'],...selected.map(([,name,cost])=>[name,rub(cost)])];
  $('items').innerHTML=rows.map(([name,cost])=>'<div class="item"><dt>'+name+'</dt><dd>'+cost+'</dd></div>').join('');
- receipt='VEKTOR · Демонстрационный расчёт\n\n'+rows.map(row=>row.join(' — ')).join('\n')+'\n\nИтого '+rub(total)+'\nЗаказ не оформлен.';
+ receipt='VEKTOR · Предварительный расчёт\n\n'+rows.map(row=>row.join(' — ')).join('\n')+'\n\nИтого '+rub(total)+'\nЗаказ не оформлен.';
  try{localStorage.setItem('vektor.config',JSON.stringify([current,r,...extra.map(([id])=>$(id).checked)]))}catch{}
 }
 all('#paint button').forEach((b,i)=>b.onclick=()=>{current=i;refresh()});

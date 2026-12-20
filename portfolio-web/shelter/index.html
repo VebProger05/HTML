@@ -120,7 +120,7 @@ details[open] summary:after{content:"−"}
 details p{color:#50644c;max-width:52ch;padding:0 0 24px}
 footer{background:var(--pine);color:var(--cream)}
 footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:58px 0;flex-wrap:wrap}
-footer p{color:#d4dacb;max-width:50ch}
+
 @media(max-width:1060px){
 .wrap{width:90%}header{gap:20px;min-height:100px}header nav{font-size:16px;gap:22px}.logo{font-size:36px}
 h1{font-size:8.8vw}.story .copy{font-size:18px;max-width:71%}
@@ -289,7 +289,7 @@ footer .wrap{flex-direction:column;align-items:start;gap:20px;padding-block:40px
 </dl>
 <a id="extrasLink" class="line" href="#rituals">Выбрать занятия</a>
 <button class="action" id="save">Скопировать план</button>
-<p class="fine">Демо-расчёт. Даты условные, дом не бронируется. Данные остаются на вашем устройстве.</p>
+<p class="fine">Дом на выбранные даты не бронируется. Данные остаются на вашем устройстве.</p>
 <p id="notice" role="status" class="fine"></p>
 <textarea readonly id="manual" hidden aria-label="Текст плана"></textarea>
 <button id="reset" class="line">Начать заново</button>
@@ -307,7 +307,7 @@ footer .wrap{flex-direction:column;align-items:start;gap:20px;padding-block:40px
 </div>
 </section>
 </main>
-<footer><div class="wrap"><a href="#top" class="logo">Межсосен</a><p class="fine">Демонстрационный сайт вымышленного лесного отеля. Бронирование и оплата недоступны.</p><a href="../" target="_top" class="line">Портфолио Mk_Im</a></div></footer>
+<footer><div class="wrap"><a href="#top" class="logo">Межсосен</a><a href="../" target="_top" class="line">Портфолио Mk_Im</a></div></footer>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -397,7 +397,7 @@ function calculate(){
  $('amount').textContent=valid?cash(total):'—';$('save').disabled=!valid;
  $('extrasLink').textContent=active.some(Boolean)?'Изменить занятия':'Выбрать занятия';
  $('notice').textContent='';$('manual').hidden=true;
- text=['Межсосен · '+$('selection').textContent,$('range').textContent,'Заезд с 15:00, выезд до 12:00',$('nights').textContent,...notes,'Итого '+$('amount').textContent,'Демо-расчёт без бронирования.'].join('\n');
+ text=['Межсосен · '+$('selection').textContent,$('range').textContent,'Заезд с 15:00, выезд до 12:00',$('nights').textContent,...notes,'Итого '+$('amount').textContent,'Предварительный расчёт без бронирования.'].join('\n');
  calendar()
 }
 $('prev').onclick=()=>{month=shift(month,-1);calendar()};$('next').onclick=()=>{month=shift(month,1);calendar()};

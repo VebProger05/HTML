@@ -105,7 +105,7 @@ details[open] summary::after{content:"−"}
 summary::-webkit-details-marker{display:none}
 details p{padding-bottom:1.35em}
 footer{gap:3vw;flex-wrap:wrap;background:var(--lilac);padding:38px var(--edge);font-size:clamp(15px,1.04vw,21px)}
-footer p{max-width:34em}
+
 footer>a:last-child{font-weight:700;text-decoration:underline;text-underline-offset:4px}
 dialog{border:2px solid var(--ink);padding:0;max-width:none;max-height:92dvh;color:var(--ink);background:var(--milk);border-radius:18px;box-shadow:6px 7px 0 var(--ink);font-size:17px}
 dialog::backdrop{background:rgba(23,14,57,.64)}
@@ -143,7 +143,7 @@ body:has(dialog[open]){overflow:hidden}
 .card .jacket{width:88%}
 #catalog>.between{margin-bottom:42px}
 .find>svg{width:16%}
-footer p{width:38%}
+
 }
 @media(max-width:850px){
 nav{gap:16px}
@@ -180,7 +180,7 @@ h1{font-size:9.05vw;margin:.18em auto .6em}
 #quiz{min-height:0}
 #quiz button[data-pick]{width:100%}
 footer{align-items:flex-start;flex-direction:column;gap:22px}
-footer p{width:auto}
+
 .spread{grid-template-columns:1fr;min-height:0}
 .illustration{max-height:185px;height:31vw}
 .illustration img{object-position:50% 45%}
@@ -310,7 +310,7 @@ h1 span{display:block}
 <details><summary>Как устроена моя полка?</summary><p>Нажмите на сердечко у книги. Список и последняя открытая страница отрывка останутся в этом браузере, если разрешено локальное хранение данных. Регистрация не нужна.</p></details>
 </section>
 </main>
-<footer><a href="#top" class="brand"><svg aria-hidden="true"><use href="#cat"/></svg>Котопись</a><p>Демонстрационный сайт вымышленного издательства. Книги придуманы для проекта, доступны только отрывки.</p><a href="../" target="_top">Портфолио Mk_Im</a></footer>
+<footer><a href="#top" class="brand"><svg aria-hidden="true"><use href="#cat"/></svg>Котопись</a><a href="../" target="_top">Портфолио Mk_Im</a></footer>
 <dialog id="reader" aria-labelledby="bookTitle">
 <div class="tools"><h2 id="bookTitle"></h2><div class="aside"><button id="pin" aria-pressed="false">На полку</button><button id="larger" aria-label="Увеличенный шрифт" aria-pressed="false">Аа</button><button id="finish" class="x" aria-label="Закрыть книгу" autofocus>×</button></div></div>
 <div class="spread"><div class="illustration"><img src="1.webp" id="art" alt=""></div>

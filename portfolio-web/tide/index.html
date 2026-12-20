@@ -113,7 +113,7 @@ details[open] summary:after{content:"−"}
 details p{padding-bottom:23px;color:#3c5d6e}
 footer{background:var(--navy);color:white}
 footer .wrap{padding:48px 0;justify-content:space-between;gap:24px;flex-wrap:wrap}
-footer p{font-size:14px;color:#d4e9ef}
+
 @media(max-width:1060px){
 .wrap{width:90%}.quick label{padding:0 7%}.quick label>svg{display:none}.quick .btn{padding-inline:21px}.quick b{font-size:16px}
 .mast:before{background-position:60% 25%}
@@ -252,7 +252,7 @@ footer .wrap{align-items:start;flex-direction:column}
 <p id="each"></p>
 <p class="small">Включены стоянки, топливо, уборка и постельное бельё. Дорога до марины и ужины на берегу оплачиваются отдельно.</p>
 <button id="copy" class="btn">Скопировать план</button>
-<div class="small">Демо-расчёт без бронирования и оплаты.</div>
+<div class="small">Расчёт стоимости без бронирования и оплаты.</div>
 <div id="copyNotice" role="status" class="small"></div>
 <textarea hidden readonly id="manual" aria-label="Текст плана"></textarea>
 </aside></div>
@@ -267,7 +267,7 @@ footer .wrap{align-items:start;flex-direction:column}
 </div>
 </div></section>
 </main>
-<footer><div class="wrap"><a class="brand" href="#home">ВЕТРИЯ</a><p>Демонстрационный сайт. Маршруты и цены вымышлены, бронирование недоступно.</p><a href="../" target="_top">Портфолио Mk_Im</a></div></footer>
+<footer><div class="wrap"><a class="brand" href="#home">ВЕТРИЯ</a><a href="../" target="_top">Портфолио Mk_Im</a></div></footer>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -316,7 +316,7 @@ function refresh(){
  $('base').textContent=money(base);$('extras').textContent=money(extras);$('sum').textContent=money(base+extras);
  $('each').textContent='На человека примерно '+money(Math.round((base+extras)/n));
  $('copyNotice').textContent='';$('manual').hidden=true;
- summary=['Ветрия · '+t.country+' · '+t.name,$('info').textContent,...t.days.map(([port,act],i)=>(i+1)+'. '+port+'. '+act),'Яхта с капитаном '+money(base),$('food').checked?'Продукты '+money(food):'Без продуктов',$('sup').checked?'Сапборд 8 000 ₽':'Без сапборда','Всего '+money(base+extras),$('each').textContent,'Демо-расчёт без бронирования.'].join('\n')
+ summary=['Ветрия · '+t.country+' · '+t.name,$('info').textContent,...t.days.map(([port,act],i)=>(i+1)+'. '+port+'. '+act),'Яхта с капитаном '+money(base),$('food').checked?'Продукты '+money(food):'Без продуктов',$('sup').checked?'Сапборд 8 000 ₽':'Без сапборда','Всего '+money(base+extras),$('each').textContent,'Предварительный расчёт без бронирования.'].join('\n')
 }
 $('food').onchange=$('sup').onchange=refresh;
 $('reset').onclick=()=>{state.Route=0;state.Month=2;state.Guests=3;day=0;$('food').checked=$('sup').checked=false;refresh()};

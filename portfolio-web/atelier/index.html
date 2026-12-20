@@ -106,7 +106,7 @@ textarea{resize:vertical;min-height:7em}
 #sum{display:block;font:400 clamp(44px,5.4vw,110px)/1.2 Book,Georgia,serif;letter-spacing:-.035em;margin:6px 0 10px}
 #make{margin-top:1.7em}
 footer{margin:0 var(--edge);gap:3vw;padding:3vw 0}
-footer p{max-width:34em;color:var(--hint)}
+
 dialog{background:var(--paper);max-width:none;max-height:91vh;width:min(1070px,92vw);padding:0;border:none;color:var(--ink);font-size:16px}
 dialog::backdrop{background:rgba(21,22,19,.69)}
 body:has(dialog[open]){overflow:hidden}
@@ -129,7 +129,7 @@ body:has(dialog[open]){overflow:hidden}
 #steps h2{font-size:5.65vw}
 nav{gap:22px}
 .gallery{gap:10px}
-footer{flex-wrap:wrap}footer p{width:42%}
+footer{flex-wrap:wrap}
 }
 @media(max-width:900px){
 :root{--edge:4vw}
@@ -176,7 +176,7 @@ h1[data-key="1"]{font-size:12.2vw}
 #brief h2{font-size:clamp(45px,10vw,76px)}
 #area{width:6em}
 footer{padding-block:35px;align-items:start;flex-direction:column;gap:20px}
-footer p{width:auto}
+
 .dossier{grid-template-columns:1fr}
 .dossier figure{min-height:0;height:min(75vw,420px)}
 .dossier img{object-position:50% 42%}
@@ -276,14 +276,14 @@ h1.long{font-size:10.6vw}
 <p>Предварительная стоимость</p>
 <output id="sum" aria-live="polite"></output>
 <p id="math" class="note"></p>
-<p class="note">Стоимость строительства и материалов рассчитывается отдельно. Демо-бриф сохраняется только у вас и не отправляется в бюро.</p>
+<p class="note">Стоимость строительства и материалов рассчитывается отдельно. Бриф сохранится на вашем устройстве. В бюро он не отправляется.</p>
 <button class="primary" type="submit" id="make" aria-haspopup="dialog">Составить бриф <span class="plus" aria-hidden="true"></span></button>
 </div>
 </div>
 </form>
 </section>
 </main>
-<footer><a class="mark" href="#top"><svg aria-hidden="true"><use href="#sign"/></svg>Створ</a><p>Демонстрационный сайт вымышленного бюро. Проекты и расценки приведены для примера.</p><a href="../" target="_top">Портфолио Mk_Im</a></footer>
+<footer><a class="mark" href="#top"><svg aria-hidden="true"><use href="#sign"/></svg>Створ</a><a href="../" target="_top">Портфолио Mk_Im</a></footer>
 <dialog id="case" aria-labelledby="caseName">
 <button type="button" class="close" aria-label="Закрыть описание" autofocus>×</button>
 <article class="dossier">
@@ -392,7 +392,7 @@ $('#draft').showModal()
 };
 $('#edit').onclick=()=>$('#draft').close();
 $('#download').onclick=()=>{
-const content='Створ · предварительный бриф\n\n'+$('#report').textContent+'\n\nДемонстрационный расчёт без стоимости стройки и материалов.';
+const content='Створ · предварительный бриф\n\n'+$('#report').textContent+'\n\nПредварительный расчёт без стоимости строительства и материалов.';
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+content],{type:'text/plain;charset=utf-8'}));a.download='stvor-brief.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 };
 window.addEventListener('pageshow',update);update();
