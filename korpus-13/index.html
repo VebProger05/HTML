@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#080c0d"><title>Корпус 13 — Ночная смена</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23090e10'/%3E%3Ctext x='7' y='51' fill='%23f54d36' font-size='50' font-family='sans-serif' font-weight='bold'%3E13%3C/text%3E%3C/svg%3E">
+<link rel="preload" as="font" href="vendor/oswald.woff" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<canvas id="world"></canvas><div id="shade"></div><div id="hurt"></div><div id="strips" hidden></div>
+<div id="load"><div><b>КОРПУС <em>13</em></b><p id="loadText">Открываем корпус…</p></div></div>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8 M19 5q7 7 0 14"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z M16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.5"/></symbol>
+<symbol id="fold" viewBox="0 0 24 24"><path d="M2 5l7-2 6 3 7-2v15l-7 2-6-3-7 2zM9 3v15M15 6v15"/></symbol>
+<symbol id="torch" viewBox="0 0 24 24"><path d="M11 7l6 6-4 1-7 7-3-3 7-7z M14 4l6 6m-2-5 3-3"/></symbol>
+<symbol id="run" viewBox="0 0 24 24"><circle cx="16" cy="4" r="2"/><path d="M4 12l4-5 6 1-4 6 5 2v6M2 20h5l4-6m3-6 3 4h5"/></symbol>
+<symbol id="hand" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7q0 7-7 7-4 0-6-3l-5-7q1-3 4 0l2 2z"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+</svg>
+<div id="film"></div>
+<nav id="top" hidden>
+<button id="plan" title="План этажа (M)" aria-label="План этажа"><svg><use href="#fold"/></svg></button>
+<button id="audio" aria-label="Звук" title="Звук"><svg><use href="#sound"/></svg></button>
+<button id="full" aria-label="Во весь экран" title="Во весь экран"><svg><use href="#expand"/></svg></button>
+<button id="stop" aria-label="Пауза" title="Пауза (Esc)"><svg><use href="#pause"/></svg></button>
+</nav>
+<section id="menu" hidden>
+<div class="menuBlock">
+<div class="eyebrow"><i></i> ЗАБРОШЕННЫЙ УНИВЕРСИТЕТ</div>
+<h1>КОРПУС <em>13</em></h1>
+<p class="story">После полуночи двери блокируются. Найди три предохранителя и запусти аварийный выход.<br><strong>Смотритель уже слышит тебя.</strong></p>
+<div class="buttons">
+<button id="play" class="action">Войти в корпус <svg><use href="#next"/></svg></button>
+<button id="guide">Как играть</button><button id="prefs">Настройки</button>
+</div>
+</div>
+<footer><span><b></b> КАМ. 03 &nbsp; / &nbsp; ГЛАВНЫЙ ХОЛЛ</span><span id="stamp">00:13:00</span></footer>
+</section>
+<section id="hud" hidden>
+<div class="objective"><div id="zone"></div><div id="goal"></div></div>
+<div id="reticle"></div><div id="hint"></div><div id="notice"></div><div id="lungs"><div></div></div>
+<div id="touch"><div id="stick"><div></div></div><button id="sprint" aria-label="Бег"><svg><use href="#run"/></svg></button><button id="lamp" aria-label="Фонарь"><svg><use href="#torch"/></svg></button><button id="use" aria-label="Действие"><svg><use href="#hand"/></svg></button></div>
+</section>
+<section id="panel" hidden>
+<article><button id="closePanel" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+<div id="info" hidden><h2>Как играть</h2>
+<p>В корпусе один смотритель. Он видит свет и слышит бег. Сверни за угол и спрячься в металлическом шкафу. Если он видел, как ты залез внутрь, придётся бежать дальше.</p>
+<p>Проверь библиотеку, лабораторию и деканат. Три предохранителя светятся янтарным. Вернись к выходу в южном холле.</p>
+<dl id="keys"><dt>W A S D</dt><dd>Движение</dd><dt>Мышь</dt><dd>Осмотр</dd><dt>Shift</dt><dd>Бег</dd><dt>E</dt><dd>Действие</dd><dt>F</dt><dd>Фонарь</dd><dt>M</dt><dd>План этажа</dd><dt>Esc</dt><dd>Пауза</dd></dl>
+<p class="mobile">Слева сдвигай джойстик, справа веди пальцем для осмотра. Коснись значка бегущего человека, чтобы включить бег. Кнопка с рукой отвечает за действия. План этажа доступен вверху.</p>
+<button class="action back">Понятно <svg><use href="#next"/></svg></button></div>
+<div id="settings" hidden><h2>Настройки</h2>
+<label>Чувствительность <input type="range" id="sensitivity" min="0.35" max="2.4" step="0.05" value="1"></label>
+<label>Яркость <input type="range" id="brightness" min="0.65" max="1.85" step="0.05" value="1"></label>
+<label>Детализация <select id="quality"><option value="1">Обычная</option><option value="1.5">Высокая</option><option value="0.68">Низкая</option></select></label>
+<label>Плавное движение камеры <input id="sway" type="checkbox" checked></label>
+<label>Резкая вспышка при поимке <input id="flash" type="checkbox" checked></label>
+<button id="portrait">Лицо смотрителя <svg><use href="#next"/></svg></button>
+<button class="action back">Готово <svg><use href="#next"/></svg></button></div>
+<div id="photo" hidden><h2>Лицо смотрителя</h2>
+<p>Выбери портрет анфас. Совмести глаза с метками и подгони овал, перемещая снимок. Фото останется на этом устройстве.</p>
+<div class="crop"><canvas id="faceView" width="384" height="512"></canvas><div></div><b></b><i></i></div>
+<label>Масштаб <input type="range" id="zoom" min=".5" max="8" value="1" step="0.01"></label>
+<label class="file">Выбрать фото<input id="file" type="file" accept="image/*"></label>
+<button id="apply" class="action" disabled>Применить</button><button id="resetFace">Исходный облик</button></div>
+<div id="paused" hidden><h2>Пауза</h2><div class="buttons"><button id="resume" class="action">Продолжить <svg><use href="#next"/></svg></button><button id="how">Как играть</button><button id="configure">Настройки</button><button id="again">Начать заново</button><button class="home">В главное меню</button></div></div>
+<div id="mapPanel" hidden><h2>План первого этажа</h2><canvas id="map" width="960" height="824"></canvas>
+<div class="legend"><span>Ты</span><span>Предохранитель</span><span>Шкаф</span><span>Выход</span></div>
+<button class="action back">Вернуться в игру <svg><use href="#next"/></svg></button></div>
+<div id="result" hidden><div class="eyebrow" id="ending"></div><h2 id="headline"></h2><p id="epilogue"></p><p id="score"></p><div class="buttons"><button id="retry" class="action">Сыграть ещё <svg><use href="#next"/></svg></button><button class="home">В главное меню</button></div></div>
+</article></section>
+<script src="vendor/three.min.js"></script>
+<script src="surfaces.js"></script><script src="portrait.js"></script><script src="stalker.js"></script><script src="sounds.js"></script>
+<script src="campus.js"></script><script src="game.js"></script>
+</body></html>
