@@ -11,6 +11,160 @@ let touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 const rnd=x=>Math.random()*x;
 function switchInput(value){touch=value;document.body.classList.toggle('touch',touch);$('full').hidden=!document.documentElement.requestFullscreen;}
 switchInput(touch);
+let gear,optics,items,mode=1,record={},digits='',pin='',notes=new Set(),charges=0,clocks=0,bag=false,key=false;
+let burst=0,delay=0,blackout=0,crouch=false,low=0,ring=null,shots=0,usedAlarm=0,slips=0,speedNow=0,savedTarget=null;
+const rank=['Знакомство','Обычная','Кошмар'];
+const diary=[
+ ['00:06','Лекторий','Я проверил лекторий дважды. На заднем ряду опять лежал мой рюкзак. Внутри — лист из завтрашнего журнала с моей подписью.\n\nНа полях кто-то просил не ходить к главному выходу.'],
+ ['00:09','Лаборатория','Я узнал его на старой фотографии. Он стоит за моим плечом, хотя в тот день я пришёл один.\n\nПока срабатывает вспышка, он закрывает лицо. После третьего снимка я не стал ждать.'],
+ ['00:12','Южное крыло','Я запер плёнку и запасной ключ в сейфе у северного окна. Введи цифры в порядке записей, от первой до последней.\n\nИщи дверь «Б» на западной стене. Если увидишь за стеклом второго себя — не открывай ему.']
+];
+function readPrefs(){
+ try{
+  let s=JSON.parse(localStorage.getItem('k13.preferences.v2')||'{}');
+  if([0,1,2].includes(s.mode))mode=s.mode;
+  record=s.record||{};
+  for(const id of ['brightness','sensitivity','quality','sway','flash','equipment','logo']){
+    const el=$(id);
+    if(s[id]!=null){if(el.type==='checkbox')el.checked=!!s[id];else if(id!=='quality'||['0.68','1','1.35'].includes(s[id]))el.value=s[id]}
+  }
+ }catch{}
+ $('modeLabel').textContent=rank[mode];
+}
+function persist(){
+ const data={mode,record};
+ for(const id of ['brightness','sensitivity','quality','sway','flash','equipment','logo'])data[id]=$(id).type==='checkbox'?$(id).checked:$(id).value;
+ try{localStorage.setItem('k13.preferences.v2',JSON.stringify(data))}catch{}
+}
+function codeHint(){return Array.from(digits,(s,i)=>notes.has(i)?s:'·').join(' ')}
+function mapNotes(){
+ const mem=$('memory'),list=$('pageList');
+ mem.textContent=key?'Ключ у тебя. Найди дверь «Б» на западе.':'Журнал '+notes.size+'/3  ·  Сейф на севере  [ '+codeHint()+' ]';
+ list.replaceChildren();
+ for(let i=0;i<3;i++)if(notes.has(i)){
+  let d=document.createElement('details'),h=document.createElement('summary'),body=document.createElement('p');
+  h.textContent='№ '+(i+1)+'   /   '+diary[i][1]+'   ·   '+diary[i][0];body.textContent=diary[i][2];d.append(h,body);list.append(d);
+ }
+}
+function takeNote(v){
+ v.got=true;notes.add(v.idx);
+ const [stamp,title,entry]=diary[v.idx];
+ $('pageNo').textContent='ЖУРНАЛ  /  '+stamp+'  /  ЛИСТ '+(v.idx+1);
+ $('clueTitle').textContent=title;$('entry').textContent=entry;
+ $('digit').textContent='Цифра № '+(v.idx+1)+' — '+digits[v.idx]+'     [ '+codeHint()+' ]';
+ panel('find');sound.pause(false);sound.effect('note');
+}
+function padAction(k){
+ if(ui!=='lock')return;
+ if(k==='⌫')pin=pin.slice(0,-1);
+ else if(k==='OK'){
+  if(pin===digits){
+   key=true;items.find(v=>v.type==='safe').got=true;
+   resume();sound.effect('safe');alertText('Ключ и плёнка у тебя. Ищи выход «Б» на западе!',4.2);
+   return
+  }
+  pin='';$('safeCode').textContent='Неверный код. В журнале — '+codeHint();sound.effect('empty');
+ }else if(pin.length<3&&/^[0-9]$/.test(k))pin+=k;
+ $('pin').textContent=pin.padEnd(3,'–');
+}
+function spare(pick){
+ let v=pick.target;
+ if(v.type==='note')return takeNote(v);
+ if(v.type==='gate'){
+  if(key)return end(true,true);
+  sound.effect('locked');alertText('Дверь «Б». Ключ заперт в северном сейфе.');return
+ }
+ if(v.type==='safe'){
+  if(notes.size<3){alertText('Нужны три записи дежурного. В журнале '+notes.size+' из 3.');sound.effect('locked');return}
+  pin='';$('safeCode').textContent='Код из журнала  [ '+codeHint()+' ]';$('pin').textContent='–––';panel('lock');return
+ }
+ if(v.type==='supply'){
+  charges++;clocks++;v.got=true;sound.effect('supply');alertText('В ящике один заряд вспышки и один будильник.');return
+ }
+ if(v.type==='bag'){
+  if(bag){alertText('Рюкзак уже на тебе. Запасной останется здесь.');return}
+  bag=true;v.got=true;sound.effect('supply');alertText('Рюкзак на тебе. При захвате он даст шанс вырваться.',3.9);
+ }
+}
+function setCrouch(enabled){
+ crouch=enabled;$('quietStep').classList.toggle('active',enabled);
+ if(enabled){runTouch=false;$('sprint').classList.remove('on')}
+}
+function quiet(){if(state==='play'&&!hidden)setCrouch(!crouch)}
+function freeEscape(sec){
+ const e=enemy;Object.assign(e,{chase:false,stun:sec,speed:0,knows:false,check:0,focus:0,memory:null,track:[],rethink:0,index:(e.index+3)%route.length});
+ hidden=null;$('strips').hidden=true;
+}
+function inSights(){
+ if(hidden||!enemy||enemy.stun>0)return false;
+ const r=dist(p,enemy),pitch=atan2(1.795-cam.position.y,r);
+ return r<9.01&&look(p,enemy)>(touch?.77:.843)&&abs(pitch-p.pitch)<.72&&clear(p,enemy);
+}
+function defend(){
+ if(state!=='play'||hidden)return;
+ if(!charges||delay>0){sound.effect('empty');alertText(!charges?'Зарядов нет. Проверь ящики на скамьях.':'Вспышка заряжается…',1.6);return}
+ if(!inSights()){alertText('Наведи прицел на смотрителя с расстояния до 9 м.',1.9);return}
+ charges--;shots++;burst=.43;delay=3.3;stamina=max(.64,stamina);breathing=false;
+ enemy.angle=faceYaw(p.x-enemy.x,p.z-enemy.z);
+ freeEscape([4.8,3.8,2.55][mode]);sound.effect('burst');sound.effect('dazed');alertText('Уходи, пока он не видит!',1.8)
+}
+function distract(){
+ if(state!=='play'||hidden)return;
+ if(!clocks||ring){sound.effect('empty');alertText(ring?'Будильник ещё звенит.':'Будильников нет. Поищи ящики с припасами.',1.7);return}
+ const dx=sin(p.yaw),dz=-cos(p.yaw);
+ let hit=copy(p);
+ // Stop at the first obstacle, keeping the resting point reachable on the navigation grid.
+ for(let s=.34;s<9.3;s+=.14){
+   const point={x:p.x+dx*s,z:p.z+dz*s};if(!valid(point.x,point.z,.34))break;hit=point
+ }
+ const d=dist(p,hit);
+ if(d<1.7){alertText('Слишком близко к стене. Брось вдоль коридора.',1.9);return}
+ ring={...hit,age:0,from:{...copy(p),y:cam.position.y-.21},yaw:PI-p.yaw,flight:.25+d*.044,rings:0};
+ clocks--;usedAlarm++;sound.effect('lure');alertText('Будильник брошен. Уйди из поля зрения.',2.5)
+}
+function tickTools(dt){
+ burst=max(0,burst-dt);delay=max(0,delay-dt);blackout=max(0,blackout-dt);
+ enemy.stun=max(0,enemy.stun-dt);enemy.distract=max(0,enemy.distract-dt);
+ if(ring){
+  ring.age+=dt;
+  const elapsed=ring.age-ring.flight;
+  if(elapsed>=ring.rings*1.6&&ring.rings<3){
+   const pan=clamp(((ring.x-p.x)*cos(p.yaw)+(ring.z-p.z)*sin(p.yaw))/max(.001,dist(ring,p)),-1,1);
+   sound.effect('ring',pan);
+   if(!ring.rings){
+    enemy.distract=[2.6,1.82,1.17][mode];enemy.chase=false;enemy.knows=false;enemy.focus=0;enemy.check=0;
+   }
+   if(!enemy.chase){enemy.memory=copy(ring);enemy.rethink=0}
+   ring.rings++;
+  }
+  if(elapsed>4.95)ring=null;
+ }
+}
+function gearUI(){
+ const ok=inSights()&&delay===0&&charges>0;
+ $('reticle').classList.toggle('ready',ok);$('burst').classList.toggle('active',ok);
+ $('burst').classList.toggle('spent',!charges||delay>0);
+ $('lure').classList.toggle('spent',!clocks||!!ring);
+ $('lure').classList.toggle('active',!!ring);
+ for(const [el,n] of [['#burst b',charges],['#lure b',clocks],['#noteCount b',notes.size+'/3']]){
+   const tag=document.querySelector(el);if(tag.textContent!==String(n))tag.textContent=n
+ }
+ $('bagState').hidden=!bag;$('keyState').hidden=!key;
+ $('daze').textContent=enemy.stun>0?'Можно бежать  ·  '+enemy.stun.toFixed(1).replace('.',',')+' с':'';
+ $('whiteout').style.opacity=$('flash').checked?Math.pow(burst/.43,2)*.73:0;
+}
+function setupExtras(){
+ readPrefs();
+ for(let el of document.querySelectorAll('#settings input, #settings select'))el.addEventListener('change',()=>{persist();actor?.setLogo?.($('logo').checked)});
+ $('modes').onclick=()=>{for(const b of document.querySelectorAll('[data-mode]'))b.classList.toggle('picked',Number(b.dataset.mode)===mode);panel('modePanel')};
+ for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{mode=Number(b.dataset.mode);$('modeLabel').textContent=rank[mode];persist();back()};
+ for(const k of ['1','2','3','4','5','6','7','8','9','⌫','0','OK']){
+  let b=document.createElement('button');b.textContent=k;b.onclick=()=>padAction(k);$('pad').append(b)
+ }
+ $('burst').onclick=defend;$('lure').onclick=distract;$('quietStep').onclick=quiet;
+ canvas.oncontextmenu=e=>e.preventDefault();
+}
+
 function resetInput(){
  keys.clear();runTouch=false;running=false;stick.x=stick.z=0;
  $('stick').firstElementChild.style.transform='';$('sprint').classList.remove('on');
@@ -82,9 +236,13 @@ function faceYaw(dx,dz){return atan2(dx,dz)}
 function look(a,b){return (sin(p.yaw)*(b.x-a.x)-cos(p.yaw)*(b.z-a.z))/max(.001,dist(a,b))}
 function pursue(dt,speed){
  let e=enemy,d=dist(e,p),visible=clear(e,p),toPlayer=faceYaw(p.x-e.x,p.z-e.z);
- let seen=!hidden&&visible&&d<((torch?13.8:6.4)+count*.52)&&(cos(toPlayer-e.angle)>-.05||d<3.45||running&&d<7);
- let heard=!hidden&&speed>.5&&d<(running?(visible?15.5:9.6):(visible?3.4:1.85));
- e.rethink-=dt;e.focus-=dt;e.check-=dt;e.signal-=dt;
+ if(e.stun>0){e.speed=0;return}
+ const vision=(torch?13.8:(crouch?3.9:6.4))+count*.52;
+ const sense=[.80,1,1.2][mode];
+ let seen=e.distract<=0&&!hidden&&visible&&d<vision*sense*(blackout&&!torch?.6:1)&&(cos(toPlayer-e.angle)>-.05||d<3.45||running&&d<7);
+ let heard=e.distract<=0&&!hidden&&speed>.5&&d<sense*(running?(visible?15.5:9.6):crouch?.74:(visible?3.4:1.85));
+ e.rethink-=dt;e.focus-=dt;e.check-=dt;if(e.distract>0&&ring){e.memory=copy(ring);e.check=0}
+ if(e.distract>0&&d<1.05){e.speed=0;return}
  if(e.check>0&&!seen){e.speed=0;return}
  if(seen||heard){
   e.memory=copy(p);e.focus=seen?3.1:1.94;
@@ -93,7 +251,12 @@ function pursue(dt,speed){
  }
  if(e.focus<=0&&e.chase)e.chase=false;
  if(d<1.035&&visible&&(!hidden||e.knows)&&abs(p.x-e.x)+abs(p.z-e.z)<1.55){
-   e.angle=toPlayer;capture();return;
+   e.angle=toPlayer;
+   if(bag){
+    bag=false;slips++;freeEscape(3.25);stamina=1;breathing=false;setCrouch(false);
+    sound.effect('escape');alertText('Он схватил рюкзак. Ты вырвался! Беги!',2.9);return
+   }
+   capture();return;
  }
  let goal=e.memory||route[e.index];
  if(dist(e,goal)<.44){
@@ -110,7 +273,7 @@ function pursue(dt,speed){
  while(e.track.length>1 && (dist(e,e.track[0])<.085||clear(e,e.track[1],.295,false)))e.track.shift();
  const dest=e.track[0];
  let rate=e.chase?(touch?2.76+count*.104:2.92+count*.125):e.memory?(touch?1.86:1.99):1.38+count*.086;
- let old=copy(e);
+ rate*=[.80,1,1.16][mode];let old=copy(e);
  if(dest){
   let a=faceYaw(dest.x-e.x,dest.z-e.z);
   e.angle+=atan2(sin(a-e.angle),cos(a-e.angle))*min(1,12*dt);
@@ -123,6 +286,8 @@ function pursue(dt,speed){
 function focus(){
  if(hidden)return {type:'out',message:'Выйти из шкафа'};
  let picks=[];
+ for(const v of items)if(!v.got&&dist(v,p)<(v.type==='gate'?2.36:2.02)&&clear(p,v)&&look(p,v)>.27)
+   picks.push({type:'spare',target:v,message:v.type==='gate'&&key?'Отпереть выход «Б»':v.message});
  for(const item of level.items)if(!item.got&&dist(p,item)<2.42&&look(p,item)>.24&&clear(p,item))picks.push({type:'item',target:item,message:'Забрать предохранитель'});
  if(dist(p,exit)<2.57&&look(p,exit)>-.12)picks.push({type:'exit',target:exit,message:count===3?'Открыть аварийный выход':'Проверить выход'});
  for(let v of level.lockers){
@@ -135,6 +300,7 @@ function use(){
  const pick=focus();
  if(!pick){if(touch)alertText('Подойди ближе и посмотри на предмет',1.7);return}
  const e=enemy;
+ if(pick.type==='spare'){spare(pick);gearUI();return}
  if(pick.type==='out'){
   hidden=null;e.knows=false;sound.effect('unhide');alertText('',0);
  }else if(pick.type==='hide'){
@@ -146,7 +312,9 @@ function use(){
   if(count===3){end(true);return}
   sound.effect('locked');alertText('Выход обесточен. Предохранителей не хватает — '+(3-count)+'.',2.7)
  }else{
-  pick.target.got=true;count++;sound.effect(count===3?'unlock':'pick');
+  pick.target.got=true;count++;
+  if(count<3){blackout=mode===0?1.25:3.15;sound.effect('blackout')}else blackout=0;
+  sound.effect(count===3?'unlock':'pick');
   alertText(count===3?'Питание восстановлено. Беги к южному выходу!':'Щелчок разнёсся по коридору. Уходи!',3.2);
   e.memory=copy(p);e.rethink=0;e.check=0;
  }
@@ -156,13 +324,16 @@ function flashlight(){
  torch=!torch;$('lamp').classList.toggle('on',torch);sound.effect('torch');
 }
 function player(dt){
+ tickTools(dt);
  let x=+keys.has('KeyD')-keys.has('KeyA')+stick.x,z=+keys.has('KeyW')-keys.has('KeyS')-stick.z;
  let f=hypot(x,z);if(f>1){x/=f;z/=f}
  if(keys.has('ArrowRight'))p.yaw+=dt*1.84;if(keys.has('ArrowLeft'))p.yaw-=dt*1.84;
  if(keys.has('ArrowUp'))p.pitch+=dt*1.21;if(keys.has('ArrowDown'))p.pitch-=dt*1.21;
  p.pitch=clamp(p.pitch,-1.24,1.24);
+ if(crouch&&(keys.has('ShiftLeft')||keys.has('ShiftRight')||runTouch))setCrouch(false);
+ low+=((crouch?1:0)-low)*(1-Math.exp(-dt*10));
  running=!hidden&&f>.09&&(runTouch||keys.has('ShiftLeft')||keys.has('ShiftRight'))&&!breathing;
- let d=(running?4.86:2.46)*dt,old=copy(p);
+ let d=(running?4.86:crouch?1.39:2.46)*dt,old=copy(p);
  if(!hidden)move(p,d*(cos(p.yaw)*x+sin(p.yaw)*z),d*(sin(p.yaw)*x-cos(p.yaw)*z));
  let speed=dist(p,old)/max(.0001,dt);
  stamina=clamp(stamina+(running&&speed>.5?-.185:.114)*dt,0,1);
@@ -170,25 +341,27 @@ function player(dt){
  if(stamina>.3)breathing=false;
  walk+=speed*dt*2.82;
  let sway=$('sway').checked?min(speed*.31,1):0;
- cam.position.set(p.x,1.615+sin(walk*2)*.029*sway+sin(time*2)*.005,p.z);
+ cam.position.set(p.x,1.615-.53*low+sin(walk*2)*.029*sway+sin(time*2)*.005,p.z);
  if(hidden){
   const h=hidden;
   p.yaw=h.dir*PI/2+clamp(atan2(sin(p.yaw-h.dir*PI/2),cos(p.yaw-h.dir*PI/2)),-1.1,1.1);
   cam.position.set(h.x+h.dir*.56,1.687,h.z);
  }
  cam.rotation.set(p.pitch,-p.yaw,sin(walk)*sway*.008,'YXZ');
- pursue(dt,speed);
+ speedNow=speed;pursue(dt,speed);
+ if(state!=='play')return;
+ gearUI();
  const e=enemy,r=dist(p,e);
  let panic=clamp((8.5-r)/7.5,0,1)*(e.chase?1:.44);
  $('hurt').style.opacity=panic*(.64+.24*sin(10*time));
  $('strips').hidden=!hidden;
  if(!hidden&&e.chase&&r<4&&torch&&$('flash').checked&&sin(time*46)>.83)cam.rotation.z+=.013;
  $('zone').textContent=hidden?'Укрытие':zone(p.x,p.z);
- const task=count===3?'Вернись к выходу':'Предохранители <b>'+count+' / 3</b>';
+ const task=key?'Выход «Б» · Запад':count===3?'Вернись к выходу':'Предохранители <b>'+count+' / 3</b>';
  if($('goal').innerHTML!==task)$('goal').innerHTML=task;
  near=focus();
  let text=near?(touch?'': '[ E ]  ')+near.message:'';
- if(!text&&e.chase&&!hidden&&r<11)text='Беги!';
+ if(!text&&e.chase&&!hidden&&r<11)text=inSights()&&charges>0&&delay<=0?(touch?'Жми на молнию!':'[ Q ]  Ослепить'):'Беги!';
  if($('hint').textContent!==text)$('hint').textContent=text;
  $('use').classList.toggle('ready',!!near);
  $('lungs').style.opacity=stamina>.996?0:1;
@@ -196,7 +369,7 @@ function player(dt){
  $('lungs').firstElementChild.style.background=breathing?'#ef6a4c':'';
  if((noticeTime-=dt)<0)$('notice').style.opacity=0;
  const pan=((e.x-p.x)*cos(p.yaw)+(e.z-p.z)*sin(p.yaw))/max(.1,r);
- sound.update(dt,{speed,running,hidden:!!hidden,dist:r,pan:clamp(pan,-1,1),pursuerSpeed:e.speed,chasing:e.chase,occluded:!clear(p,e)});
+ sound.update(dt,{speed,running,hidden:!!hidden,dist:r,pan:clamp(pan,-1,1),pursuerSpeed:e.speed,chasing:e.chase,occluded:!clear(p,e),crouch,stunned:e.stun>0,flashReady:charges>0&&!delay,blackout:blackout>0});
 }
 function capture(){
  state='attack';attack=.001;hidden=null;$('strips').hidden=true;$('top').hidden=$('hud').hidden=true;
@@ -206,7 +379,8 @@ function catchView(dt){
  attack+=dt;
  let a=min(attack/.44,1),e=enemy;
  actor.head.getWorldPosition(headPos);
- const d=(cam.aspect<.82?.57:.512)+max(0,.32*(1-a)*(1-a));
+ const kick=$('sway').checked?.065*Math.exp(-(((attack-.86)/.21)**2)):0;
+ const d=(cam.aspect<.82?.57:.512)+max(0,.32*(1-a)*(1-a))-kick;
  const v=lookVec.set(headPos.x+d*sin(e.angle),headPos.y-.019,headPos.z+d*cos(e.angle));
  cam.position.lerp(v,min(1,dt*17));
  cam.lookAt(headPos);
@@ -228,32 +402,58 @@ function drawMap(){
  }
  for(let v of level.items)if(!v.got)dot(v.x,v.z,.53,'#ffb339');
  rect(0,14.98,4.4,.51,'#e95840');g.fillStyle='#ffa080';g.fillText('ВЫХОД',0,16.59);
+ for(const v of items)if(!v.got){
+   if(v.type==='note')rect(v.x,v.z,.76,.92,'#a4d3ff');
+   else if(v.type==='safe'||v.type==='gate'){
+    dot(v.x,v.z,.89,v.type==='safe'?'#acd2ef':'#e95840');g.font='1.22px Oswald';g.fillStyle='#122626';g.fillText(v.type==='safe'?'С':'Б',v.x,v.z+.43)
+   }else{
+    rect(v.x,v.z,1,.34,'#86dbaf');rect(v.x,v.z,.34,1,'#86dbaf')
+   }
+  }
+ if(ring)dot(ring.x,ring.z,.42,'#ffa17d');
+ mapNotes();
  g.translate(p.x,p.z);g.rotate(p.yaw);g.fillStyle='white';g.strokeStyle='#0c212b';g.lineWidth=.17;
  g.beginPath();g.moveTo(0,-1.1);g.lineTo(-.73,.81);g.lineTo(0,.51);g.lineTo(.73,.81);g.closePath();g.fill();g.stroke();g.restore();
 }
 function begin(){
  if(!level)return;
- state='play';ui='';count=0;torch=true;hidden=null;playTime=0;walk=0;stamina=1;breathing=false;attack=0;
+ state='play';ui='';count=0;
+ notes.clear();digits=String(floor(100+rnd(900)));pin='';charges=clocks=[3,2,1][mode];
+ bag=mode===0;key=false;ring=null;burst=delay=blackout=shots=usedAlarm=slips=speedNow=low=0;setCrouch(false);
+ for(const v of items)v.got=false;
+ torch=true;hidden=null;playTime=0;walk=0;stamina=1;breathing=false;attack=0;
  p={x:0,z:13,yaw:0,pitch:-.028};
- enemy={x:-15.55,z:-12.9,index:1,angle:PI*.36,chase:false,speed:0,knows:false,focus:0,rethink:0,track:[],memory:null,check:2.8};
+ enemy={x:-15.55,z:-12.9,index:1,angle:PI*.36,chase:false,speed:0,knows:false,focus:0,rethink:0,track:[],memory:null,check:mode===2?.4:2.8,stun:0,distract:0};
  for(let f of level.items)f.got=false;
- resetInput();sound.start();sound.pause(false);sound.effect('start');
+ resetInput();gearUI();sound.start();sound.pause(false);sound.effect('start');
  $('menu').hidden=$('panel').hidden=true;$('hud').hidden=$('top').hidden=$('plan').hidden=$('stop').hidden=false;
  $('lamp').classList.add('on');$('hurt').style.opacity=0;
- alertText(touch?'Слева — движение, справа — обзор. План этажа вверху.':'WASD — ходьба    ·    E — действие    ·    M — план этажа',6);
+ alertText(touch?'Молния — вспышка. Часы — приманка. Рука — действие.':'E — действие   ·   Q — вспышка   ·   G — приманка   ·   M — план',6);
  requestLook();lastFrame=performance.now();
 }
-function end(won){
+function end(won,secret=false){
  state='end';sound.effect(won?'win':'locked');
  $('ending').textContent=won?'СНАРУЖИ   /   00:13':'КОРПУС 13   /   ЗАПИСЬ ПРЕРВАНА';
  $('headline').textContent=won?'Ты выбрался':'Он тебя нашёл';
  $('epilogue').textContent=won?'За спиной захлопнулась дверь. В тёмном окне на первом этаже кто-то всё ещё смотрит тебе вслед.':'Сверни за угол, выключи фонарь и спрячься, пока смотритель не видит тебя. Беги только в опасности.';
  $('score').textContent='ВРЕМЯ  '+fmt(playTime)+'    /    НАЙДЕНО  '+count+' ИЗ 3';
- $('top').hidden=$('hud').hidden=true;$('strips').hidden=true;$('hurt').style.opacity=won?0:.46;
+ if(secret){
+    $('ending').textContent='ВЫХОД Б   /   АРХИВ 13';
+    $('headline').textContent='Последний кадр';
+    $('epilogue').textContent='Ты вышел через пожарную дверь. Утром в проявленной плёнке нашёлся снимок двора. Под окном стоял ты. Смотритель был по эту сторону камеры.';
+  }
+  let best='';
+  if(won){
+   const k=mode+'_'+(secret?'west':'main');
+   if(!record[k]||playTime<record[k]){record[k]=playTime;persist()}
+   best='  ·  РЕКОРД '+fmt(record[k]);
+  }
+  $('score').textContent=rank[mode].toUpperCase()+'  ·  '+fmt(playTime)+best+'\nПРЕДОХРАНИТЕЛИ '+count+'/3   ·   ЗАПИСИ '+notes.size+'/3\nВСПЫШКИ '+shots+'   ·   ПРИМАНКИ '+usedAlarm;
+  $('top').hidden=$('hud').hidden=true;$('strips').hidden=true;$('hurt').style.opacity=won?0:.46;
  panel('result');$('closePanel').hidden=true;
 }
 function home(){
- state='menu';ui='';resetInput();document.exitPointerLock?.();sound.pause(true);
+ state='menu';ui='';ring=null;key=false;blackout=burst=0;resetInput();document.exitPointerLock?.();sound.pause(true);
  $('top').hidden=$('menu').hidden=false;$('hud').hidden=$('panel').hidden=$('plan').hidden=$('stop').hidden=$('strips').hidden=true;
  $('hurt').style.opacity=0;attack=0;menuPhase=0;
 }
@@ -300,9 +500,13 @@ window.addEventListener('keydown',e=>{
  if(e.repeat)return;
  let k=e.code;
  if(k==='Escape'){if(state==='play')panel('paused');else if(ui)back();return}
+ if(ui==='lock'){
+  if(k==='Backspace'||k==='Enter'||/^[0-9]$/.test(e.key)){e.preventDefault();padAction(k==='Backspace'?'⌫':k==='Enter'?'OK':e.key)}
+  return
+ }
  if(k==='KeyM'||k==='Tab'&&state==='play'){e.preventDefault();plan();return}
  if(state!=='play')return;
- keys.add(k);if(k==='KeyE'||k==='Space')use();if(k==='KeyF')flashlight();if(k==='KeyP')panel('paused');
+ keys.add(k);if(k==='KeyC')quiet();if(k==='KeyQ')defend();if(k==='KeyG')distract();if(k==='KeyE'||k==='Space')use();if(k==='KeyF')flashlight();if(k==='KeyP')panel('paused');
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
 document.addEventListener('pointerlockchange',()=>{if(state==='play'&&!document.pointerLockElement&&!touch)panel('paused')});
@@ -318,6 +522,7 @@ document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canva
 canvas.onpointerdown=e=>{
  if(state!=='play'||drag)return;
  if(e.pointerType==='touch')switchInput(true);
+ if(!touch&&document.pointerLockElement===canvas){if(e.button===0)defend();if(e.button===2)distract();return}
  if(!touch&&!document.pointerLockElement)requestLook();
  drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);
 };
@@ -361,8 +566,9 @@ $('apply').onclick=()=>{let c=document.createElement('canvas');c.width=384;c.hei
 $('resetFace').onclick=()=>{actor.setFace(null);userTex?.dispose();userTex=null;portrait=null;cx.clearRect(0,0,384,512);$('apply').disabled=true;$('file').value='';back()};
 function size(){
  if(!renderer)return;
+ lastFrame=performance.now()-65;
  deviceScale=min(1.6,Number($('quality').value)*autoScale,Math.sqrt((touch?1160000:2150000)/(innerWidth*innerHeight)));
- renderer.setPixelRatio(deviceScale);renderer.setSize(innerWidth,innerHeight,false);
+ renderer.setPixelRatio(deviceScale);renderer.setSize(innerWidth,innerHeight,false);optics?.resize();
  cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?78:68;cam.updateProjectionMatrix();
 }
 window.addEventListener('resize',size);
@@ -385,20 +591,27 @@ function frame(now){
    menuPhase+=dt;let v=cam.aspect;
    const u=sin(menuPhase*.26);
    cam.position.set((v<1?-.25:-.58)+u*.063,1.54+sin(menuPhase*.55)*.018,11.72);
-   cam.rotation.set(-.067,Math.atan(min(.61,v*.252)),.014,'YXZ');
-   actor.root.position.set(v<1?-.08:.10,0,6.55);
+   const horizontal=v<1?clamp(.62-v*.3,.34,.477):.252;
+   cam.rotation.set(v<1?-.015:-.067,Math.atan(min(.61,v*horizontal)),.014,'YXZ');
+   actor.root.position.set(v<1?-.1:.04,0,v<1?6.3:7.45);
    actor.root.rotation.y=v<1?-.038:-.142;
    actor.step(time,dt,0,false,0);
    $('stamp').textContent='00:'+fmt(780+menuPhase);
  }else if(state==='play'||state==='attack'){
    actor.root.position.set(enemy.x,0,enemy.z);actor.root.rotation.y=enemy.angle;
-   actor.step(time,dt,enemy.speed,enemy.chase,min(1,attack*2.67));
+   actor.step(time,dt,enemy.speed,enemy.chase,min(1,attack*2.67),min(1,enemy.stun*2.8));
    if(state==='attack')catchView(dt);
  }
  let intensity=menu?.10:torch&&!hidden?1:0;
  if(state==='attack'||state==='end'&&attack)intensity=.44;
- level.update(time,intensity,actor.root,Number($('brightness').value),attack,menu);
- renderer.render(scene,cam);
+ const f=$('flash').checked?Math.pow(burst/.43,2):0;
+ const high=$('quality').value!=='0.68'&&autoScale>.72;
+ const dark=blackout?min(1,blackout*2.3):0;
+ const gain=Number($('brightness').value)*(1-dark*(torch?.38:.59));
+ const danger=!menu&&enemy.chase?clamp(1-dist(p,enemy)/11,0,1):0;
+ level.update(time,intensity*(1+dark*.45),actor.root,gain,attack,menu,{flash:f,powered:!menu&&count===3,occluded:!menu&&!clear(p,enemy),high});
+ gear.update(time,ring,key,menu);
+ optics.draw({t:time,dt,menu,walk,speed:speedNow,running,low,burst,charges,delay,panic:danger,attack,high,torch,touch,blackout:dark,showCamera:!menu&&!attack&&!hidden&&$('equipment').checked,sway:$('sway').checked,flash:f});
 }
 function init(){
  try{
@@ -409,6 +622,10 @@ function init(){
   scene=new T.Scene();scene.background=new T.Color(0x111b20);scene.fog=new T.FogExp2(0x17232b,.047);
   cam=new T.PerspectiveCamera(68,1,.026,59);size();
   level=buildCampus(T,scene,cam,makeSurfaces(T));actor=createStalker(T);scene.add(actor.root);
+  gear=makeGear(T,scene);items=gear.all;
+  actor.setLogo?.($('logo').checked);
+  optics=makeOptics(T,renderer,scene,cam);
+  level.solids.push({x1:2.63,x2:4.06,z1:-15,z2:-14.25,high:false},{x1:-18,x2:-17.55,z1:2.3,z2:4.16,high:false});
   nav=paths();home();lastFrame=performance.now()-100;
   frame(performance.now());$('load').hidden=true;
  }catch(err){
@@ -416,5 +633,6 @@ function init(){
   console.error(err);
  }
 }
+setupExtras();
 Promise.race([document.fonts.load('18px Oswald'),new Promise(r=>setTimeout(r,1400))]).catch(()=>{}).then(()=>requestAnimationFrame(init));
 })();

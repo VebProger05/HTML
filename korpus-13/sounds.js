@@ -1,8 +1,10 @@
 // Campus acoustics. Everything is synthesized locally, with no asset or mic access.
 function createCampusSound() {
   let ctx, bus, volume, noise, rumble, wind, shade, hunter, distance, direction;
+  let mechanism, mains, tension, air, ringSource, ready, dark, cover;
   let muted = false, paused = false, travel = 0, stride = 0, side = 1;
   let drip = 3, draft = 1, beat = 0, breath = 1, spatial = 0, wasRunning = 0;
+  let lungs = 0, unease = 0, limp = false, emptyUntil = 0;
   const rand = (a,b) => a + Math.random() * (b-a);
   const clamp = n => Math.max(0, Math.min(1, n));
   const panTo = p => Math.max(-1, Math.min(1, p));
@@ -58,15 +60,21 @@ function createCampusSound() {
         n = 0.981*n + 0.075*w[i];
         r[i] = n * Math.min(1,i/500,(frames-1-i)/500);
       }
-      function bed(hz, q, level, x, rate) {
+      function bed(hz, q, level, x, rate, destination=bus) {
         const src = ctx.createBufferSource(), f = filter('bandpass', hz, q);
         src.buffer = rumble; src.loop = true; src.playbackRate.value = rate;
-        src.connect(f).connect(gain(level)).connect(pan(x)).connect(bus);
+        src.connect(f).connect(gain(level)).connect(pan(x)).connect(destination);
         src.start(0,rand(0,4)); return f.frequency;
       }
-      bed(67,1.2,0.125,0,0.76);
-      wind = bed(345,1.65,0.092,-0.58,1.11);
-      shade = bed(190,3.4,0.106,0.64,0.87);
+      mains = gain(1); air = gain(1); tension = gain(0);
+      mains.connect(bus); air.connect(bus); tension.connect(bus);
+      bed(67,1.2,0.125,0,0.76,mains);
+      bed(593,16,0.05,0.35,0.97,mains);
+      wind = bed(345,1.65,0.092,-0.58,1.11,air);
+      shade = bed(190,3.4,0.106,0.64,0.87,air);
+      bed(86,2.7,0.24,0,0.83,tension);
+      bed(593,3.8,0.129,-0.22,1.31,tension);
+      mechanism = alarmBuffer();
       adjust();
     }
     if (ctx.state !== 'running') ctx.resume().catch(()=>{});
@@ -101,12 +109,53 @@ function createCampusSound() {
     src.frequency.exponentialRampToValueAtTime(end,t+dur*0.7);
     play(src,src,target,level,dur,wait,0.004);
   }
+  // Rattling steel bells. One reusable mono sample instead of dozens of live voices.
+  function alarmBuffer() {
+    const rate = ctx.sampleRate, b = ctx.createBuffer(1, Math.ceil(1.53*rate), rate);
+    const samples = b.getChannelData(0);
+    for (let i=0;i<16;i++) {
+      const start = Math.floor((i*0.083+rand(0,0.006))*rate);
+      const freq = (i%2?1840:2014)*rand(0.997,1.003), amp = rand(0.74,1);
+      for (let j=0;j<rate*0.25;j++) {
+        const t = j/rate, a = 2*Math.PI*t*freq;
+        const attack = Math.min(1,t*2200);
+        const metal = Math.sin(a)+0.41*Math.sin(a*1.619)+0.2*Math.sin(a*2.441);
+        const clack = 0.3*Math.sin(2770*t)+0.42*rand(-1,1);
+        samples[start+j] += attack*amp*(0.056*metal*Math.exp(-22*t)+0.15*clack*Math.exp(-140*t));
+      }
+    }
+    return b;
+  }
+  // Pulsed airflow through a moving resonance, with a slow intake and broken exhale.
+  function rasp(target, strength, duration, delay=0) {
+    const src = ctx.createBufferSource(), env = gain(0), f = filter('bandpass',355,1.25);
+    const t = ctx.currentTime+delay, curve = new Float32Array(270);
+    let pulse = 0;
+    for (let i=0;i<curve.length;i++) {
+      const x = i/(curve.length-1);
+      pulse += (48-25*x+rand(-3,3))*duration*2*Math.PI/curve.length;
+      const pressure = Math.sin(Math.PI*Math.pow(x,0.67));
+      curve[i] = strength*pressure*(0.61+0.33*Math.sin(pulse))*rand(0.78,1);
+    }
+    src.buffer = rumble; src.connect(f).connect(env);
+    if (typeof target==='number') env.connect(pan(target)).connect(bus);
+    else env.connect(target);
+    f.frequency.setValueAtTime(rand(329,415),t);
+    f.frequency.exponentialRampToValueAtTime(rand(113,159),t+duration);
+    env.gain.setValueCurveAtTime(curve,t,duration);
+    src.start(t,rand(0,1.6)); src.stop(t+duration);
+    hiss(target,rand(980,1560),1.23,0.16*strength,duration,delay,0.2*duration,395);
+  }
   function foot(target, strength, heavy) {
     const v = strength*rand(0.86,1.08);
     knock(target,rand(107,136),heavy?41:60,v*(heavy?0.32:0.15),heavy?0.43:0.27);
     hiss(target,heavy?180:310,1.2,0.68*v,0.24,0.014);
     hiss(target,rand(1250,2300),0.86,v*0.25,0.115,0.04);
     hiss(target,heavy?870:2650,1.2,v*0.1,0.16,0.092,0.025,470);
+    if (heavy && limp) {
+      hiss(target,637,2.8,v*0.21,0.35,0.113,0.08,261);
+      hiss(target,2750,5,v*0.072,0.19,0.167,0.036,525);
+    }
   }
   function pipes() {
     const p = (Math.random()<0.5?-1:1)*rand(0.38,0.94);
@@ -124,56 +173,134 @@ function createCampusSound() {
       hiss(p,184,6,0.21,1.18,0.22,0.25,348);
     }
   }
-  function update(dt, {speed=0,running,hidden,dist=99,pan=0,pursuerSpeed=0,chasing,occluded}={}) {
+  function update(dt, {speed=0,running,hidden,dist=99,pan=0,pursuerSpeed=0,chasing,occluded,
+      stunned=false, flashReady, crouch=false, blackout=false}={}) {
     if (!ctx || muted || paused || ctx.state !== 'running') return;
     dt = Math.min(0.12,Math.max(0,dt));
+    if (dark!==blackout || cover!==hidden) {
+      dark=blackout; cover=hidden;
+      mains.gain.setTargetAtTime(dark?0:(cover?0.36:1),ctx.currentTime,dark?0.03:0.6);
+      air.gain.setTargetAtTime(cover?0.31:(dark?0.66:1),ctx.currentTime,0.23);
+    }
+    if (ready===false && flashReady) {
+      hiss(0.26,2490,3.2,0.14,0.064);
+      knock(0.26,575,435,0.048,0.085,0.044);
+    }
+    ready=flashReady;
     if ((draft-=dt)<=0) {
       draft=rand(1.8,4.9);
       wind.setTargetAtTime(rand(176,602),ctx.currentTime,1.3);
       shade.setTargetAtTime(rand(138,355),ctx.currentTime,1.6);
     }
-    if ((drip-=dt)<=0) { drip = rand(4.2,10.3); pipes(); }
+    if ((drip-=dt)<=0) { drip = rand(4.2,10.3); if (!chasing) pipes(); }
     const near = clamp((23-dist)/19), level = Math.pow(near,1.65)*(occluded?0.42:1);
+    const panic = chasing && !stunned;
+    const danger = Math.max(panic?0.94:0,clamp((11-dist)/9)*(occluded?0.54:1)*(stunned?0.32:1));
+    unease += (danger-unease)*Math.min(1,dt*(danger>unease?4.8:0.69));
     if ((spatial-=dt)<=0) {
       spatial = 0.045;
       const t = ctx.currentTime;
       distance.gain.setTargetAtTime(level,t,0.046);
       hunter.frequency.setTargetAtTime(occluded?520:2500+near*9800,t,0.067);
+      tension.gain.setTargetAtTime(unease*unease,t,0.14);
       if (direction.pan) direction.pan.setTargetAtTime(panTo(pan)*0.94,t,0.055);
     }
     if (speed>0.12 && !hidden) {
       travel += dt*speed;
-      if (travel >= (running?1.34:0.93)) {
+      if (travel >= (crouch?0.72:running?1.34:0.93)) {
         travel=0;
-        foot((side*=-1)*0.14,running?1:0.65,false);
+        foot((side*=-1)*0.14,crouch?0.17:running?1:0.65,false);
       }
     } else travel=0.45;
     if (running && speed>1.5) wasRunning = Math.min(3,wasRunning+dt);
     else wasRunning=Math.max(0,wasRunning-dt);
-    if (near>0 && pursuerSpeed>0.09) {
+    if (near>0 && pursuerSpeed>0.09 && !stunned) {
       stride+=pursuerSpeed*dt;
-      if (stride >= (chasing?1.16:0.91)) {
-        stride=0; foot(hunter,chasing?1.2:0.87,true);
+      if (stride >= (panic?1.16:0.91)*(limp?1.11:0.89)) {
+        stride=0; limp=!limp; foot(hunter,(panic?1.2:0.87)*(limp?1:0.8),true);
       }
     }
     if ((breath-=dt)<=0) {
-      breath=chasing?rand(0.72,1.14):rand(1.58,2.7);
-      if (level>0.015) {
-        hiss(hunter,321,2.9,0.8,1.05,0,0.21,103);
-        hiss(hunter,1720,1.36,0.14,0.89,0.1,0.18,430);
-      }
-      if (wasRunning>0.6) hiss(0,1120,0.83,0.033*wasRunning,0.66,0,0.14,480);
+      breath=panic?rand(0.69,1.04):rand(1.42,2.34);
+      if (level>0.015 && !stunned) rasp(hunter,panic?1.04:0.73,breath*0.59);
     }
-    const alarm = Math.max(chasing?0.9:0,clamp((10-dist)/8)*(occluded?0.5:1),wasRunning*0.1);
+    const alarm = Math.max(unease,wasRunning*0.1);
+    if ((lungs-=dt)<=0) {
+      const exertion = Math.max(wasRunning/3,unease*(hidden?0.46:0.72));
+      lungs=1.64-0.85*exertion;
+      if (exertion>0.12) {
+        hiss(-0.048,860,0.85,0.105*exertion,0.51,0,0.13,1680);
+        hiss(0.046,1130,0.8,0.145*exertion,0.63,0.36,0.08,490);
+      }
+    }
     if ((beat-=dt)<=0 && alarm>0.08) {
       beat=0.96-0.49*alarm;
       knock(0,92,44,alarm*0.165,0.24);
       knock(0,79,47,alarm*0.115,0.24,0.135);
     }
   }
-  function effect(id) {
+  function effect(id,position=0) {
     if (!ctx || muted || paused) return;
+    const p = panTo(Number(position)||0);
     switch(id) {
+      case 'burst':
+        hiss(0.22,3180,1.6,0.41,0.078);
+        knock(0.12,352,113,0.17,0.14,0.018);
+        hiss(0,1700,0.56,0.56,0.33,0.034,0.002,218);
+        hiss(-0.14,4900,12,0.17,0.93,0.085,0.03,2570);
+        hiss(0.24,850,1.9,0.21,0.12,0.18); break;
+      case 'dazed':
+        hiss(p,1845,1.5,0.22,0.52,0,0.06,363);
+        rasp(p,1.42,0.74,0.04); rasp(p,0.72,0.55,0.91); break;
+      case 'lure':
+        hiss(0.28,545,0.95,0.34,0.39,0,0.095,2360);
+        knock(p,241,97,0.19,0.23,0.33);
+        hiss(p,2160,2.1,0.31,0.16,0.33);
+        knock(p,1790,1710,0.05,0.2,0.4);
+        hiss(p,1274,2.5,0.21,0.14,0.52); break;
+      case 'ring':
+        if (ringSource) ringSource.stop();
+        ringSource=ctx.createBufferSource(); ringSource.buffer=mechanism;
+        ringSource.connect(pan(p)).connect(bus); ringSource.start(); break;
+      case 'empty':
+        if (ctx.currentTime<emptyUntil) break;
+        emptyUntil=ctx.currentTime+0.22;
+        knock(0.21,255,100,0.09,0.074);
+        hiss(0.21,1710,3.1,0.17,0.063,0.064); break;
+      case 'supply':
+        hiss(-0.06,1270,0.97,0.19,0.5,0,0.07,3100);
+        for (const d of [0.082,0.158,0.218]) {
+          knock(0.12,rand(450,660),223,0.082,0.1,d);
+          hiss(0.16,2770,2.7,0.17,0.086,d);
+        }
+        break;
+      case 'note':
+        for (let k=0;k<4;k++) hiss(0.08-k*0.065,rand(2500,4200),0.85,0.105,
+          0.31,k*0.072,0.042,rand(810,1730));
+        break;
+      case 'safe':
+        for (const d of [0,0.038,0.11]) {
+          knock(-0.2,rand(2090,2580),1850,0.047,0.19,d);
+          hiss(-0.2,3130,1.2,0.11,0.092,d);
+        }
+        hiss(0.21,359,1.8,0.65,0.4,0.25,0.04,132);
+        knock(0.21,141,51,0.29,0.46,0.35);
+        hiss(-0.31,465,8.5,0.46,1.69,0.46,0.23,139); break;
+      case 'blackout':
+        mains.gain.setTargetAtTime(0,ctx.currentTime,0.018);
+        air.gain.setTargetAtTime(cover?0.31:0.66,ctx.currentTime,0.12);
+        dark=true;
+        hiss(p,2900,0.74,0.32,0.16);
+        hiss(-0.48,1080,1.9,0.23,0.24,0.058);
+        knock(p,146,37,0.31,0.62,0.089);
+        hiss(0.24,333,4,0.67,0.88,0.123,0.038,74); break;
+      case 'escape':
+        knock(p,155,47,0.32,0.61);
+        for (let i=0;i<8;i++) hiss(-0.35+0.095*i,rand(1240,3800),0.88,
+          rand(0.18,0.32),0.12,0.02+i*0.032,0.006,714);
+        hiss(0.55,256,1.2,0.92,0.51,0.38,0.016,135);
+        knock(0.55,147,59,0.21,0.34,0.41);
+        hiss(-0.06,1180,1,0.25,0.67,0.53,0.15,2180); break;
       case 'torch':
         hiss(0.24,3300,1.7,0.38,0.061);
         knock(0.24,710,370,0.064,0.049,0.049); break;
@@ -195,8 +322,12 @@ function createCampusSound() {
       case 'chase':
         hiss(hunter,306,2.4,1.25,1.26,0,0.12,99);
         hiss(hunter,1100,2,0.32,0.85,0,0.09,370);
+        rasp(hunter,1.15,0.79,0.1); breath=0.92;
         knock(0,109,36,0.225,0.73); break;
       case 'caught':
+        unease=0;
+        tension.gain.setTargetAtTime(0,ctx.currentTime,0.32);
+        if (ringSource) { ringSource.stop(); ringSource=null; }
         knock(0,176,36,0.42,0.94);
         hiss(0,225,1,1.42,1.43,0,0.016,72);
         hiss(-0.24,1890,1.68,0.49,0.81,0,0.026,376);
@@ -206,6 +337,9 @@ function createCampusSound() {
         hiss(0.17,4300,1,0.065,0.22,0.09,0.03,1230); break;
       case 'start': case 'win':
         travel=0.45; beat=0; stride=0; wasRunning=0; spatial=0; drip=3; breath=1;
+        lungs=0; unease=0; ready=undefined; dark=undefined;
+        tension.gain.setTargetAtTime(0,ctx.currentTime,0.14);
+        if (ringSource) { ringSource.stop(); ringSource=null; }
         hiss(-0.3,245,1.6,0.55,1.72,0,0.14,74);
         if (id==='start') {
           knock(0.38,168,37,0.26,0.81);

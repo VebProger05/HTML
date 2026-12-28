@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#080c0d"><title>Корпус 13 — Ночная смена</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23090e10'/%3E%3Ctext x='7' y='51' fill='%23f54d36' font-size='50' font-family='sans-serif' font-weight='bold'%3E13%3C/text%3E%3C/svg%3E">
 <link rel="preload" as="font" href="vendor/oswald.woff" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css"></head>
+<link rel="stylesheet" href="style.css?v=2"></head>
 <body>
 <canvas id="world"></canvas><div id="shade"></div><div id="hurt"></div><div id="strips" hidden></div>
 <div id="load"><div><b>КОРПУС <em>13</em></b><p id="loadText">Открываем корпус…</p></div></div>
@@ -19,6 +19,12 @@
 <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
 <symbol id="next" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13.4 2 4 14h6.4L9 22 20 9.5h-7.7z"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 8v5l3 1.5M3 6l4-4m10 0 4 4M7 20l-1 2m11-2 1 2"/></symbol>
+<symbol id="quiet" viewBox="0 0 24 24"><circle cx="14" cy="5" r="2"/><path d="m4 11 6-2 4 5h6M10 9l-3 6 7 1-2 5m-6-6 2 4H2"/></symbol>
+<symbol id="pack" viewBox="0 0 24 24"><path d="M5 21V11a7 7 0 0 1 14 0v10zM10 4V2h4v2M8 21v-7h8v7M9 10h6"/></symbol>
+<symbol id="key" viewBox="0 0 24 24"><circle cx="7" cy="7" r="5"/><path d="m11 11 10 10m-2-2 3-3m-7-1 2-2"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M5 3h15v18H5zM8 3v18m3-13h6m-6 4h4"/></symbol>
 </svg>
 <div id="film"></div>
 <nav id="top" hidden>
@@ -31,34 +37,50 @@
 <div class="menuBlock">
 <div class="eyebrow"><i></i> ЗАБРОШЕННЫЙ УНИВЕРСИТЕТ</div>
 <h1>КОРПУС <em>13</em></h1>
-<p class="story">После полуночи двери блокируются. Найди три предохранителя и запусти аварийный выход.<br><strong>Смотритель уже слышит тебя.</strong></p>
+<p class="story">В полночь корпус закрыли. Чтобы выбраться, найди три предохранителя. Или узнай, куда ведёт дверь в западном крыле.<br><strong>Смотритель уже слышит тебя.</strong></p>
 <div class="buttons">
 <button id="play" class="action">Войти в корпус <svg><use href="#next"/></svg></button>
-<button id="guide">Как играть</button><button id="prefs">Настройки</button>
+<button id="modes">Сложность <span id="modeLabel">Обычная</span></button><button id="guide">Как играть</button><button id="prefs">Настройки</button>
 </div>
 </div>
 <footer><span><b></b> КАМ. 03 &nbsp; / &nbsp; ГЛАВНЫЙ ХОЛЛ</span><span id="stamp">00:13:00</span></footer>
 </section>
 <section id="hud" hidden>
 <div class="objective"><div id="zone"></div><div id="goal"></div></div>
-<div id="reticle"></div><div id="hint"></div><div id="notice"></div><div id="lungs"><div></div></div>
+<div id="inventory"><span id="noteCount"><svg><use href="#book"/></svg> <b>0/3</b></span><span id="bagState" hidden><svg><use href="#pack"/></svg> 1</span><span id="keyState" hidden><svg><use href="#key"/></svg> Б</span></div>
+<div id="defence">
+<button id="burst" title="Вспышка (Q)" aria-label="Вспышка"><kbd>Q</kbd><svg><use href="#bolt"/></svg><span>Вспышка</span><b>2</b></button>
+<button id="lure" title="Бросить будильник (G)" aria-label="Бросить будильник"><kbd>G</kbd><svg><use href="#clock"/></svg><span>Будильник</span><b>2</b></button>
+<button id="quietStep" title="Красться (C)" aria-label="Красться"><kbd>C</kbd><svg><use href="#quiet"/></svg><span>Красться</span></button>
+</div>
+<div id="daze"></div><div id="whiteout"></div><div id="reticle"></div><div id="hint"></div><div id="notice"></div><div id="lungs"><div></div></div>
 <div id="touch"><div id="stick"><div></div></div><button id="sprint" aria-label="Бег"><svg><use href="#run"/></svg></button><button id="lamp" aria-label="Фонарь"><svg><use href="#torch"/></svg></button><button id="use" aria-label="Действие"><svg><use href="#hand"/></svg></button></div>
 </section>
 <section id="panel" hidden>
 <article><button id="closePanel" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
 <div id="info" hidden><h2>Как играть</h2>
-<p>В корпусе один смотритель. Он видит свет и слышит бег. Сверни за угол и спрячься в металлическом шкафу. Если он видел, как ты залез внутрь, придётся бежать дальше.</p>
-<p>Проверь библиотеку, лабораторию и деканат. Три предохранителя светятся янтарным. Вернись к выходу в южном холле.</p>
-<dl id="keys"><dt>W A S D</dt><dd>Движение</dd><dt>Мышь</dt><dd>Осмотр</dd><dt>Shift</dt><dd>Бег</dd><dt>E</dt><dd>Действие</dd><dt>F</dt><dd>Фонарь</dd><dt>M</dt><dd>План этажа</dd><dt>Esc</dt><dd>Пауза</dd></dl>
-<p class="mobile">Слева сдвигай джойстик, справа веди пальцем для осмотра. Коснись значка бегущего человека, чтобы включить бег. Кнопка с рукой отвечает за действия. План этажа доступен вверху.</p>
+<p><strong>Главный выход.</strong> Найди по одному предохранителю в библиотеке, лаборатории и деканате. Подойди к двери под красной вывеской в южном холле.</p>
+<p><strong>Запасной выход.</strong> В трёх записях дежурного есть код сейфа. Сверяйся с планом этажа, чтобы отыскать ключ и выбраться другим путём.</p>
+<p><strong>Вспышка.</strong> Поймай смотрителя в прицел с расстояния до 9 метров. Когда прицел станет голубым, ослепи его и беги.</p>
+<p><strong>Будильник.</strong> Брось его вдоль коридора и сверни за угол. Смотритель пойдёт на звон, но снова бросится в погоню, если увидит тебя.</p>
+<p><strong>Рюкзак</strong> из лектория спасает при одном захвате. На скамьях есть ящики с припасами. В темноте выключай фонарь, крадись и прячься в шкафах, когда смотритель отвернулся.</p>
+<dl id="keys"><dt>W A S D</dt><dd>Движение</dd><dt>Мышь</dt><dd>Осмотр</dd><dt>Shift / C</dt><dd>Бег / красться</dd><dt>E</dt><dd>Действие</dd><dt>F</dt><dd>Фонарь</dd><dt>Q / ЛКМ</dt><dd>Вспышка</dd><dt>G / ПКМ</dt><dd>Бросить будильник</dd><dt>M</dt><dd>План и записи</dd><dt>Esc</dt><dd>Пауза</dd></dl>
+<p class="mobile">Слева двигай джойстик, справа веди пальцем для осмотра. Рука — взаимодействие, молния — вспышка, часы — приманка. Кнопки бега и тихого шага переключают режим движения.</p>
 <button class="action back">Понятно <svg><use href="#next"/></svg></button></div>
+<div id="modePanel" hidden><h2>Сложность</h2>
+<button data-mode="0"><strong>Знакомство</strong><span>Медленная погоня, больше снаряжения. В начале у тебя уже есть рюкзак.</span></button>
+<button data-mode="1"><strong>Обычная</strong><span>Две вспышки и два будильника. Рюкзак придётся найти.</span></button>
+<button data-mode="2"><strong>Кошмар</strong><span>Один заряд, один будильник. Смотритель быстрее бегает и лучше слышит.</span></button>
+</div>
+<div id="find" hidden><div class="eyebrow" id="pageNo"></div><h2 id="clueTitle"></h2><div id="entry"></div><p id="digit"></p><button class="action back">Забрать страницу <svg><use href="#next"/></svg></button></div>
+<div id="lock" hidden><div class="eyebrow">Северный коридор</div><h2>Архивный сейф</h2><p id="safeCode"></p><div id="pin"></div><div id="pad"></div><button class="back">Отойти</button></div>
 <div id="settings" hidden><h2>Настройки</h2>
 <label>Чувствительность <input type="range" id="sensitivity" min="0.35" max="2.4" step="0.05" value="1"></label>
 <label>Яркость <input type="range" id="brightness" min="0.65" max="1.85" step="0.05" value="1"></label>
-<label>Детализация <select id="quality"><option value="1">Обычная</option><option value="1.5">Высокая</option><option value="0.68">Низкая</option></select></label>
-<label>Плавное движение камеры <input id="sway" type="checkbox" checked></label>
-<label>Резкая вспышка при поимке <input id="flash" type="checkbox" checked></label>
-<button id="portrait">Лицо смотрителя <svg><use href="#next"/></svg></button>
+<label>Детализация <select id="quality"><option value="1">Обычная</option><option value="1.35">Высокая</option><option value="0.68">Низкая</option></select></label>
+<label>Покачивание камеры <input id="sway" type="checkbox" checked></label>
+<label>Яркие вспышки <input id="flash" type="checkbox" checked></label>
+<label>Фотоаппарат в руках <input type="checkbox" id="equipment" checked></label><label>Белый знак на футболке <input type="checkbox" id="logo" checked></label><button id="portrait">Лицо смотрителя <svg><use href="#next"/></svg></button>
 <button class="action back">Готово <svg><use href="#next"/></svg></button></div>
 <div id="photo" hidden><h2>Лицо смотрителя</h2>
 <p>Выбери портрет анфас. Совмести глаза с метками и подгони овал, перемещая снимок. Фото останется на этом устройстве.</p>
@@ -68,11 +90,11 @@
 <button id="apply" class="action" disabled>Применить</button><button id="resetFace">Исходный облик</button></div>
 <div id="paused" hidden><h2>Пауза</h2><div class="buttons"><button id="resume" class="action">Продолжить <svg><use href="#next"/></svg></button><button id="how">Как играть</button><button id="configure">Настройки</button><button id="again">Начать заново</button><button class="home">В главное меню</button></div></div>
 <div id="mapPanel" hidden><h2>План первого этажа</h2><canvas id="map" width="960" height="824"></canvas>
-<div class="legend"><span>Ты</span><span>Предохранитель</span><span>Шкаф</span><span>Выход</span></div>
+<div class="legend"><span>Ты</span><span>Предохранитель</span><span>Шкаф</span><span>Выход</span><span>Припасы</span><span>Запись</span></div><div id="memory"></div><div id="pageList"></div>
 <button class="action back">Вернуться в игру <svg><use href="#next"/></svg></button></div>
 <div id="result" hidden><div class="eyebrow" id="ending"></div><h2 id="headline"></h2><p id="epilogue"></p><p id="score"></p><div class="buttons"><button id="retry" class="action">Сыграть ещё <svg><use href="#next"/></svg></button><button class="home">В главное меню</button></div></div>
 </article></section>
 <script src="vendor/three.min.js"></script>
-<script src="surfaces.js"></script><script src="portrait.js"></script><script src="stalker.js"></script><script src="sounds.js"></script>
-<script src="campus.js"></script><script src="game.js"></script>
+<script src="surfaces.js?v=2"></script><script src="portrait.js"></script><script src="stalker.js?v=2"></script><script src="sounds.js?v=2"></script>
+<script src="campus.js?v=2"></script><script src="gear.js?v=2"></script><script src="optics.js?v=2"></script><script src="game.js?v=2"></script>
 </body></html>
