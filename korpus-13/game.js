@@ -101,9 +101,22 @@ function sprint(){
  runTouch=!runTouch;if(runTouch)setCrouch(false);
  showSprint(runTouch);
 }
+function chat(){
+ if(state!=='play'||!rescue.available())return;
+ state='dialogue';ui='dialogue';resetInput();sound.pause(true);
+ document.exitPointerLock?.();$('top').hidden=$('hud').hidden=$('strips').hidden=true;
+ $('hurt').style.opacity=0;
+ $('talk').querySelector('span').textContent='ПОГОВОРИТЬ';
+ rescue.startChat(()=>{
+    rescue.stopChat();$('hud').hidden=false;$('strips').hidden=!hidden;
+    resume()
+ },muted);
+}
 function assist(){
+ if(state==='play'&&rescue.available()){chat();return}
  if((state!=='play'&&state!=='attack')||rescue.active||enemy.down)return;
  if(!rescue.enter(enemy))return;
+ $('talk').querySelector('span').textContent='ПОЗДОРОВАТЬСЯ';
  state='play';attack=0;ring=null;burst=0;running=false;
  document.body.classList.remove('grabbed');
  $('strips').hidden=true;$('top').hidden=$('hud').hidden=false;
@@ -315,6 +328,7 @@ function pursue(dt,speed){
 function focus(){
  if(hidden)return {type:'out',message:'Выйти из шкафа'};
  let picks=[];
+ if(rescue.available()&&dist(p,rescue.root.position)<4.4&&look(p,rescue.root.position)>.55&&clear(p,rescue.root.position))return {type:'talk',message:'Поговорить с Латифовым'};
  for(const v of items)if(!v.got&&dist(v,p)<(v.type==='gate'?2.36:2.02)&&clear(p,v)&&look(p,v)>.27)
    picks.push({type:'spare',target:v,message:v.type==='gate'&&key?'Отпереть выход «Б»':v.message});
  for(const item of level.items)if(!item.got&&dist(p,item)<2.42&&look(p,item)>.24&&clear(p,item))picks.push({type:'item',target:item,message:'Забрать предохранитель'});
@@ -329,6 +343,7 @@ function use(){
  const pick=focus();
  if(!pick){if(touch)alertText('Подойди ближе и посмотри на предмет',1.7);return}
  const e=enemy;
+ if(pick.type==='talk'){chat();return}
  if(pick.type==='spare'){spare(pick);gearUI();return}
  if(pick.type==='out'){
   hidden=null;e.knows=false;sound.effect('unhide');alertText('',0);
@@ -353,7 +368,9 @@ function flashlight(){
  torch=!torch;$('lamp').classList.toggle('on',torch);sound.effect('torch');
 }
 function player(dt,elapsed=dt){
- tickTools(dt,elapsed);
+ // Keep the first 1.29 s of the knockdown in sync with the spinning kick
+ // even if a slow frame delays the cinematic. Resume real time afterwards.
+ tickTools(dt,rescue.active?dt:elapsed);
  if(rescue.update(time,dt,enemy,p)){
    sound.update(dt,{speed:0,dist:99,stunned:true,occluded:true});
    return;
@@ -528,10 +545,11 @@ $('audio').onclick=()=>{muted=!muted;sound.mute(muted);$('audio').querySelector(
 $('full').onclick=()=>{let a=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();a?.catch(()=>{})};
 $('quality').onchange=()=>{autoScale=1;size()};
 $('use').onclick=use;$('lamp').onclick=flashlight;
-$('sprint').onclick=$('runKey').onclick=sprint;$('assist').onclick=assist;
+$('talk').onclick=chat;$('sprint').onclick=$('runKey').onclick=sprint;$('assist').onclick=assist;
 window.addEventListener('keydown',e=>{
  if(e.repeat)return;
  let k=e.code;
+ if(state==='dialogue'){rescue.conversation.keyboard(e);return}
  if(k==='KeyH'&&(state==='play'||state==='attack')){e.preventDefault();assist();return}
  if(k==='Escape'){if(state==='play')panel('paused');else if(ui)back();return}
  if(ui==='lock'){
@@ -631,22 +649,25 @@ function frame(now){
    actor.root.rotation.y=v<1?-.038:-.142;
    actor.step(time,dt,0,false,0);actor.knock(-1);
    $('stamp').textContent='00:'+fmt(780+menuPhase);
+ }else if(state==='dialogue'){
+   rescue.conversation.draw(time,dt)
  }else if(state==='play'||state==='attack'){
    actor.root.position.set(enemy.x,0,enemy.z);actor.root.rotation.y=enemy.angle;
    actor.step(time,dt,enemy.speed,enemy.chase,min(1,attack*2.67),enemy.down?0:min(1,enemy.stun*2.8));
-   actor.knock(enemy.down?30-enemy.stun:-1,enemy.space);
+   actor.knock(enemy.down?30-enemy.stun:-1,enemy.space,enemy.flight||0);
    if(state==='attack')catchView(dt);
  }
- let intensity=rescue.active?.61:menu?.10:torch&&!hidden?1:0;
+ const talking=state==='dialogue';
+ let intensity=talking?.32:rescue.active?.61:menu?.10:torch&&!hidden?1:0;
  if(state==='attack'||state==='end'&&attack)intensity=.44;
  const f=$('flash').checked?Math.pow(burst/.43,2):0;
  const high=$('quality').value!=='0.68'&&autoScale>.72;
- const dark=blackout?min(1,blackout*2.3):0;
+ const dark=blackout&&!talking?min(1,blackout*2.3):0;
  const gain=Number($('brightness').value)*(1-dark*(torch?.38:.59));
  const danger=!menu&&enemy.chase?clamp(1-dist(p,enemy)/11,0,1):0;
- level.update(time,intensity*(1+dark*.45),actor.root,gain,attack,menu,{flash:f,powered:!menu&&count===3,occluded:!menu&&!rescue.active&&!clear(p,enemy),high,assist:rescue.active,down:!menu&&enemy.down&&enemy.stun<29.5});
+ level.update(time,intensity*(1+dark*.45),actor.root,gain,attack,menu,{flash:f,powered:!menu&&count===3,occluded:!menu&&!rescue.active&&!clear(p,enemy),high,talking,assist:rescue.active||talking,air:!menu&&enemy.down&&enemy.stun<29.96&&enemy.stun>29.22,down:!menu&&enemy.down&&enemy.stun<29.5});
  gear.update(time,ring,key,menu);
- optics.draw({t:time,dt,menu,walk,speed:speedNow,running,low,burst,charges,delay,panic:danger,attack,high,torch,touch,blackout:dark,showCamera:!menu&&!rescue.active&&!attack&&!hidden&&$('equipment').checked,sway:$('sway').checked,flash:f});
+ optics.draw({t:time,dt,menu,walk,speed:speedNow,running,low,burst,charges,delay,panic:danger,attack,high,torch,touch,blackout:dark,showCamera:!menu&&!talking&&!rescue.active&&!attack&&!hidden&&$('equipment').checked,sway:$('sway').checked,flash:f});
 }
 function init(){
  try{

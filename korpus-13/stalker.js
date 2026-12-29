@@ -9,7 +9,7 @@ function createStalker(THREE) {
   function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
   function paint(w,h,fn){
     const c=document.createElement('canvas');c.width=w;c.height=h;
-    const x=c.getContext('2d');fn(x,w,h);
+    const x=c.getContext('2d',{willReadFrequently:true});fn(x,w,h);
     const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace;return t;
   }
   function stain(c,x,y,w,h,color,angle=0){
@@ -676,7 +676,7 @@ function createStalker(THREE) {
       const z=mix(.058*s,reach*(plant?1-2*k:2*smooth(k)-1),leg)+s*(.123*a+.18*shield);
       const footAngle=(plant?-.136*(1-k)**5+.26*k**5:.34*cos(k*pi)+.21*sin(k*tau))*leg;
       const lift=plant?0:(.124+.124*v)*sin(k*pi)**1.43*leg;
-      const dy=hip.position.y-.114-lift-Math.abs(footAngle)*.11;
+      const dy=hip.position.y-.117-lift-Math.abs(footAngle)*.11;
       const bend=2*Math.acos(sat(Math.hypot(z,dy)/.917));
       thigh.rotation.set(-Math.atan2(z,dy)-bend/2,0,s*.038-hip.position.x);
       shin.rotation.x=bend;foot.rotation.set(footAngle-bend-thigh.rotation.x,s*.106,0);
@@ -710,41 +710,49 @@ function createStalker(THREE) {
   }
   // Local -Z is away from the kicker. The root stays under the control of
   // navigation. The pose is sampled by elapsed time and can be paused anywhere.
-  function knock(t,space=1){
+  function knock(t,space=1,flight=0){
     if(!(t>=0&&t<30)){
       if(fallenPose)step(poseTime,0,0,false);
       return
     }
     fallenPose=true;
     const ramp=(start,len)=>smooth((t-start)/len);
-    const hit=ramp(0,.095),blend=hit*(1-ramp(29.76,.24));
-    const shock=hit*(1-ramp(.17,.4));
+    const hit=ramp(0,.044),blend=hit*(1-ramp(29.76,.24));
+    const shock=hit*(1-ramp(.085,.29));
     const brace=ramp(28.67,.63),stand=ramp(29.18,.73);
-    const drop=sat((t-.048)/.514);
-    const fallen=drop*drop*(1-stand);
-    const bounce=bell((t-.653)/.055)*.044+bell((t-.794)/.035)*.009;
-    // The hips hit first. In front of a wall, fold into a slouch rather
-    // than letting the head pass through the wall.
+    // The game moves the anchor along a collision-tested lane. Solve the
+    // vertical flight here, from the standing pelvis to the tiled floor.
+    const land=.78,air=Math.min(t,land),power=smooth(flight/1.1);
+    const arc=.5*9.81*air*(land-air);
+    const launch=mix(.962,.190,air/land)+arc*mix(.68,1,power);
+    const rebound=(start,duration)=>{
+      const elapsed=Math.min(duration,Math.max(0,t-start));
+      return 4.905*elapsed*(duration-elapsed)
+    };
+    const bounce=(rebound(land,.213)+rebound(land+.213,.096))*(.76+.24*power);
+    // Slide after impact, leaving room for the shoulders and head.
+    // In a narrow aisle, fold the spine into a slouch against the wall.
     const slide=Math.min(.84,Math.max(0,space-1.16));
     const back=Math.asin(sat((space-.177)/.98));
     const supine=smooth((back-.51)/1.05);
-    const travel=slide*(1-(1-sat((t-.012)/.754))**1.63);
+    const travel=slide*(1-(1-sat((t-land)/.41))**2);
     const slump=mix(-.24,-pi/2,supine);
     const recline=Math.max(-back,slump);
-    const settle=ramp(.06,.607),flat=settle*(1-brace);
-    const roll=bell((t-.406)/.187)-.26*bell((t-.68)/.06);
+    const settle=.72*ramp(0,.58)+.28*ramp(.36,.42),flat=settle*(1-brace);
+    const roll=bell((t-.355)/.198)-.28*bell((t-.79)/.069);
     const pull=brace*(1-stand);
-    const relax=ramp(.32,.61)*(1-ramp(28.74,.73));
-    const h=mix(.962,.190,fallen)+bounce-.105*shock+.105*pull;
+    const relax=ramp(.58,.55)*(1-ramp(28.74,.73));
+    const h=mix(launch,.962,stand)+bounce+.105*pull;
     const retreat=travel*(1-stand);
     hip.position.set(mix(hip.position.x,-.019*roll,blend),mix(hip.position.y,h,blend),mix(hip.position.z,-retreat,blend));
     const length=flat*supine;
-    proneShadow.visible=fallen>.01;
-    proneShadow.material.opacity=fallen*(.35+.47*length);
+    const altitude=sat((h-.19)/1.13);
+    proneShadow.visible=blend>0;
+    proneShadow.material.opacity=blend*(.35+.47*length)*(1-.745*altitude);
     proneShadow.position.set(hip.position.x,.013,-retreat-.35*length);
-    proneShadow.scale.y=1.23+1.03*length;
-    const pitch=.116*(1-settle)+recline*flat-.205*shock*supine+.71*pull+.118*stand+.068*bell((t-.727)/.05);
-    const turn=.157*shock+.109*roll-.019*flat-.26*pull;
+    proneShadow.scale.set(1+.36*altitude,1.23+1.03*length+.46*altitude,1);
+    const pitch=.116*(1-settle)+recline*flat-.28*shock*supine+.71*pull+.118*stand+.072*bell((t-.892)/.065);
+    const turn=.157*shock+.21*roll-.019*flat-.26*pull;
     const tilt=.072*shock+.095*roll+.021*flat+.102*pull;
     function pose(bone,x,y,z){
       const r=bone.rotation;
@@ -763,14 +771,17 @@ function createStalker(THREE) {
     cornea.opacity*=1-shut;
     for(const {eye} of eyes)eye.scale.y*=1-.978*shut;
     for(const {s,thigh,shin,foot,arm,elbow,hand} of limbs){
-      // Solve each two-link leg towards its heel. One knee stays flexed;
-      // the other leg skids out straight with the toe pointing upwards.
+      // The trailing feet swing up as the torso tips back. The two heels
+      // land at different times; keep both constrained above the floor.
       const straight=s>0?1:0;
-      const slip=ramp(.24+.069*s,.54)*(1-ramp(28.89+.07*s,.52));
+      const slip=ramp(.032-.024*s,.47+.048*s)*(1-ramp(28.89+.07*s,.52));
       const reach=mix(.56,.894,straight);
-      const dz=mix(retreat+.051*s,reach,slip)-.46*pull*slide;
+      const crest=bell((t-.561-.053*s)/.195)*slip;
+      const dz=mix(retreat+.051*s,reach,slip)-.46*pull*slide-.09*crest;
       const toe=-slip*(.41+straight*.93);
-      const heel=.116+.041*sin(-toe*2.15)+.011*pull;
+      const floor=.119+.041*sin(-toe*2.15)+.011*pull;
+      const hang=h+mix(-.843,.045+.12*straight,slip)+crest*(.21+.116*power);
+      const heel=mix(Math.max(hang,floor),floor,ramp(.678+.053*s,.202));
       const dy=h-heel;
       const flex=2*Math.acos(sat(Math.hypot(dy,dz)/.917));
       const a=-Math.atan2(dz,dy)-flex*.5;
@@ -778,13 +789,13 @@ function createStalker(THREE) {
       pose(thigh,a,0,flare);
       pose(shin,flex,0,0);
       pose(foot,toe-a-flex,s*(.095+.19*slip),-flare);
-      const delayed=bell((t-.46-.064*s)/.235);
+      const delayed=bell((t-.483-.083*s)/.242);
       arm.position.set(.259*s,mix(arm.position.y,.645,blend),mix(arm.position.z,.017,blend));
       const laid=relax*supine;
       const rest=mix(-.155,.208+.01*s,laid);
-      pose(arm,rest-.73*delayed-.27*shock-.19*pull,
-        -.086*s*laid,s*(.118+.196*laid+.375*delayed+.11*pull));
-      pose(elbow,-.33-.71*shock-.43*delayed+.209*laid-.32*pull,
+      pose(arm,rest-(.98+.15*s)*delayed-.27*shock-.19*pull,
+        -.086*s*laid,s*(.118+.196*laid+.365*delayed+.11*pull));
+      pose(elbow,-.33-.71*shock-(.54-.19*s)*delayed+.209*laid-.32*pull,
         -.075*s,-s*(.194+.061*laid+.17*pull));
       pose(hand,.096*laid-.252*shock,-s*(.41+.41*laid),-.076*s);
     }

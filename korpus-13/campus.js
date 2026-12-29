@@ -76,6 +76,7 @@ function buildCampus(T,scene,camera,tex) {
    float light=beam*ring*(.21+.79*dotN)*2.35/(1.+dist*dist*.087);
    lit+=vec3(1.,.97,.84)*light;
    lit+=flash*vec3(1.36,1.58,1.74)*(.25+.75*dotN)/(1.+dist*dist*.038);
+   lit+=cool*.21*exp(-abs(p.y-5.3))*(.43+.64*exp(-abs(p.x-1.6)));
    lit*=.61+.39*smoothstep(.03,.6,wp.y+max(n.y,0.));
    if(kind==1.){
      vec2 pos=wp.xz;
@@ -85,7 +86,7 @@ function buildCampus(T,scene,camera,tex) {
      float grain=hash(floor(pos*70.));
      vec2 wobble=N.xz*.2+(field.b-.5)*vec2(.24,.42)+vec2(.055,.1)*(grain-.5);
      vec2 reflected=ray.xz/max(-ray.y,.025);
-     vec2 tubes=pos+reflected*3.34+wobble*min(6.,1.+dist*.34);
+     vec2 tubes=pos+reflected*6.64+wobble*min(6.,1.+dist*.34);
      vec2 alt=abs(tubes);
      float lightbars=hot(vec2(abs(alt.x-.094),alt.y-9.),vec2(.113,1.1))+hot(vec2(abs(alt.x-.094),alt.y),vec2(.118,1.16))*stutter;
      lightbars+=hot(alt-vec2(8.,6.5),vec2(1.,.22))+hot(alt-vec2(8.,13.),vec2(1.,.16));
@@ -138,7 +139,9 @@ function buildCampus(T,scene,camera,tex) {
   return batches.get(id);
  }
  const cube=new T.BoxGeometry(1,1,1).toNonIndexed().attributes;
+ let lift=0;
  function box(x,y,z,w,h,d,color=0xffffff,id='plain',rot=0,em=0){
+  y+=lift;
   const buf=batch(id),cos=Math.cos(rot),sin=Math.sin(rot);
   const r=(color>>16&255)/255,g=(color>>8&255)/255,b=(color&255)/255;
   let sw=1,sh=1,sd=1;
@@ -280,7 +283,7 @@ function buildCampus(T,scene,camera,tex) {
    g.fillStyle='#40271945';g.fillRect(-w*.5,-h*.5,w,h);
  });
  function pipe(points,r=.015,col=0x171918,steps=14,edges=5){
-   const c=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
+   const c=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(p[0],p[1]+lift,p[2])));
    const geo=new T.TubeGeometry(c,steps,r,edges,false);
    const src=geo.attributes,buf=batch('plain');
    for(const i of geo.index.array){
@@ -295,12 +298,15 @@ function buildCampus(T,scene,camera,tex) {
  }
  const cream=0xe2ddc8,dark=0x393a34,tan=0xa59781,iron=0x666458;
  box(0,-.08,0,36.3,.16,30.3,0xffffff,'floor');
- box(0,3.68,0,36.3,.16,30.3,0xe5e4da,'ceiling');
+ box(0,6.98,0,36.3,.16,30.3,0xe5e4da,'ceiling');
  function wall(x,z,w,d){
   walls.push(solid(x,z,w,d));
   box(x,1.8,z,w,3.6,d,0xffffff,'wall');
   box(x,.081,z,w+.061,.162,d+.061,0x59594d,'wood');
-  box(x,3.47,z,w+.087,.24,d+.087,0xb0afa3);
+  box(x,3.52,z,w+.075,.145,d+.075,0x92867a);
+  box(x,5.25,z,w,3.3,d,0xc0beb2,'wall');
+  box(x,6.74,z,w+.087,.24,d+.087,0xb0afa3);
+  box(x,6.57,z,w+.038,.044,d+.038,0x928e84);
  }
  wall(0,-15.1,36.4,.2);wall(0,15.1,36.4,.2);wall(-18.1,0,.2,30);wall(18.1,0,.2,30);
  for(let sx of [-1,1])for(let sz of [-1,1]){
@@ -310,16 +316,17 @@ function buildCampus(T,scene,camera,tex) {
    const l=z===2?5.6:10.8;
    let x1=2.25,x2=13.5;
    wall(sx*(x1+l-1)/2,z*sz,l-1-x1,.22);wall(sx*(l+1+x2)/2,z*sz,x2-l-1,.22);
-   box(sx*l,3.13,z*sz,2,.94,.22,cream,'wall');
-   box(sx*l,2.62,z*sz,2.22,.145,.34,0x8b8175,'wood');
-   for(let u of [-.975,.975])box(sx*(l+u),1.32,z*sz,.128,2.65,.34,0xb3b6a8,'wood');
+   box(sx*l,6.22,z*sz,2,1.36,.22,cream,'wall');
+   box(sx*l,5.54,z*sz,2.22,.145,.34,0x8b8175,'wood');
+   for(let u of [-.975,.975])box(sx*(l+u),2.77,z*sz,.128,5.54,.34,0xb3b6a8,'wood');
    const id='room'+sx+sz;
    let title=sz<0?(sx<0?'101   БИБЛИОТЕКА':'102   ЛАБОРАТОРИЯ'):(sx<0?'103   ЛЕКТОРИЙ':'104   ДЕКАНАТ');
    stamp(id,title);
-   box(sx*l,2.99,z*sz+(z===2?-sz:sz)*.139,1.6,.427,.044,0xffffff,id,0,.77);
+   box(sx*l,5.99,z*sz+(z===2?-sz:sz)*.139,1.91,.54,.044,0xffffff,id,0,.77);
+   box(sx*(l+1.83),2.02,z*sz+(z===2?-sz:sz)*.143,1.52,.40,.05,0xffffff,id,0,.62);
   }
   wall(2.25*sx,Z,.22,9);wall(13.5*sx,Z,.22,9);
-  box(13.5*sx,3.3,13*sz,.38,.58,4,cream,'wall');
+  box(13.5*sx,6.6,13*sz,.38,.58,4,cream,'wall');
   // Sealed service doors on the main hall.
   let x=2.126*sx,z=sz*4.24;
   box(x,1.27,z,.11,2.54,1.47,0xa39887,'wood');
@@ -376,6 +383,7 @@ function buildCampus(T,scene,camera,tex) {
  box(1.92,1.49,14.84,.51,.85,.27,iron,'metal');
  for(let j=0;j<3;j++)box(1.92,1.23+j*.23,14.69,.28,.12,.09,0xfd5422,'redLamp',0,.86);
  solid(.13,14.82,4.4,.54);
+ lift=3.30;
  stamp('guide','← 101     •     102 →','#17383a');stamp('south','← 103     •     104 →','#17383a');
  for(let s of [-1,1]){
   box(0,3.36,s*2.04,4.32,.48,.36,0xc9c3b5,'wall');
@@ -383,10 +391,12 @@ function buildCampus(T,scene,camera,tex) {
   for(let j=0;j<4;j++)box(s*(1.89-j*.108),3.38-(j%2)*.074,0,.08,.08,29.9,[0x684438,iron,0x827869,0x706350][j],'metal');
   for(let j=-4;j<=4;j++)box(s*1.803,3.218,3.34*j,.66,.058,.076,dark);
  }
+ lift=0;
  // Emergency beacons.
  for(let [x,z] of [[1.96,6.0],[15.5,0],[-15.5,0]]){
   box(x,2.43,z,.25,.08,.27,dark);box(x,2.304,z,.207,.23,.204,0xff401f,'redLamp',0,1.86);
  }
+ lift=3.30;
  function lamp(x,z,angle,lit=true){
   box(x,3.475,z,.42,.135,1.68,0x6d6c5e,'metal',angle);
   for(let u of [-1,1])box(x+.094*u*Math.cos(angle),3.373,z-.094*u*Math.sin(angle),.058,.064,1.53,lit?0xc1e7ee:0x514d49,lit&&z===0?'flickering':'plain',angle,lit?1.56:0);
@@ -406,6 +416,25 @@ function buildCampus(T,scene,camera,tex) {
    pipe([[x,3.5,z],[x+.066,3.167,z+.037],[x-.078,2.92,z+.156],[x+.112,y,z+.167]],.021,0x171815,11);
    rod(x+.112,z+.167,y-.097,.097,.052,0x463e34);
    pipe([[x+.111,y-.1,z+.166],[x+.114,y-.179,z+.167],[x+.16,y-.213,z+.159]],.007,0x90452f,6);
+ }
+ lift=0;
+ // Clerestory windows and a second tier of rails in the high entrance hall.
+ for(let sx of [-1,1]){
+   for(let z of [-12.7,-6.5,0,6.5,12.7]){
+     const x=17.974*sx;
+     box(x,4.95,z,.075,2.18,2.89,0x716c5c,'wood');
+     box(x-.04*sx,4.95,z,.06,2.04,2.77,0x88afba,'pane',pi/2,.67);
+     for(let dz of [-1.34,-.67,0,.67,1.34])box(x-.10*sx,4.95,z+dz,.09,2.04,.061,0x8e836d,'wood');
+     box(x-.09*sx,5.36,z,.09,.07,2.79,0x736b5b,'wood');
+     box(x-.11*sx,3.84,z,.32,.115,3.02,0xc3b5a4,'wood');
+   }
+   for(let z of [-9.7,-3.45,3.45,9.7]){
+     box(2.071*sx,5.11,z,.13,3.02,.37,0x918b73,'wall');
+     box(2.046*sx,3.77,z,.205,.28,.46,0xaca295,'wood');
+     box(2.046*sx,6.43,z,.205,.28,.46,0xaca295,'wood');
+   }
+   for(let y of [4.23,4.33,4.43])
+     box(2.055*sx,y,0,.064,.054,29.9,y===4.33?0x795141:0x55575a,'metal');
  }
  const bookColors=[0x783f2d,0x806447,0x51453c,0x62513a,0x625739,0x343535,0x31524d,0x625842,0x64332d];
  function shelf(x,z,full){
@@ -677,9 +706,9 @@ function buildCampus(T,scene,camera,tex) {
    }
  }
  for(let z of [-9,0,9]){
-   halo(0,3.32,z,2.25,1.42,0,[.112,.228,.285],z===0?3:0);
-   halo(0,2.07,z,2.35,2.73,0,[.069,.155,.2],2);
-   halo(0,3.32,z,3.35,1.3,pi/2,[.075,.16,.19],z===0?3:0);
+   halo(0,6.62,z,2.25,1.42,0,[.112,.228,.285],z===0?3:0);
+   halo(0,3.77,z,2.35,5.96,0,[.069,.155,.2],2);
+   halo(0,6.62,z,3.35,1.3,pi/2,[.075,.16,.19],z===0?3:0);
  }
  for(let [x,z,y] of [[1.93,6,2.31],[15.5,0,2.3],[-15.5,0,2.3],[0,14.57,3.04]]){
    halo(x,y,z,2.77,2.26,0,[.37,.25,.17],1);
@@ -687,8 +716,8 @@ function buildCampus(T,scene,camera,tex) {
  }
  for(let s of [-1,1]){
    for(let z of [-13,-6.5,6.5,13]){
-     halo(8*s,3.31,z,3.65,1.64,0,[.15,.19,.2]);
-     halo(8*s,2.23,z,3.18,2.68,0,[.092,.13,.145],2);
+     halo(8*s,6.61,z,3.65,1.64,0,[.15,.19,.2]);
+     halo(8*s,3.88,z,3.18,5.9,0,[.092,.13,.145],2);
    }
    for(let z of [-12.8,-6.5,0,6.5,12.8])halo(17.65*s,1.67,z,3.15,3.1,-s*pi*.5,[.069,.17,.30],2,3.94);
  }
@@ -742,7 +771,7 @@ function buildCampus(T,scene,camera,tex) {
    item.group.rotation.set(0,t*1.19,.41);
    U['abc'[item.i]].value=+!item.got;
   }
-  shadow.position.set(enemy.position.x,.01,enemy.position.z);shadow.visible=enemy.visible;
+  shadow.position.set(enemy.position.x,.01,enemy.position.z);shadow.visible=enemy.visible&&!fx.air;
   front.position.copy(camera.position);front.color.setHex(attack>0?0xffaf87:0xffe2be);front.position.y+=attack>0?-.22:.25;front.position.x-=.19;
   front.intensity=menu?5.25:(attack>0?.38:torch*Math.min(5.7,.18+.43*camera.position.distanceTo(enemy.position)**2)+.08)*brightness;
   headLamp.position.copy(enemy.position);headLamp.position.z+=.96*Math.cos(enemy.rotation.y);headLamp.position.x+=.96*Math.sin(enemy.rotation.y);headLamp.position.y=1.90;
@@ -753,10 +782,15 @@ function buildCampus(T,scene,camera,tex) {
   headLamp.intensity*=fx.occluded?.24:1;
   if(fx.down)headLamp.intensity*=.16;
   if(fx.assist){
-    front.intensity=6.4*brightness;
+    front.intensity=(fx.talking?1.64:9.5)*brightness;
     front.color.setHex(0xffead7);
     back.intensity=2.0;ambient.intensity=1.37*brightness;
     headLamp.intensity=.32
+  }
+  if(fx.talking){
+    front.position.x-=.33;front.position.y+=.23;
+    ambient.intensity=1.01*brightness;headLamp.intensity=0;
+    front.color.setHex(0xffe6d3)
   }
   dust.geometry.setDrawRange(0,fx.high===false?1700:3300);
   dust.position.y=Math.sin(t*.25)*.34;dust.position.x=.37*Math.cos(t*.22);
