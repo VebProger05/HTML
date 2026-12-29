@@ -157,6 +157,21 @@ function createCampusSound() {
       hiss(target,2750,5,v*0.072,0.19,0.167,0.036,525);
     }
   }
+  // A short, breathy finger whistle. Pitch follows the pressure of one exhale.
+  function whistle(p) {
+    const src=ctx.createOscillator(), env=gain(0), t=ctx.currentTime+0.022;
+    const pitch=rand(0.974,1.024);
+    for (const [d,hz,v] of [[0,966,0],[0.032,1370,0.048],[0.085,1610,0.084],
+      [0.139,1570,0.058],[0.151,1588,0.069],[0.183,1554,0.059],
+      [0.235,1410,0.042],[0.287,1032,0.001],[0.303,938,0]]) {
+      src.frequency.linearRampToValueAtTime(hz*pitch,t+d);
+      env.gain.linearRampToValueAtTime(v,t+d);
+    }
+    src.connect(env).connect(pan(p)).connect(bus);
+    src.start(t); src.stop(t+0.31);
+    hiss(p,1280,0.83,0.21,0.39,0,0.064,2170);
+    hiss(p,3250,1.95,0.105,0.24,0.133,0.046,1230);
+  }
   function pipes() {
     const p = (Math.random()<0.5?-1:1)*rand(0.38,0.94);
     const choice = Math.random();
@@ -243,6 +258,58 @@ function createCampusSound() {
     if (!ctx || muted || paused) return;
     const p = panTo(Number(position)||0);
     switch(id) {
+      case 'assist':
+        whistle(p); break;
+      case 'heroStep':
+        // Rubber sole on polished tile, lighter and quicker than the hunter.
+        knock(p,rand(162,188),68,0.154,0.196);
+        hiss(p,306,0.84,0.58,0.177);
+        hiss(p,rand(1930,2430),0.94,0.209,0.113,0.016,0.006,810);
+        hiss(p,rand(914,1185),8.2,0.182,0.126,0.041,0.017,1610);
+        break;
+      case 'spin': {
+        // Heel pivot, jacket, then a moving rush of air peaking just before contact.
+        const sweep=pan(panTo(p-0.34)), t=ctx.currentTime;
+        if (sweep.pan) {
+          sweep.pan.setValueAtTime(panTo(p-0.34),t);
+          sweep.pan.linearRampToValueAtTime(p,t+0.236);
+          sweep.pan.linearRampToValueAtTime(panTo(p+0.32),t+0.32);
+        }
+        sweep.connect(bus);
+        hiss(p,1730,8,0.37,0.158,0,0.019,830);
+        hiss(sweep,3080,1.31,0.16,0.262,0.012,0.061,491);
+        hiss(sweep,338,1.25,0.83,0.342,0,0.222,110);
+        hiss(sweep,506,0.92,0.39,0.234,0.092,0.132,1640);
+        break;
+      }
+      case 'impact':
+        unease*=0.35;
+        tension.gain.setTargetAtTime(0,ctx.currentTime,0.053);
+        // Shoe slap, compressed fabric, and a low transient with a short tail.
+        hiss(p,2150,0.7,0.54,0.118,0,0.002,480);
+        knock(p,208,59,0.251,0.166);
+        hiss(p,368,0.9,1.09,0.276,0.008,0.005,110);
+        knock(p*0.62,87,37,0.285,0.535,0.018);
+        hiss(p,783,1.21,0.33,0.365,0.031,0.022,239);
+        break;
+      case 'floor':
+        // Shoulder lands first, followed by a heel and the jacket zipper.
+        hiss(p,280,0.77,0.81,0.493,0,0.011,105);
+        knock(p,124,42,0.213,0.494);
+        hiss(p,1020,0.76,0.31,0.244,0.012,0.017,410);
+        knock(p,184,72,0.146,0.261,0.112);
+        for (const d of [0.08,0.109,0.17]) {
+          hiss(p,3170,3,0.139,0.063,d);
+          knock(p,rand(1790,2110),1330,0.027,0.091,d);
+        }
+        hiss(p,1306,1.33,0.183,0.43,0.141,0.058,305);
+        break;
+      case 'waking':
+        hiss(p,712,0.96,0.22,0.54,0,0.09,270);
+        rasp(p,0.63,0.76,0.121);
+        knock(p,147,64,0.092,0.233,0.51);
+        hiss(p,1130,1.2,0.22,0.398,0.54,0.088,2705);
+        break;
       case 'burst':
         hiss(0.22,3180,1.6,0.41,0.078);
         knock(0.12,352,113,0.17,0.14,0.018);

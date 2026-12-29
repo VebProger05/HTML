@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id),T=window.THREE, canvas=$('world'), sound
 const {sin,cos,atan2,hypot,abs,min,max,floor,round,PI}=Math;
 const clamp=(x,a,b)=>min(b,max(a,x)),dist=(a,b)=>hypot(a.x-b.x,a.z-b.z),copy=({x,z})=>({x,z});
 let time=0,playTime=0,state='loading',ui='',cameFrom='',cam,scene,level,actor,renderer,nav;
-let p,enemy,stamina,breathing,deviceScale=1,count,torch=true,running=false,runTouch=false,hidden=null,muted=false;
+let p,enemy,rescue,deviceScale=1,count,torch=true,running=false,runTouch=false,hidden=null,muted=false;
 let attack=0,walk=0,noticeTime=0,near=null,lastFrame=0,menuPhase=0,autoScale=1,frameAvg=0,frames=0;
 const keys=new Set(),stick={x:0,z:0},exit={x:0,z:14.51},lookVec=new T.Vector3(),headPos=new T.Vector3();
 let touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
@@ -88,9 +88,28 @@ function spare(pick){
 }
 function setCrouch(enabled){
  crouch=enabled;$('quietStep').classList.toggle('active',enabled);
- if(enabled){runTouch=false;$('sprint').classList.remove('on')}
+ if(enabled){runTouch=false;showSprint(false)}
 }
-function quiet(){if(state==='play'&&!hidden)setCrouch(!crouch)}
+function showSprint(on){
+ for(const id of ['sprint','runKey']){
+   const b=$(id);
+   if(b.classList.contains('on')!==on){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}
+ }
+}
+function sprint(){
+ if(state!=='play'||rescue.active)return;
+ runTouch=!runTouch;if(runTouch)setCrouch(false);
+ showSprint(runTouch);
+}
+function assist(){
+ if((state!=='play'&&state!=='attack')||rescue.active||enemy.down)return;
+ if(!rescue.enter(enemy))return;
+ state='play';attack=0;ring=null;burst=0;running=false;
+ document.body.classList.remove('grabbed');
+ $('strips').hidden=true;$('top').hidden=$('hud').hidden=false;
+ $('hurt').style.opacity=0;$('notice').style.opacity=0;noticeTime=0;
+}
+function quiet(){if(state==='play'&&!hidden&&!rescue.active)setCrouch(!crouch)}
 function freeEscape(sec){
  const e=enemy;Object.assign(e,{chase:false,stun:sec,speed:0,knows:false,check:0,focus:0,memory:null,track:[],rethink:0,index:(e.index+3)%route.length});
  hidden=null;$('strips').hidden=true;
@@ -101,15 +120,15 @@ function inSights(){
  return r<9.01&&look(p,enemy)>(touch?.77:.843)&&abs(pitch-p.pitch)<.72&&clear(p,enemy);
 }
 function defend(){
- if(state!=='play'||hidden)return;
+ if(state!=='play'||hidden||rescue.active)return;
  if(!charges||delay>0){sound.effect('empty');alertText(!charges?'Зарядов нет. Проверь ящики на скамьях.':'Вспышка заряжается…',1.6);return}
  if(!inSights()){alertText('Наведи прицел на смотрителя с расстояния до 9 м.',1.9);return}
- charges--;shots++;burst=.43;delay=3.3;stamina=max(.64,stamina);breathing=false;
+ charges--;shots++;burst=.43;delay=3.3;
  enemy.angle=faceYaw(p.x-enemy.x,p.z-enemy.z);
  freeEscape([4.8,3.8,2.55][mode]);sound.effect('burst');sound.effect('dazed');alertText('Уходи, пока он не видит!',1.8)
 }
 function distract(){
- if(state!=='play'||hidden)return;
+ if(state!=='play'||hidden||rescue.active)return;
  if(!clocks||ring){sound.effect('empty');alertText(ring?'Будильник ещё звенит.':'Будильников нет. Поищи ящики с припасами.',1.7);return}
  const dx=sin(p.yaw),dz=-cos(p.yaw);
  let hit=copy(p);
@@ -122,9 +141,19 @@ function distract(){
  ring={...hit,age:0,from:{...copy(p),y:cam.position.y-.21},yaw:PI-p.yaw,flight:.25+d*.044,rings:0};
  clocks--;usedAlarm++;sound.effect('lure');alertText('Будильник брошен. Уйди из поля зрения.',2.5)
 }
-function tickTools(dt){
+function tickTools(dt,elapsed=dt){
  burst=max(0,burst-dt);delay=max(0,delay-dt);blackout=max(0,blackout-dt);
- enemy.stun=max(0,enemy.stun-dt);enemy.distract=max(0,enemy.distract-dt);
+ const previousStun=enemy.stun;
+ // Count actual foreground time even on devices that render below 10 fps.
+ enemy.stun=max(0,enemy.stun-(enemy.down?elapsed:dt));
+ if(enemy.down){
+   if(previousStun>1.3&&enemy.stun<=1.3)sound.effect('waking');
+   if(enemy.stun<1e-7){
+    enemy.down=false;enemy.stun=0;
+    alertText('Смотритель снова на ногах!',2.1)
+   }
+ }
+ enemy.distract=max(0,enemy.distract-dt);
  if(ring){
   ring.age+=dt;
   const elapsed=ring.age-ring.flight;
@@ -150,7 +179,7 @@ function gearUI(){
    const tag=document.querySelector(el);if(tag.textContent!==String(n))tag.textContent=n
  }
  $('bagState').hidden=!bag;$('keyState').hidden=!key;
- $('daze').textContent=enemy.stun>0?'Можно бежать  ·  '+enemy.stun.toFixed(1).replace('.',',')+' с':'';
+ $('daze').textContent=!enemy.down&&enemy.stun>0?'Можно бежать  ·  '+enemy.stun.toFixed(1).replace('.',',')+' с':'';
  $('whiteout').style.opacity=$('flash').checked?Math.pow(burst/.43,2)*.73:0;
 }
 function setupExtras(){
@@ -166,8 +195,8 @@ function setupExtras(){
 }
 
 function resetInput(){
- keys.clear();runTouch=false;running=false;stick.x=stick.z=0;
- $('stick').firstElementChild.style.transform='';$('sprint').classList.remove('on');
+ keys.clear();running=false;stick.x=stick.z=0;
+ $('stick').firstElementChild.style.transform='';showSprint(runTouch);
  drag=null;thumb=null;
 }
 function zone(x,z){
@@ -253,7 +282,7 @@ function pursue(dt,speed){
  if(d<1.035&&visible&&(!hidden||e.knows)&&abs(p.x-e.x)+abs(p.z-e.z)<1.55){
    e.angle=toPlayer;
    if(bag){
-    bag=false;slips++;freeEscape(3.25);stamina=1;breathing=false;setCrouch(false);
+    bag=false;slips++;freeEscape(3.25);setCrouch(false);
     sound.effect('escape');alertText('Он схватил рюкзак. Ты вырвался! Беги!',2.9);return
    }
    capture();return;
@@ -296,7 +325,7 @@ function focus(){
  return picks.sort((a,b)=>dist(a.target,p)-dist(b.target,p))[0];
 }
 function use(){
- if(state!=='play')return;
+ if(state!=='play'||rescue.active)return;
  const pick=focus();
  if(!pick){if(touch)alertText('Подойди ближе и посмотри на предмет',1.7);return}
  const e=enemy;
@@ -320,11 +349,15 @@ function use(){
  }
 }
 function flashlight(){
- if(state!=='play'||hidden)return;
+ if(state!=='play'||hidden||rescue.active)return;
  torch=!torch;$('lamp').classList.toggle('on',torch);sound.effect('torch');
 }
-function player(dt){
- tickTools(dt);
+function player(dt,elapsed=dt){
+ tickTools(dt,elapsed);
+ if(rescue.update(time,dt,enemy,p)){
+   sound.update(dt,{speed:0,dist:99,stunned:true,occluded:true});
+   return;
+ }
  let x=+keys.has('KeyD')-keys.has('KeyA')+stick.x,z=+keys.has('KeyW')-keys.has('KeyS')-stick.z;
  let f=hypot(x,z);if(f>1){x/=f;z/=f}
  if(keys.has('ArrowRight'))p.yaw+=dt*1.84;if(keys.has('ArrowLeft'))p.yaw-=dt*1.84;
@@ -332,13 +365,16 @@ function player(dt){
  p.pitch=clamp(p.pitch,-1.24,1.24);
  if(crouch&&(keys.has('ShiftLeft')||keys.has('ShiftRight')||runTouch))setCrouch(false);
  low+=((crouch?1:0)-low)*(1-Math.exp(-dt*10));
- running=!hidden&&f>.09&&(runTouch||keys.has('ShiftLeft')||keys.has('ShiftRight'))&&!breathing;
- let d=(running?4.86:crouch?1.39:2.46)*dt,old=copy(p);
- if(!hidden)move(p,d*(cos(p.yaw)*x+sin(p.yaw)*z),d*(sin(p.yaw)*x-cos(p.yaw)*z));
+ const fast=runTouch||keys.has('ShiftLeft')||keys.has('ShiftRight');
+ running=!hidden&&f>.09&&fast;
+ showSprint(fast);
+ const old=copy(p),d=(running?6.6:crouch?1.39:2.73)*dt;
+ if(!hidden){
+   const steps=max(1,Math.ceil(d/.12)),step=d/steps;
+   const dx=step*(cos(p.yaw)*x+sin(p.yaw)*z),dz=step*(sin(p.yaw)*x-cos(p.yaw)*z);
+   for(let i=0;i<steps;i++)move(p,dx,dz)
+ }
  let speed=dist(p,old)/max(.0001,dt);
- stamina=clamp(stamina+(running&&speed>.5?-.185:.114)*dt,0,1);
- if(stamina<=0)breathing=true;
- if(stamina>.3)breathing=false;
  walk+=speed*dt*2.82;
  let sway=$('sway').checked?min(speed*.31,1):0;
  cam.position.set(p.x,1.615-.53*low+sin(walk*2)*.029*sway+sin(time*2)*.005,p.z);
@@ -364,15 +400,12 @@ function player(dt){
  if(!text&&e.chase&&!hidden&&r<11)text=inSights()&&charges>0&&delay<=0?(touch?'Жми на молнию!':'[ Q ]  Ослепить'):'Беги!';
  if($('hint').textContent!==text)$('hint').textContent=text;
  $('use').classList.toggle('ready',!!near);
- $('lungs').style.opacity=stamina>.996?0:1;
- $('lungs').firstElementChild.style.transform='scaleX('+stamina+')';
- $('lungs').firstElementChild.style.background=breathing?'#ef6a4c':'';
  if((noticeTime-=dt)<0)$('notice').style.opacity=0;
  const pan=((e.x-p.x)*cos(p.yaw)+(e.z-p.z)*sin(p.yaw))/max(.1,r);
  sound.update(dt,{speed,running,hidden:!!hidden,dist:r,pan:clamp(pan,-1,1),pursuerSpeed:e.speed,chasing:e.chase,occluded:!clear(p,e),crouch,stunned:e.stun>0,flashReady:charges>0&&!delay,blackout:blackout>0});
 }
 function capture(){
- state='attack';attack=.001;hidden=null;$('strips').hidden=true;$('top').hidden=$('hud').hidden=true;
+ state='attack';attack=.001;hidden=null;$('strips').hidden=true;$('top').hidden=true;$('hud').hidden=false;document.body.classList.add('grabbed');
  sound.effect('caught');resetInput();enemy.speed=0;enemy.angle=faceYaw(p.x-enemy.x,p.z-enemy.z);
 }
 function catchView(dt){
@@ -417,22 +450,22 @@ function drawMap(){
 }
 function begin(){
  if(!level)return;
- state='play';ui='';count=0;
+ state='play';ui='';count=0;runTouch=false;rescue.reset();document.body.classList.remove('grabbed');
  notes.clear();digits=String(floor(100+rnd(900)));pin='';charges=clocks=[3,2,1][mode];
  bag=mode===0;key=false;ring=null;burst=delay=blackout=shots=usedAlarm=slips=speedNow=low=0;setCrouch(false);
  for(const v of items)v.got=false;
- torch=true;hidden=null;playTime=0;walk=0;stamina=1;breathing=false;attack=0;
+ torch=true;hidden=null;playTime=0;walk=0;attack=0;
  p={x:0,z:13,yaw:0,pitch:-.028};
  enemy={x:-15.55,z:-12.9,index:1,angle:PI*.36,chase:false,speed:0,knows:false,focus:0,rethink:0,track:[],memory:null,check:mode===2?.4:2.8,stun:0,distract:0};
  for(let f of level.items)f.got=false;
  resetInput();gearUI();sound.start();sound.pause(false);sound.effect('start');
  $('menu').hidden=$('panel').hidden=true;$('hud').hidden=$('top').hidden=$('plan').hidden=$('stop').hidden=false;
  $('lamp').classList.add('on');$('hurt').style.opacity=0;
- alertText(touch?'Молния — вспышка. Часы — приманка. Рука — действие.':'E — действие   ·   Q — вспышка   ·   G — приманка   ·   M — план',6);
+ alertText(touch?'Включи «БЕГ» и двигай джойстик. Щит зовёт Латифова.':'Shift — бег   ·   R — бег вкл/выкл   ·   H — помощь   ·   E — действие   ·   M — план',5.7);
  requestLook();lastFrame=performance.now();
 }
 function end(won,secret=false){
- state='end';sound.effect(won?'win':'locked');
+ document.body.classList.remove('grabbed');state='end';sound.effect(won?'win':'locked');
  $('ending').textContent=won?'СНАРУЖИ   /   00:13':'КОРПУС 13   /   ЗАПИСЬ ПРЕРВАНА';
  $('headline').textContent=won?'Ты выбрался':'Он тебя нашёл';
  $('epilogue').textContent=won?'За спиной захлопнулась дверь. В тёмном окне на первом этаже кто-то всё ещё смотрит тебе вслед.':'Сверни за угол, выключи фонарь и спрячься, пока смотритель не видит тебя. Беги только в опасности.';
@@ -448,12 +481,12 @@ function end(won,secret=false){
    if(!record[k]||playTime<record[k]){record[k]=playTime;persist()}
    best='  ·  РЕКОРД '+fmt(record[k]);
   }
-  $('score').textContent=rank[mode].toUpperCase()+'  ·  '+fmt(playTime)+best+'\nПРЕДОХРАНИТЕЛИ '+count+'/3   ·   ЗАПИСИ '+notes.size+'/3\nВСПЫШКИ '+shots+'   ·   ПРИМАНКИ '+usedAlarm;
+  $('score').textContent=rank[mode].toUpperCase()+'  ·  '+fmt(playTime)+best+'\nПРЕДОХРАНИТЕЛИ '+count+'/3   ·   ЗАПИСИ '+notes.size+'/3\nВСПЫШКИ '+shots+'   ·   ПРИМАНКИ '+usedAlarm+'\nВЫЗОВЫ ЛАТИФОВА  '+rescue.uses;
   $('top').hidden=$('hud').hidden=true;$('strips').hidden=true;$('hurt').style.opacity=won?0:.46;
  panel('result');$('closePanel').hidden=true;
 }
 function home(){
- state='menu';ui='';ring=null;key=false;blackout=burst=0;resetInput();document.exitPointerLock?.();sound.pause(true);
+ state='menu';ui='';rescue.reset();runTouch=false;document.body.classList.remove('grabbed');ring=null;key=false;blackout=burst=0;resetInput();document.exitPointerLock?.();sound.pause(true);
  $('top').hidden=$('menu').hidden=false;$('hud').hidden=$('panel').hidden=$('plan').hidden=$('stop').hidden=$('strips').hidden=true;
  $('hurt').style.opacity=0;attack=0;menuPhase=0;
 }
@@ -478,7 +511,7 @@ function back(){
  if(ui==='info'||ui==='settings')return panel('paused');
  if(state==='paused')resume();
 }
-function plan(){if(ui==='mapPanel')return back();if(state==='play'){sound.effect('map');panel('mapPanel')}}
+function plan(){if(rescue.active)return;if(ui==='mapPanel')return back();if(state==='play'){sound.effect('map');panel('mapPanel')}}
 function requestLook(){
  if(touch||document.pointerLockElement||!canvas.requestPointerLock)return;
  try{canvas.requestPointerLock()?.catch(()=>{})}catch{}
@@ -495,10 +528,11 @@ $('audio').onclick=()=>{muted=!muted;sound.mute(muted);$('audio').querySelector(
 $('full').onclick=()=>{let a=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();a?.catch(()=>{})};
 $('quality').onchange=()=>{autoScale=1;size()};
 $('use').onclick=use;$('lamp').onclick=flashlight;
-$('sprint').onclick=()=>{runTouch=!runTouch;$('sprint').classList.toggle('on',runTouch)};
+$('sprint').onclick=$('runKey').onclick=sprint;$('assist').onclick=assist;
 window.addEventListener('keydown',e=>{
  if(e.repeat)return;
  let k=e.code;
+ if(k==='KeyH'&&(state==='play'||state==='attack')){e.preventDefault();assist();return}
  if(k==='Escape'){if(state==='play')panel('paused');else if(ui)back();return}
  if(ui==='lock'){
   if(k==='Backspace'||k==='Enter'||/^[0-9]$/.test(e.key)){e.preventDefault();padAction(k==='Backspace'?'⌫':k==='Enter'?'OK':e.key)}
@@ -506,7 +540,7 @@ window.addEventListener('keydown',e=>{
  }
  if(k==='KeyM'||k==='Tab'&&state==='play'){e.preventDefault();plan();return}
  if(state!=='play')return;
- keys.add(k);if(k==='KeyC')quiet();if(k==='KeyQ')defend();if(k==='KeyG')distract();if(k==='KeyE'||k==='Space')use();if(k==='KeyF')flashlight();if(k==='KeyP')panel('paused');
+ keys.add(k);if(k==='KeyR')sprint();if(k==='KeyC')quiet();if(k==='KeyQ')defend();if(k==='KeyG')distract();if(k==='KeyE'||k==='Space')use();if(k==='KeyF')flashlight();if(k==='KeyP')panel('paused');
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
 document.addEventListener('pointerlockchange',()=>{if(state==='play'&&!document.pointerLockElement&&!touch)panel('paused')});
@@ -514,7 +548,7 @@ function left(){if(state==='play')panel('paused');else resetInput()}
 window.addEventListener('blur',left);document.addEventListener('visibilitychange',()=>{if(document.hidden)left()});
 let drag=null,thumb=null;
 function turn(dx,dy,rate){
- if(state!=='play')return;
+ if(state!=='play'||rescue.active)return;
  const f=Number($('sensitivity').value)*rate;
  p.yaw+=dx*f;p.pitch=clamp(p.pitch-dy*f,-1.24,1.24);
 }
@@ -522,7 +556,7 @@ document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canva
 canvas.onpointerdown=e=>{
  if(state!=='play'||drag)return;
  if(e.pointerType==='touch')switchInput(true);
- if(!touch&&document.pointerLockElement===canvas){if(e.button===0)defend();if(e.button===2)distract();return}
+ if(!touch&&document.pointerLockElement===canvas){if(e.button===0)defend();if(e.button===2)distract();if(e.button===1)assist();return}
  if(!touch&&!document.pointerLockElement)requestLook();
  drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);
 };
@@ -581,7 +615,7 @@ function frame(now){
  lastFrame=now;const dt=clamp(frameDuration*.001,.0001,.1);
  time+=dt;
  if(state==='play'){
-  playTime+=dt;player(dt);
+  playTime+=dt;player(dt,max(0,frameDuration*.001));
   if(++frames>6){frameAvg=frameAvg*.94+frameDuration*.06;
    if(frames>25&&frameAvg>38&&autoScale>.63){autoScale*=.82;size();frames=frameAvg=0}
   }
@@ -595,23 +629,24 @@ function frame(now){
    cam.rotation.set(v<1?-.015:-.067,Math.atan(min(.61,v*horizontal)),.014,'YXZ');
    actor.root.position.set(v<1?-.1:.04,0,v<1?6.3:7.45);
    actor.root.rotation.y=v<1?-.038:-.142;
-   actor.step(time,dt,0,false,0);
+   actor.step(time,dt,0,false,0);actor.knock(-1);
    $('stamp').textContent='00:'+fmt(780+menuPhase);
  }else if(state==='play'||state==='attack'){
    actor.root.position.set(enemy.x,0,enemy.z);actor.root.rotation.y=enemy.angle;
-   actor.step(time,dt,enemy.speed,enemy.chase,min(1,attack*2.67),min(1,enemy.stun*2.8));
+   actor.step(time,dt,enemy.speed,enemy.chase,min(1,attack*2.67),enemy.down?0:min(1,enemy.stun*2.8));
+   actor.knock(enemy.down?30-enemy.stun:-1,enemy.space);
    if(state==='attack')catchView(dt);
  }
- let intensity=menu?.10:torch&&!hidden?1:0;
+ let intensity=rescue.active?.61:menu?.10:torch&&!hidden?1:0;
  if(state==='attack'||state==='end'&&attack)intensity=.44;
  const f=$('flash').checked?Math.pow(burst/.43,2):0;
  const high=$('quality').value!=='0.68'&&autoScale>.72;
  const dark=blackout?min(1,blackout*2.3):0;
  const gain=Number($('brightness').value)*(1-dark*(torch?.38:.59));
  const danger=!menu&&enemy.chase?clamp(1-dist(p,enemy)/11,0,1):0;
- level.update(time,intensity*(1+dark*.45),actor.root,gain,attack,menu,{flash:f,powered:!menu&&count===3,occluded:!menu&&!clear(p,enemy),high});
+ level.update(time,intensity*(1+dark*.45),actor.root,gain,attack,menu,{flash:f,powered:!menu&&count===3,occluded:!menu&&!rescue.active&&!clear(p,enemy),high,assist:rescue.active,down:!menu&&enemy.down&&enemy.stun<29.5});
  gear.update(time,ring,key,menu);
- optics.draw({t:time,dt,menu,walk,speed:speedNow,running,low,burst,charges,delay,panic:danger,attack,high,torch,touch,blackout:dark,showCamera:!menu&&!attack&&!hidden&&$('equipment').checked,sway:$('sway').checked,flash:f});
+ optics.draw({t:time,dt,menu,walk,speed:speedNow,running,low,burst,charges,delay,panic:danger,attack,high,torch,touch,blackout:dark,showCamera:!menu&&!rescue.active&&!attack&&!hidden&&$('equipment').checked,sway:$('sway').checked,flash:f});
 }
 function init(){
  try{
@@ -626,7 +661,7 @@ function init(){
   actor.setLogo?.($('logo').checked);
   optics=makeOptics(T,renderer,scene,cam);
   level.solids.push({x1:2.63,x2:4.06,z1:-15,z2:-14.25,high:false},{x1:-18,x2:-17.55,z1:2.3,z2:4.16,high:false});
-  nav=paths();home();lastFrame=performance.now()-100;
+  nav=paths();rescue=createRescue(T,scene,cam,valid,clear,nav,sound);home();lastFrame=performance.now()-100;
   frame(performance.now());$('load').hidden=true;
  }catch(err){
   $('loadText').textContent='Для игры нужен WebGL. Открой страницу в браузере с аппаратным ускорением.';

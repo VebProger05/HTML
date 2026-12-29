@@ -427,7 +427,8 @@ function createStalker(THREE) {
     const shade=(.65+.32*cord+.017*sin(141*y))*(.87-.19*bell(x/.022));
     c.setXYZ(j,c.getX(j)*shade,c.getY(j)*shade,c.getZ(j)*shade)
   }
-  piece(spine,neckline,flesh,0,0,0,0,0,0,details);
+  const neck=joint(spine,0,.67,0);
+  piece(neck,neckline,flesh,0,-.67,0,0,0,0,details);
   // The print is partially obscured by the diagonal strap on the reference.
   const print=paint(512,768,(c,w,h)=>{
     c.fillStyle='#12151c';c.fillRect(0,0,w,h);
@@ -623,10 +624,24 @@ function createStalker(THREE) {
   }
   for(const [bone,group] of parts)for(const [mat,b] of group)mesh(bone,geo(b.p,b.uv,b.i,b.n,b.c),mat);
   parts.clear();
-  let phase=.1,walk=0,rush=0;
+  // The usual foot shadow stays at the gameplay anchor. Track the sliding
+  // torso separately so it still contacts the ground when it lands.
+  const shadowMap=paint(96,128,(c,w,h)=>{
+    c.scale(w*.5,h*.5);c.translate(1,1);
+    const g=c.createRadialGradient(0,0,0,0,0,1);
+    g.addColorStop(0,'#000');g.addColorStop(.49,'#000c');g.addColorStop(.75,'#0006');g.addColorStop(1,'#0000');
+    c.fillStyle=g;c.fillRect(-1,-1,2,2)
+  });
+  const proneShadow=new T.Mesh(new T.PlaneGeometry(1.36,1),
+    new T.MeshBasicMaterial({map:shadowMap,transparent:true,depthWrite:false,fog:false}));
+  proneShadow.name='Контактная тень';proneShadow.rotation.x=-pi*.5;
+  root.add(proneShadow);
+  let phase=.1,walk=0,rush=0,fallenPose=false,poseTime=0;
   const down=new T.Vector3(0,-1,0),toElbow=new T.Vector3(),toWrist=new T.Vector3();
   const upperQ=new T.Quaternion(),lowerQ=new T.Quaternion(),inverseQ=new T.Quaternion();
   function step(t,dt,speed,chasing,attack=0,stun=0){
+    proneShadow.visible=false;fallenPose=false;poseTime=t;
+    neck.rotation.x=0;neck.scale.y=neck.scale.z=1;
     const shield=smooth(stun)*(1-sat(attack*3));
     const target=sat(speed/.93),v=sat((speed-1.55)/2.3);
     walk=mix(walk,target,1-Math.exp(-11*dt));rush=mix(rush,chasing?1:0,1-Math.exp(-7*dt));
@@ -693,8 +708,89 @@ function createStalker(THREE) {
       }
     }
   }
+  // Local -Z is away from the kicker. The root stays under the control of
+  // navigation. The pose is sampled by elapsed time and can be paused anywhere.
+  function knock(t,space=1){
+    if(!(t>=0&&t<30)){
+      if(fallenPose)step(poseTime,0,0,false);
+      return
+    }
+    fallenPose=true;
+    const ramp=(start,len)=>smooth((t-start)/len);
+    const hit=ramp(0,.095),blend=hit*(1-ramp(29.76,.24));
+    const shock=hit*(1-ramp(.17,.4));
+    const brace=ramp(28.67,.63),stand=ramp(29.18,.73);
+    const drop=sat((t-.048)/.514);
+    const fallen=drop*drop*(1-stand);
+    const bounce=bell((t-.653)/.055)*.044+bell((t-.794)/.035)*.009;
+    // The hips hit first. In front of a wall, fold into a slouch rather
+    // than letting the head pass through the wall.
+    const slide=Math.min(.84,Math.max(0,space-1.16));
+    const back=Math.asin(sat((space-.177)/.98));
+    const supine=smooth((back-.51)/1.05);
+    const travel=slide*(1-(1-sat((t-.012)/.754))**1.63);
+    const slump=mix(-.24,-pi/2,supine);
+    const recline=Math.max(-back,slump);
+    const settle=ramp(.06,.607),flat=settle*(1-brace);
+    const roll=bell((t-.406)/.187)-.26*bell((t-.68)/.06);
+    const pull=brace*(1-stand);
+    const relax=ramp(.32,.61)*(1-ramp(28.74,.73));
+    const h=mix(.962,.190,fallen)+bounce-.105*shock+.105*pull;
+    const retreat=travel*(1-stand);
+    hip.position.set(mix(hip.position.x,-.019*roll,blend),mix(hip.position.y,h,blend),mix(hip.position.z,-retreat,blend));
+    const length=flat*supine;
+    proneShadow.visible=fallen>.01;
+    proneShadow.material.opacity=fallen*(.35+.47*length);
+    proneShadow.position.set(hip.position.x,.013,-retreat-.35*length);
+    proneShadow.scale.y=1.23+1.03*length;
+    const pitch=.116*(1-settle)+recline*flat-.205*shock*supine+.71*pull+.118*stand+.068*bell((t-.727)/.05);
+    const turn=.157*shock+.109*roll-.019*flat-.26*pull;
+    const tilt=.072*shock+.095*roll+.021*flat+.102*pull;
+    function pose(bone,x,y,z){
+      const r=bone.rotation;
+      r.set(mix(r.x,x,blend),mix(r.y,y,blend),mix(r.z,z,blend));
+    }
+    pose(spine,pitch,turn,tilt);
+    // Retract the neck with the head so the chin stays free when supine.
+    neck.rotation.x=-.433*length;
+    neck.scale.y=neck.scale.z=1-.115*length;
+    head.position.set(mix(head.position.x,0,blend),mix(head.position.y,.917,blend),mix(head.position.z,.074-.083*length+.036*(flat-length),blend));
+    pose(head,-.27*shock+.14*roll-.128*supine*flat+.54*(1-supine)*flat+.294*pull,
+      .51*shock-.554*flat-.12*pull,.19*shock-.096*flat+.146*pull);
+    const shut=hit*(1-ramp(28.58,.27));
+    defaultFace.morphTargetInfluences[0]*=1-shut;
+    defaultFace.morphTargetInfluences[1]=mix(defaultFace.morphTargetInfluences[1],1,shut);
+    cornea.opacity*=1-shut;
+    for(const {eye} of eyes)eye.scale.y*=1-.978*shut;
+    for(const {s,thigh,shin,foot,arm,elbow,hand} of limbs){
+      // Solve each two-link leg towards its heel. One knee stays flexed;
+      // the other leg skids out straight with the toe pointing upwards.
+      const straight=s>0?1:0;
+      const slip=ramp(.24+.069*s,.54)*(1-ramp(28.89+.07*s,.52));
+      const reach=mix(.56,.894,straight);
+      const dz=mix(retreat+.051*s,reach,slip)-.46*pull*slide;
+      const toe=-slip*(.41+straight*.93);
+      const heel=.116+.041*sin(-toe*2.15)+.011*pull;
+      const dy=h-heel;
+      const flex=2*Math.acos(sat(Math.hypot(dy,dz)/.917));
+      const a=-Math.atan2(dz,dy)-flex*.5;
+      const flare=s*(.032+.114*slip+.08*pull);
+      pose(thigh,a,0,flare);
+      pose(shin,flex,0,0);
+      pose(foot,toe-a-flex,s*(.095+.19*slip),-flare);
+      const delayed=bell((t-.46-.064*s)/.235);
+      arm.position.set(.259*s,mix(arm.position.y,.645,blend),mix(arm.position.z,.017,blend));
+      const laid=relax*supine;
+      const rest=mix(-.155,.208+.01*s,laid);
+      pose(arm,rest-.73*delayed-.27*shock-.19*pull,
+        -.086*s*laid,s*(.118+.196*laid+.375*delayed+.11*pull));
+      pose(elbow,-.33-.71*shock-.43*delayed+.209*laid-.32*pull,
+        -.075*s,-s*(.194+.061*laid+.17*pull));
+      pose(hand,.096*laid-.252*shock,-s*(.41+.41*laid),-.076*s);
+    }
+  }
   step(0,0,0,false,0);
   head.scale.set(1.055,.95,1);
   setFace(null);
-  return {root,head,step,setFace,setLogo}
+  return {root,head,step,setFace,setLogo,knock}
 }

@@ -733,7 +733,7 @@ function buildCampus(T,scene,camera,tex) {
   U.powered.value=+!!fx.powered;
   U.fine.value=+(fx.high!==false);
   U.walker.value.copy(enemy.position);
-  if(!enemy.visible)U.walker.value.set(100,0,100);
+  if(!enemy.visible||fx.down)U.walker.value.set(100,0,100);
   U.clock.value=t;U.beam.value=torch;U.gain.value=brightness;
   camera.getWorldDirection(U.forward.value);
   for(let item of items){
@@ -751,6 +751,13 @@ function buildCampus(T,scene,camera,tex) {
   front.intensity*=fx.occluded?0:.88;
   front.intensity+=fx.occluded?0:U.flash.value*Math.min(10,camera.position.distanceToSquared(enemy.position)*.35);
   headLamp.intensity*=fx.occluded?.24:1;
+  if(fx.down)headLamp.intensity*=.16;
+  if(fx.assist){
+    front.intensity=6.4*brightness;
+    front.color.setHex(0xffead7);
+    back.intensity=2.0;ambient.intensity=1.37*brightness;
+    headLamp.intensity=.32
+  }
   dust.geometry.setDrawRange(0,fx.high===false?1700:3300);
   dust.position.y=Math.sin(t*.25)*.34;dust.position.x=.37*Math.cos(t*.22);
  }
