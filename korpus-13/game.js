@@ -72,6 +72,7 @@ function spare(pick){
  let v=pick.target;
  if(v.type==='note')return takeNote(v);
  if(v.type==='gate'){
+  if(exam())return alertText('Сдать экзамен можно только на крыше.');
   if(survival())return alertText('Снаружи опасно до шести утра.');if(key)return end(true,true);
   sound.effect('locked');alertText('Дверь «Б». Ключ заперт в северном сейфе.');return
  }
@@ -80,9 +81,10 @@ function spare(pick){
   pin='';$('safeCode').textContent='Код из журнала  [ '+codeHint()+' ]';$('pin').textContent='–––';panel('lock');return
  }
  if(v.type==='supply'){
-  charges++;clocks++;v.got=true;sound.effect('supply');alertText('В ящике один заряд вспышки и один будильник.');return
+  if(!exam()||!N.zero)charges++;clocks++;v.got=true;if(exam()&&N.zero)return alertText('Взял будильник. Вспышка отключена.');sound.effect('supply');alertText('В ящике один заряд вспышки и один будильник.');return
  }
  if(v.type==='bag'){
+  if(exam())return alertText('Рюкзак не спасёт на экзамене.');
   if(bag){alertText('Рюкзак уже на тебе. Запасной останется здесь.');return}
   bag=true;v.got=true;sound.effect('supply');alertText('Рюкзак на тебе. При захвате он даст шанс вырваться.',3.9);
  }
@@ -114,6 +116,7 @@ function chat(){
  },muted);
 }
 function assist(){
+ if(in404())return;
  if(!allowsHero()||watch>=0||duct)return;
  if(state==='play'&&enemy.down&&rescue.available()){chat();return}
  if((state!=='play'&&state!=='attack')||rescue.active||enemy.down)return;
@@ -139,23 +142,28 @@ function inSights(){
  return r<9.01&&look(p,enemy)>(touch?.77:.843)&&abs(pitch-p.pitch)<.72&&clear(p,enemy);
 }
 function defend(){
+ if(in404())return roomUse();
  if(state!=='play'||duct)return;
  if(watch>=0)return cctv((watch+1)%6);
  if(hunts())return runnerAction('shout');
  if(rescue.active)return rescue.help();
  if(state!=='play'||hidden||rescue.active)return;
+ if(exam()&&N.zero)return alertText('Вспышка отключена в этом билете.');
  if(!charges||delay>0){sound.effect('empty');alertText(!charges?'Зарядов нет. Проверь ящики на скамьях.':'Вспышка заряжается…',1.6);return}
  const echo=echoActive()&&look(p,N.echo)>.68&&clear(p,N.echo)&&dist(p,N.echo)<9;
- if(!echo&&!inSights()){alertText('Наведи прицел на смотрителя с расстояния до 9 м.',1.9);return}
+ const red=deanActive()&&look(p,N.dean)>.71&&clear(p,N.dean)&&dist(p,N.dean)<9;
+ if(!red&&!echo&&!inSights()){alertText('Наведи прицел на смотрителя с расстояния до 9 м.',1.9);return}
  charges--;shots++;burst=.43;delay=3.3;
+ if(red){N.dean.freeze=4.2;if(!echo&&!inSights()){sound.effect('burst');alertText('Декан ослепл!');return}}
  if(echo){
   N.echo.freeze=5;N.cloneTime=0;
   if(!inSights()){sound.effect('burst');alertText(nightmare()?'Тень замерла на 5 секунд.':'Тень рассеялась.');return}
  }
  N.crawl=0;enemy.angle=faceYaw(p.x-enemy.x,p.z-enemy.z);
- freeEscape([4.8,3.8,2.55][mode]);sound.effect('burst');sound.effect('dazed');alertText('Уходи, пока он не видит!',1.8)
+ freeEscape(exam()?2.55:[4.8,3.8,2.55][mode]);sound.effect('burst');sound.effect('dazed');alertText('Уходи, пока он не видит!',1.8)
 }
 function distract(){
+ if(in404())return;
  if(duct||watch>=0)return;if(hunts())return runnerAction('dash');
  if(state!=='play'||hidden||rescue.active)return;
  if(!clocks||ring){sound.effect('empty');alertText(ring?'Будильник ещё звенит.':'Будильников нет. Поищи ящики с припасами.',1.7);return}
@@ -167,8 +175,9 @@ function distract(){
  }
  const d=dist(p,hit);
  if(d<1.7){alertText('Слишком близко к стене. Брось вдоль коридора.',1.9);return}
- ring={...hit,age:0,from:{...copy(p),y:cam.position.y-.21},yaw:PI-p.yaw,flight:.25+d*.044,rings:0};
- clocks--;usedAlarm++;sound.effect('lure');alertText('Будильник брошен. Уйди из поля зрения.',2.5)
+ ring={...hit,joke:mission==='story'&&N.bonus7,age:0,from:{...copy(p),y:cam.position.y-.21},yaw:PI-p.yaw,flight:.25+d*.044,rings:0};
+ clocks--;usedAlarm++;sound.effect('lure');
+ if(ring.joke){N.bonus7=false;alertText('Хохот отвлечёт смотрителя на 7 секунд!');return}alertText('Будильник брошен. Уйди из поля зрения.',2.5)
 }
 function tickTools(dt,elapsed=dt){
  burst=max(0,burst-dt);delay=max(0,delay-dt);blackout=max(0,blackout-dt);
@@ -188,20 +197,24 @@ function tickTools(dt,elapsed=dt){
   const elapsed=ring.age-ring.flight;
   if(elapsed>=ring.rings*1.6&&ring.rings<3){
    const pan=clamp(((ring.x-p.x)*cos(p.yaw)+(ring.z-p.z)*sin(p.yaw))/max(.001,dist(ring,p)),-1,1);
-   sound.effect('ring',pan);
+   if(ring.joke){if(!ring.rings)laugh()}else sound.effect('ring',pan);
    if(!ring.rings){
-    enemy.distract=[2.6,1.82,1.17][mode];enemy.chase=false;enemy.knows=false;enemy.focus=0;enemy.check=0;
+    enemy.distract=ring.joke?7:[2.6,1.82,1.17][mode];enemy.chase=false;enemy.knows=false;enemy.focus=0;enemy.check=0;
    }
    if(!enemy.chase){enemy.memory=copy(ring);enemy.rethink=0}
    ring.rings++;
   }
-  if(elapsed>4.95)ring=null;
+  if(elapsed>(ring.joke?7.04:4.95))ring=null;
  }
 }
 function gearUI(){
  $('vitals').querySelector('b').textContent=hp;
  $('vitals').classList.toggle('low',hp<40);
  $('loot6').textContent=stashSize()+'/'+maxSlots();
+ const charged=!!N.bonus7&&mission==='story';
+ $('lure').classList.toggle('bonus7',charged);
+ const labelG=hunts()?'Рывок':charged?'Хохот':'Будильник';
+ if($('lure').querySelector('span').textContent!==labelG)$('lure').querySelector('span').textContent=labelG;
  const ok=!hunts()&&inSights()&&delay===0&&charges>0;
  $('reticle').classList.toggle('ready',ok);$('burst').classList.toggle('active',ok);
  $('burst').classList.toggle('spent',hunts()?N.shoutCD>0:!charges||delay>0);
@@ -215,6 +228,12 @@ function gearUI(){
  $('whiteout').style.opacity=$('flash').checked?Math.pow(burst/.43,2)*.73:0;
 }
 function setupExtras(){
+ $('fun7').onclick=()=>enter404(true);$('exit7').onclick=exit404;$('list7').onclick=list404;
+ $('hard7').onclick=()=>launch('exam');
+ $('sign7').onclick=()=>{mission='exam';begin()};
+ $('edit7').onclick=()=>{home();launch('exam')};
+ $('all7').onclick=()=>{const v=!flags().every(Boolean);for(const n of document.querySelectorAll('#ticket7 input'))n.checked=v;updateTicket()};
+ for(const n of document.querySelectorAll('#ticket7 input'))n.onchange=updateTicket;
  readPrefs();
  for(let el of document.querySelectorAll('#settings input, #settings select'))el.addEventListener('change',()=>{persist();actor?.setLogo?.($('logo').checked)});
  $('modes').onclick=()=>{for(const b of document.querySelectorAll('[data-mode]'))b.classList.toggle('picked',Number(b.dataset.mode)===mode);panel('modePanel')};
@@ -302,7 +321,7 @@ const relics=[
  ['Вымпел сборной','На вымпеле две подписи Латифовых. Под выцветшей бахромой зашит ключ от комнаты общежития. К нему привязан клочок бумаги. «Если забудешь моё имя, посмотри на оборот тетради».','Тетрадь лежит в общежитии на третьем этаже.'],
  ['Пропавший брат','«Мы с братом тренировались каждый вечер. После турнира он не вернулся. Его голос я услышал из старого передатчика на крыше, но тогда у меня не было ни записи, ни его позывного. Теперь мне нужен тот, кто запустит плёнку».','Собери плёнку и вымпел. Поднимись к передатчику на крыше.']
 ];
-const hunts=()=>mission==='hunt',survival=()=>mission==='survival',nightmare=()=>mission==='nightmare',allowsHero=()=>!hunts()&&!nightmare();
+const hunts=()=>mission==='hunt',survival=()=>mission==='survival',nightmare=()=>mission==='nightmare'||exam(),allowsHero=()=>!hunts()&&!nightmare();
 const fName=id=>({'-1':'Подвал',1:'Первый этаж',2:'Второй этаж',3:'Общежитие',4:'Крыша'})[id];
 const saveModes={story:'Сюжет',nightmare:'Кошмар',survival:'Выживание',hunt:'Обратная охота'};
 const floorNames={stairs:'Лестница',camera:'Камеры',lift:'Лифт',vent:'Вентиляция'};
@@ -353,7 +372,7 @@ function goFloor(id,init=false){
  rescue.reset();p={...level.spawn,x:0,z:13,yaw:0,pitch:-.025};hidden=null;ring=null;attack=0;setCrouch(false);resetInput();
  Object.assign(enemy,copy(route[0]),{angle:1.04,index:1%route.length,chase:false,speed:0,focus:0,rethink:0,track:[],memory:null,check:3,knows:false,distract:0});
  if(down){enemy.stun=stun;enemy.space=1.5;enemy.flight=0}
- rescue.arrive(p,help,uses,enemy,cool);resetAI();visited.add(id);
+ rescue.arrive(p,help,uses,enemy,cool);resetAI();if(exam())examFloor();visited.add(id);
  sound.effect('unlock');alertText(fName(id)+(touch?'  ·  Открой план вверху':'  ·  M — план этажа'),2.9);saveRun(false)
 }
 function resetAI(){
@@ -363,11 +382,12 @@ function resetAI(){
  if(shade)shade.root.visible=false
 }
 function setHUD(){
+ $('examHUD').hidden=!exam();document.body.classList.toggle('exam7',exam());
  $('talk').querySelector('span').textContent='ПОЗДОРОВАТЬСЯ';
  document.body.classList.toggle('nohero6',!allowsHero());document.body.classList.toggle('hunt6',hunts());
  $('watch6').querySelector('button').textContent=touch?'Следующая':'Следующая · Q';
  $('watch6').lastElementChild.textContent=touch?'Выйти':'Выйти · E';
- $('packBtn').hidden=hunts();$('save6').hidden=false;
+ $('packBtn').hidden=hunts();$('save6').hidden=exam();
  $('burst').querySelector('span').textContent=hunts()?'Крик':'Вспышка';
  $('lure').querySelector('span').textContent=hunts()?'Рывок':'Будильник';
  $('burst').title=hunts()?'Оглушить криком (Q)':'Вспышка (Q)';
@@ -385,11 +405,14 @@ function newNight(){
  resetAI();setHUD();props.group.visible=true;actor.root.visible=!hunts();
  student=[[-14,-9],[13,-7],[-7,6]].map(([x,z],i)=>({...locate(storeys.get(1),x,z),angle:0,index:i,wait:0,tag:false,route:[],fear:0,stun:0}));
  for(const m of people)m.root.visible=false;
+ if(mission==='story'&&won404.size===5){N.bonus7=true;clocks++}
  if(hunts())for(const item of campus.items)item.got=true;
  if(hunts()&&!people.length)for(let i=0;i<3;i++)people.push(nightRunner(T,scene,i));
- if(nightmare())makeShade();
+ if(nightmare())makeShade();if(exam())examBegin();
 }
 function menuScene(){
+ restore404();portal7.visible=false;laugh7?.pause();update404();
+ if(dean)dean.root.visible=false;$('examHUD').hidden=true;document.body.classList.remove('exam7');
  if(state==='arena')arena?.close();if(state==='coop')coop?.close();
  quietVoice();if(!floors)return;
  goFloor(1,true);props.group.visible=false;actor.root.visible=true;actor.root.rotation.x=actor.root.rotation.z=0;
@@ -401,6 +424,7 @@ function menuScene(){
  if(slot)$('continue6').querySelector('span').textContent=saveModes[slot.mission]+' · '+(slot.id===-1?'−1':slot.id);
 }
 function launch(kind){
+ if(kind==='exam'){updateTicket();panel('ticket7');return}
  if(kind==='arena'||kind==='tournament'||kind==='coop'){
    home();state=kind==='coop'?'coop':'arena';ui='';document.exitPointerLock?.();resetInput();
    for(const id of ['menu','top','hud','panel','hurt','strips'])$(id).hidden=true;
@@ -413,12 +437,13 @@ function launch(kind){
  mission=kind;begin()
 }
 function saveRun(ask){
+ if(in404())return false;
  if(!N||!saveModes[mission]||rescue.active||attack||duct||watch>=0||hp<=0)return false;
  const snapshot={ver:6,mission,mode,id:floorId,stamp:Date.now(),p:{...p},hp,hold:{...hold},story:[...story],visited:[...visited],
   count,key,bag,torch,playTime,charges,clocks,shots,slips,usedAlarm,notes:[...notes],digits,uses:rescue.uses,cool:rescue.cooldown,help:rescue.following,
   claimed:mainItems.map(m=>m.got),fuses:campus.items.map(m=>m.got),enemy:{x:enemy.x,z:enemy.z,angle:enemy.angle,index:enemy.index,down:!!enemy.down,stun:enemy.stun,flight:enemy.flight,space:enemy.space},
   hidden:level.lockers.indexOf(hidden),crouch,knows:enemy.knows,
-  special:Object.fromEntries(['rage','shout','climb','cloneCD','cloneTime','anger','memoryAt','fear','spook','lure','dashCD','shoutCD'].map(k=>[k,N[k]])),
+  special:Object.fromEntries(['bonus7','rage','shout','climb','cloneCD','cloneTime','anger','memoryAt','fear','spook','lure','dashCD','shoutCD'].map(k=>[k,N[k]])),
   shadow:{x:N.echo.x,z:N.echo.z,angle:N.echo.angle,freeze:N.echo.freeze},
   lockers:N.visits,claims,student:student.map(({x,z,angle,index,tag,stun})=>({x,z,angle,index,tag,stun})),
   objects:[...storeys].map(([id,f])=>[id,f.points.map(v=>[!!v.got,!!v.sealed,!!v.tipped])])};
@@ -487,7 +512,8 @@ function useTool(kind,inside=false,selected){
   const range=kind==='foam'?6.5:3.3;
   const hit=a=>dist(a,p)<range&&clear(a,p)&&look(p,a)>(kind==='foam'?.3:.52);
   const primary=hit(enemy)&&!enemy.down,second=echoActive()&&hit(N.echo);
-  if(!primary&&!second)return bad('Повернись к врагу. Дальность до '+range.toFixed(1).replace('.',',')+' м.');
+  const red=deanActive()&&hit(N.dean);if(red)N.dean.freeze=kind==='foam'?5:7;
+  if(!primary&&!second&&!red)return bad('Повернись к врагу. Дальность до '+range.toFixed(1).replace('.',',')+' м.');
   if(primary){freeEscape(kind==='foam'?6:8);N.rage=N.crawl=0}
   if(second){N.echo.freeze=kind==='foam'?6:8;if(!nightmare())N.cloneTime=0}
   if(kind==='foam'){props.fire(p);sound.effect('foam')}else{burst=.22;sound.effect('shock')}
@@ -529,16 +555,22 @@ function liveFeed(){
 }
 function interact(v){
  switch(v.type){
-  case 'stairs':goFloor(v.to);return;
-  case 'lift':liftMenu();return;
+  case 'stairs':if(exam()&&N.broadcast)return alertText('Идёт передача. Оставайся на крыше!');goFloor(v.to);return;
+  case 'lift':if(exam()&&N.broadcast)return alertText('Идёт передача. Оставайся на крыше!');liftMenu();return;
   case 'camera':cctv(0);return;
   case 'vent':
+   if(exam()&&N.bare)return alertText('Вентиляция заперта по условиям билета.');
    duct={to:v.to,t:1.55};document.body.classList.add('venting6');$('duct6').hidden=false;
    sound.effect('clinch');return;
   case 'relic':
    if(v.idx===3){
+     if(exam()&&count!==3)return alertText('Сначала собери три предохранителя на первом этаже.');
      if(survival())return alertText('Сигнал отправлен. Поддержка прибудет к шести утра.');
      if(story.size<3)return alertText('Для передачи нужны плёнка из подвала, вымпел из зала и тетрадь из общежития.',5.3);
+     if(exam()&&N.wave){
+       if(!N.broadcast){N.broadcast=13;sound.effect('ring');alertText('Эфир пошёл! Продержись на крыше 13 секунд.',3.1)}
+       return
+     }
      return end(true,'roof')
    }
    story.add(v.idx);v.got=true;
@@ -605,6 +637,7 @@ function renderShade(dt){
 }
 function hitPlayer(isShadow=false){
  if(N.imm>0||state!=='play')return;
+ if(exam()){if(isShadow)N.reason='Тень';N.hitAt=playTime;hp=1;bag=false}
  if(watch>=0)cctv(-1);
  if(bag){
    bag=false;slips++;freeEscape(3.35);N.echo.freeze=3;N.imm=3.3;setCrouch(false);sound.effect('escape');
@@ -660,7 +693,7 @@ function nightEvents(dt,elapsed){
  if(echoActive()){
    const a=N.echo;a.freeze=max(0,a.freeze-elapsed);
    const v=hidden?route[round(playTime/8)%route.length]:p;
-   a.speed=a.freeze?0:seek(a,v,dt,nightmare()?2.14:2.41);
+   a.speed=a.freeze?0:seek(a,v,dt,exam()?2.66:nightmare()?2.14:2.41);
    if(!hidden&&!a.freeze&&dist(a,p)<1.02&&clear(a,p)&&!obstacle(a,p,.26))hitPlayer(true)
  }
 }
@@ -711,6 +744,283 @@ function huntFrame(dt,elapsed){
  $('daze').textContent='Ближайший след · '+Math.ceil(nearest)+' м';
 }
 
+// Final exam. Keep the challenge completely separate from normal save slots.
+const exam=()=>mission==='exam';
+const modifiers=['Спешка','Без укрытий','Разряжено'];
+let dean=null,surfaces7,room7,booth7,portal7,visit=null,hahaUI=null,lastGift='',roomScene=null;
+const in404=()=>!!visit;
+const deanActive=()=>exam()&&count===3&&!!N?.dean&&!in404();
+const won404=new Set();
+const prizeNames={feed:'Классный руководитель',exam:'Профессор абсурда',phone:'Телефонный хулиган',cat:'Котоугодник',photo:'Дизайнер тёти Зины'};
+try{for(const id of JSON.parse(localStorage.getItem('k13.badges7')||'[]'))if(Object.hasOwn(prizeNames,id))won404.add(id)}catch{}
+const flags=()=>['rush7','bare7','zero7','wave7'].map(id=>+$(id).checked);
+function updateTicket(){
+ const f=flags(),b=record['exam7_'+f.join('')],n=f.reduce((a,b)=>a+b,0);
+ $('stars7').textContent=n===4?'АДСКИЙ БИЛЕТ':(1+n)+' / 5';
+ $('pb7').textContent=(b?'Рекорд этого билета · '+fmt(b):'Рекорда на этом устройстве пока нет');
+ $('sign7').textContent='Начать  ·  '+(f[0]?'03:03':'06:06');
+ $('all7').textContent=n===4?'Снять все усложнения':'Включить всё'
+}
+function examFloor(){
+ N.imm=1.65;
+ N.climb=13+rnd(9);
+ N.dean={...locate(storeys.get(floorId),-13.8,9.3),angle:1.75,freeze:2.5,repath:0,path:[],speed:0};
+ for(const v of points)if(v.type==='pickup'&&v.kind==='med')v.got=true;
+ N.echo.freeze=1.25;enemy.check=.65;
+ if(deanActive())spawnDean()
+}
+function examBegin(){
+ const [rush,bare,zero,wave]=flags();
+ Object.assign(N,{rush,bare,zero,wave,limit:rush?183:366,air:4.5,breath:false,stopRun:0,bell:18,alarm:0,announced:false,reason:'Смотритель',hitAt:0,hideSec:0});
+ hp=1;bag=false;charges=zero?0:1;clocks=1;hold={med:0,foam:0,shock:0,board:1};
+ N.shout=11;N.anger=16;
+ examFloor();examHUD()
+}
+function spawnDean(){
+ if(!dean){
+   dean=createStalker(T);dean.setLogo(false);
+   const collection=new Map();
+   dean.root.traverse(o=>{
+     if(!o.isMesh||!o.material?.color)return;
+     const m=o.material;
+     if(!collection.has(m)){
+       const c=m.clone();c.color.multiply(new T.Color(0xff4630));
+       if(c.emissive){c.emissive.setHex(0x410605);c.emissiveMap=null}
+       collection.set(m,c)
+     }
+     o.material=collection.get(m)
+   });
+   dean.root.scale.setScalar(1.13);scene.add(dean.root)
+ }
+ const a=N.dean;
+ // Place him at a reachable corner with a grace interval. Never spawn on top of the player.
+ if(dist(a,p)<8){
+   const dest=route.find(v=>dist(v,p)>11&&!clear(v,p))||route.find(v=>dist(v,p)>9);
+   if(dest)Object.assign(a,copy(dest))
+ }
+ a.freeze=2.5;dean.root.visible=true
+}
+function showDean(dt){
+ if(!dean)return;
+ dean.root.visible=deanActive()&&(state==='play'||state==='paused');
+ if(!dean.root.visible)return;
+ const a=N.dean;dean.root.position.set(a.x,0,a.z);dean.root.rotation.y=a.angle;
+ dean.step(time,dt,a.speed||0,true,0,a.freeze>0?1:0)
+}
+function examGoal(){
+ if(N.broadcast)return 'Эфир · '+Math.ceil(N.broadcast)+' с';
+ if(count<3)return 'Питание · '+count+'/3';
+ if(story.size<3)return 'Улики · '+story.size+'/3';
+ return 'Крыша · Передатчик'
+}
+function examHUD(){
+ const left=max(0,Math.ceil(N.limit-playTime));
+ $('clock7').textContent=fmt(left);
+ $('examHUD').classList.toggle('ending7',left<=45);
+ $('run7').style.transform='scaleX('+clamp(N.air/4.5,0,1)+')';
+ $('run7').classList.toggle('tired',N.breath);
+ const warning=N.bell<3.6;
+ $('alarm7').textContent=warning?'ЗВОНОК · '+Math.ceil(N.bell)+' с':N.alarm>0?'ВАС СЛЫШНО':(count===3?'3 ОХОТНИКА':'2 ОХОТНИКА');
+ $('alarm7').classList.toggle('warning',warning||N.alarm>0)
+}
+function examClock(dt,elapsed){
+ if(playTime>=N.limit){
+   if(watch>=0)cctv(-1);
+   duct=null;$('duct6').hidden=true;document.body.classList.remove('venting6');
+   N.reason='Последний звонок';return end(false)
+ }
+ N.bell-=elapsed;N.alarm=max(0,N.alarm-elapsed);
+ if(N.broadcast>0){
+   N.broadcast=max(0,N.broadcast-elapsed);
+   if(!N.broadcast)return end(true,'roof');
+   if(!hidden&&enemy.distract<=0){enemy.memory=copy(p);enemy.check=0;enemy.focus=1.8}
+ }
+ if(N.bell<3.6&&!N.announced){
+   N.announced=true;
+   alertText(touch?'Скоро звонок. Крадись или замри!':'Скоро звонок · замри или нажми C',2.35);sound.effect('torch')
+ }
+ if(N.bell<=0){
+   N.bell=21;N.announced=false;sound.effect('ring');
+   if(!hidden&&!duct&&!crouch&&speedNow>.3){
+     N.alarm=5.5;enemy.memory=copy(p);enemy.check=enemy.rethink=enemy.distract=0;
+     alertText('Звонок выдал тебя! Уходи с линии обзора.',2.2);sound.effect('chase')
+   }else alertText('Звонок прошёл тихо.',1.4)
+ }
+ if(N.alarm>0&&!hidden&&enemy.stun<=0&&enemy.distract<=0){enemy.memory=copy(p);enemy.check=0;enemy.chase=true;enemy.focus=1.6}
+ N.hideSec=hidden?N.hideSec+elapsed:0;
+ if(N.hideSec>4&&hidden&&!enemy.knows){
+   enemy.knows=true;enemy.memory=copy(p);enemy.rethink=enemy.check=0;
+   alertText('Смотритель идёт к твоему шкафу!',2.4)
+ }
+ if(deanActive()&&!duct){
+   const a=N.dean;
+   a.freeze=max(0,a.freeze-elapsed);
+   const track=hidden?route[floor(playTime/8)%route.length]:
+      ring&&ring.age>ring.flight?ring:
+      running&&dist(a,p)>4?locate(storeys.get(floorId),p.x+sin(p.yaw)*3,p.z-cos(p.yaw)*3,.34):p;
+   a.speed=a.freeze?0:seek(a,track,dt,N.alarm?3.9:2.72);
+   if(!a.freeze&&!hidden&&N.imm<=0&&dist(a,p)<1.07&&clear(a,p)){
+     N.reason='Красный декан';Object.assign(enemy,copy(a));hitPlayer()
+   }
+ }
+ examHUD()
+}
+function examResult(win){
+ const id='exam7_'+[N.rush,N.bare,N.zero,N.wave].join(''),key=id+'_attempts',mark=count+story.size+Number(win);
+ record[key]=(record[key]||0)+1;
+ const best=win&&(!record[id]||playTime<record[id]);
+ if(best)record[id]=playTime;
+ const progress=id+'_progress',first=mark>(record[progress]||0);
+ record[progress]=max(mark,record[progress]||0);persist();
+ $('ending').textContent='БЕЗ ПЕРЕСДАЧИ   /   ПОПЫТКА '+String(record[key]).padStart(2,'0');
+ $('headline').textContent=win?(N.rush&&N.bare&&N.zero&&N.wave?'Декан уволился':'Экзамен сдан'):'Отчислен';
+ const why=N.reason;
+ const hints={'Красный декан':'Он подрезает бегущих. Резко поверни в боковой проход или отвлеки его будильником.','Последний звонок':'Времени не хватило. Лифт заработает после трёх предохранителей.','Тень':'Тень идёт прямо на тебя. Держи в запасе шокер или огнетушитель.','Смотритель':'Поворачивай за угол, пока есть силы. Если вот-вот прозвенит звонок, замри.'};
+ $('epilogue').textContent=win?'Передатчик ожил. Декан молча поставил пятёрку и вышел из чата.':why+' · '+(hints[why]||hints['Смотритель']);
+ $('score').textContent='ПРОЙДЕНО  '+mark+'/7   ·   ВРЕМЯ  '+fmt(playTime)+'\n'+(best?'НОВЫЙ РЕКОРД!':first?'ТВОЯ ЛУЧШАЯ ПОПЫТКА':'ЛУЧШИЙ РЕЗУЛЬТАТ  '+record[progress]+'/7')+(record[id]?'  ·  '+fmt(record[id]):'');
+ $('retry').textContent='Ещё попытка';
+ if(attack)attack=0
+}
+
+const door404={type:'portal',x:-2.71,z:14.49};
+const station7={
+ feed:['Лента «Однопарники»','Поставь три «Класса» на компьютере'],
+ cat:['Погладить декана','Погладь кота 6 раз за 15 секунд'],
+ exam:['Сдать абсурдоведение','Ответь на три вопроса у доски'],
+ phone:['Позвонить','Разыграй кого-нибудь по телефону'],
+ photo:['Открытки тёти Зины','Создай открытку в фотобудке'],
+ back:['Выйти из комнаты','']
+};
+let laugh7;
+function laugh(){
+ if(muted)return;
+ if(!laugh7){laugh7=new Audio('voice/laugh.mp3?v=7');laugh7.volume=.71}
+ laugh7.currentTime=0;laugh7.play().catch(()=>{})
+}
+function doorModel(){
+ const group=portal7=new T.Group();campusGroup.add(group);group.position.set(door404.x,0,14.82);group.visible=false;
+ const cube=new T.BoxGeometry(1,1,1);
+ function part(x,y,z,w,h,d,c,lit=false){
+   const el=new T.Mesh(cube,lit?new T.MeshBasicMaterial({color:c}):new T.MeshLambertMaterial({color:c}));
+   el.scale.set(w,h,d);el.position.set(x,y,z);group.add(el)
+ }
+ part(0,1.35,0,1.34,2.7,.17,0x211c19);
+ part(0,1.28,-.105,1.17,2.56,.082,0xd86020);
+ for(const s of [-1,1])part(s*.59,1.28,-.14,.026,2.56,.02,0xff9836,true);
+ part(0,2.57,-.15,1.2,.027,.02,0xffb03e,true);
+ part(-.47,1.1,-.198,.175,.038,.086,0xd6ac60);
+ const card=document.createElement('canvas');card.width=512;card.height=768;
+ const ctx=card.getContext('2d');ctx.fillStyle='#ffae44';ctx.fillRect(0,0,512,768);
+ ctx.strokeStyle='#4b261d';ctx.lineWidth=7;ctx.strokeRect(12,12,488,744);
+ ctx.fillStyle='#2e1612';ctx.textAlign='center';ctx.font='bold 59px Oswald';ctx.fillText('КАФЕДРА',256,92);
+ ctx.font='bold 229px Oswald';ctx.fillText('404',245,330);
+ ctx.font='bold 71px Oswald';ctx.fillText('ХАХАШЕК',256,429);
+ ctx.lineWidth=16;ctx.beginPath();ctx.arc(256,584,115,0,2*PI);ctx.stroke();
+ for(const x of [214,298]){ctx.beginPath();ctx.ellipse(x,554,10,26,0,0,2*PI);ctx.fill()}
+ ctx.beginPath();ctx.arc(256,578,69,.15,PI-.15);ctx.stroke();
+ const tex=new T.CanvasTexture(card);tex.colorSpace=T.SRGBColorSpace;
+ const face=new T.Mesh(new T.PlaneGeometry(.91,1.36),new T.MeshBasicMaterial({map:tex}));
+ face.rotation.y=PI;face.position.set(0,1.69,-.157);group.add(face)
+}
+function update404(){
+ $('list7').querySelector('b').textContent=won404.size+' / 5';
+ $('fun7').querySelector('small').textContent=won404.size?'ЗАЧТЕНО · '+won404.size+' / 5':'ПЕРЕМЕНА';
+ $('progress7').textContent='Зачтено '+won404.size+' из 5. Выбери занятие здесь или подойди к предмету.';
+ $('prize7').textContent=won404.size===5?'Диплом получен! В начале каждого сюжета твой первый будильник издаёт хохот и отвлекает смотрителя на 7 секунд.':'Получи все пять отметок, чтобы открыть хохочущий будильник для сюжета.';
+ const el=$('tasks7');el.replaceChildren();
+ for(const [k,[name,description]] of Object.entries(station7)){
+   if(k==='back')continue;
+   const node=document.createElement('button');node.classList.toggle('earned',won404.has(k));
+   node.innerHTML='<b>'+(won404.has(k)?'✓  '+prizeNames[k]:name)+'</b><br>'+description;
+   node.onclick=()=>openStation(k);el.append(node)
+ }
+}
+function enter404(direct){
+ if(in404())return;
+ quietVoice();resetInput();
+ if(!room7){
+   roomScene=new T.Scene();roomScene.background=new T.Color(0x371c19);roomScene.fog=new T.FogExp2(0x45201f,.024);
+   room7=createRoom404(T,roomScene,cam,surfaces7);
+   hahaUI=createHaha({sound,badges:[...won404],muted:()=>muted,flash:()=>$('flash').checked,close:closeStation,reward(k){
+     laugh();if(won404.has(k))return;won404.add(k);lastGift=prizeNames[k];
+     try{localStorage.setItem('k13.badges7',JSON.stringify([...won404]))}catch{}
+     update404()
+   }})
+ }
+ visit={direct,p,level,runTouch,walk,torch,origin:won404.size};
+ state='play';ui='';runTouch=false;showSprint(false);p={...room7.spawn};level=room7;
+ walk=0;room7.group.visible=true;torch=true;room7Time=0;
+ document.body.classList.add('club7');
+ $('hurt').style.opacity=0;$('menu').hidden=$('panel').hidden=true;
+ $('hud').hidden=$('top').hidden=$('stop').hidden=$('clubHUD').hidden=false;
+ $('zone').textContent='КОМНАТА 404';$('goal').textContent='Кафедра хахашек';$('hint').textContent='';
+ $('reticle').classList.remove('ready');
+ update404();sound.start();sound.pause(false);sound.effect('safe');
+ alertText(touch?'Подойди к предмету и нажми на ладонь или открой зачётку.':'WASD — идти  ·  E — взаимодействие  ·  M — зачётка  ·  Esc — пауза',4.1);
+ requestLook();lastFrame=performance.now()
+}
+function restore404(){
+ if(!visit)return;
+ hahaUI?.hide();room7.group.visible=false;
+ document.body.classList.remove('club7');$('clubHUD').hidden=true;
+ ({p,level,walk,torch,runTouch}=visit);visit=null;resetInput();laugh7?.pause()
+}
+function exit404(){
+ if(!visit)return;
+ const {direct,origin}=visit;restore404();
+ if(direct)return home();
+ if(won404.size===5&&origin<5&&!N.bonus7){N.bonus7=true;clocks++}
+ N.imm=max(N.imm,2.1);resume();gearUI();alertText('Снова в корпусе. Уходи от двери!',2.3)
+}
+function openStation(kind){
+ if(kind==='back')return exit404();
+ if(!visit)return;
+ state='activity';ui='activity';resetInput();document.exitPointerLock?.();
+ $('panel').hidden=$('hud').hidden=$('top').hidden=true;
+ sound.pause(false);room7.react(kind);lastGift='';hahaUI.open(kind);
+ if(kind==='phone')sound.effect('ring');if(kind==='cat')sound.effect('scuff')
+}
+function closeStation(){
+ if(!visit)return;
+ hahaUI.hide();$('hud').hidden=false;resume();alertText(lastGift?(won404.size===5?'Все пять зачётов! Хохочущий будильник открыт.':'Зачтено · '+lastGift):'Отметок в зачётке · '+won404.size+' / 5',3);
+}
+function list404(){
+ if(!in404()||ui==='activity')return;
+ if(ui==='checklist7')return back();
+ if(state==='play'){update404();panel('checklist7')}
+}
+function roomFocus(){
+ return room7.points.filter(v=>dist(v,p)<(v.kind==='back'?1.93:2.68)&&look(p,v)>.43).sort((a,b)=>look(p,b)-look(p,a)+.21*(dist(p,a)-dist(p,b)))[0]
+}
+function roomUse(){
+ if(state!=='play')return;
+ const item=roomFocus();if(item)return openStation(item.kind);
+ if(touch)alertText('Подойди ближе или выбери задание в зачётке.',1.8)
+}
+let room7Time=0;
+function roomFrame(dt){
+ if(state==='play'){
+   room7Time+=dt;
+   let dx=+keys.has('KeyD')-keys.has('KeyA')+stick.x,dz=+keys.has('KeyW')-keys.has('KeyS')-stick.z;
+   p.yaw+=dt*1.95*(+keys.has('ArrowRight')-keys.has('ArrowLeft'));
+   p.pitch=clamp(p.pitch+dt*1.25*(+keys.has('ArrowUp')-keys.has('ArrowDown')),-1.23,1.23);
+   const fast=keys.has('ShiftLeft')||keys.has('ShiftRight')||runTouch;
+   const m=dt*(fast?4.6:2.42)/max(1,hypot(dx,dz)),x=(cos(p.yaw)*dx+sin(p.yaw)*dz)*m,z=(sin(p.yaw)*dx-cos(p.yaw)*dz)*m;
+   const old=copy(p);
+   for(let i=0;i<4;i++){if(valid(p.x+x/4,p.z,.28))p.x+=x/4;if(valid(p.x,p.z+z/4,.28))p.z+=z/4}
+   walk+=dist(old,p)*2.6;
+   cam.position.set(p.x,1.57+($('sway').checked?.023*sin(walk*2):0),p.z);
+   cam.rotation.set(p.pitch,-p.yaw,0,'YXZ');
+   const item=roomFocus();$('use').classList.toggle('ready',!!item);
+   const hint=item?(touch?'':'[ E ]  ')+station7[item.kind][0]+(won404.has(item.kind)?'  ✓':''):'';
+   if($('hint').textContent!==hint)$('hint').textContent=hint;
+   if((noticeTime-=dt)<=0)$('notice').style.opacity=0;
+ }
+ if(state==='activity')return;
+ room7.update(time,1,null,Number($('brightness').value),0,false,{});
+ renderer.setRenderTarget(null);renderer.render(roomScene,cam)
+}
+
 function alertText(text,seconds=3){$('notice').textContent=text;$('notice').style.opacity=1;noticeTime=seconds}
 function faceYaw(dx,dz){return atan2(dx,dz)}
 function look(a,b){return (sin(p.yaw)*(b.x-a.x)-cos(p.yaw)*(b.z-a.z))/max(.001,dist(a,b))}
@@ -718,7 +1028,7 @@ function pursue(dt,speed){
  let e=enemy,d=dist(e,p),visible=clear(e,p),toPlayer=faceYaw(p.x-e.x,p.z-e.z);
  if(e.stun>0){e.speed=0;return}
  const vision=(torch?13.8:(crouch?3.9:6.4))+count*.52;
- const sense=[.80,1,1.2][mode];
+ const sense=exam()?1.37:[.80,1,1.2][mode];
  let seen=e.distract<=0&&!hidden&&visible&&d<vision*sense*(blackout&&!torch?.6:1)&&(cos(toPlayer-e.angle)>-.05||d<3.45||running&&d<7);
  let heard=e.distract<=0&&!hidden&&speed>.5&&d<sense*(running?(visible?15.5:9.6):crouch?.74:(visible?3.4:1.85));
  e.rethink-=dt;e.focus-=dt;e.check-=dt;if(e.distract>0&&ring){e.memory=copy(ring);e.check=0}
@@ -748,7 +1058,7 @@ function pursue(dt,speed){
  while(e.track.length>1 && (dist(e,e.track[0])<.085||clear(e,e.track[1],.295,false)))e.track.shift();
  const dest=e.track[0];
  let rate=e.chase?(touch?2.76+count*.104:2.92+count*.125):e.memory?(touch?1.86:1.99):1.38+count*.086;
- rate*=[.80,1,1.16][mode]*(N.rage>0?1.66:1)*(survival()?1+.32*playTime/360:1);let old=copy(e);
+ rate*=(exam()?1.32:[.80,1,1.16][mode])*(N.rage>0?1.66:1)*(survival()?1+.32*playTime/360:1);let old=copy(e);
  if(dest){
   let a=faceYaw(dest.x-e.x,dest.z-e.z);
   e.angle+=atan2(sin(a-e.angle),cos(a-e.angle))*min(1,12*dt);
@@ -759,8 +1069,10 @@ function pursue(dt,speed){
  if(e.speed<.05)e.rethink=0;
 }
 function focus(){
+ if(in404())return roomFocus();
  if(hidden)return {type:'out',message:'Выйти из шкафа'};
  let picks=[];
+ if(mission==='story'&&floorId===1&&dist(p,door404)<2.33&&look(p,door404)>.3)picks.push({type:'404',target:door404,message:'Комната 404 · Кафедра хахашек'});
  for(const v of points){
    if(v.got||dist(v,p)>(v.type==='stairs'||v.type==='lift'?2.87:2.24)||look(p,v)<.05)continue;
    const msg=promptFor(v);if(msg&&(clear(p,v)))picks.push({type:'world',target:v,message:msg})
@@ -776,30 +1088,35 @@ function focus(){
  return picks.sort((a,b)=>dist(a.target,p)-dist(b.target,p))[0];
 }
 function use(){
+ if(in404())return roomUse();
  if(state!=='play'||rescue.active)return;
  if(watch>=0)return cctv(-1);if(duct||hunts())return;
  const pick=focus();
  if(!pick){if(touch)alertText('Подойди ближе и посмотри на предмет',1.7);return}
  const e=enemy;
  if(pick.type==='world')return interact(pick.target);
+ if(pick.type==='404')return enter404(false);
  if(pick.type==='talk'){chat();return}
  if(pick.type==='spare'){spare(pick);gearUI();return}
  if(pick.type==='out'){
   hidden=null;e.knows=false;sound.effect('unhide');alertText('',0);
  }else if(pick.type==='hide'){
+  if(exam()&&N.bare)return alertText('Шкафы закрыты по условиям билета.');
   e.knows=e.chase&&clear(e,p)&&dist(e,p)<10.2;
   hidden=pick.target;const lk=floorId+'_'+level.lockers.indexOf(hidden);N.visits[lk]=(N.visits[lk]||0)+1;if(e.knows){e.memory=copy(p);e.focus=6}
   sound.effect('hide');alertText(e.knows?'Он видел тебя! Выбирайся!':'Ты в укрытии. Прислушайся к шагам.',2.8);
   p.yaw=hidden.dir*PI/2;p.pitch=0;
  }else if(pick.type==='exit'){
+  if(exam())return alertText('Единственный выход — через крышу.');
   if(survival())return alertText('Жди рассвета. Дверь откроется в 06:00.');
   if(count===3){end(true);return}
   sound.effect('locked');alertText('Выход обесточен. Предохранителей не хватает — '+(3-count)+'.',2.7)
  }else{
   pick.target.got=true;count++;
-  if(count<3){blackout=mode===0?1.25:3.15;sound.effect('blackout')}else blackout=0;
+  if(count<3){blackout=!exam()&&mode===0?1.25:3.15;sound.effect('blackout')}else blackout=0;
   sound.effect(count===3?'unlock':'pick');
   alertText(count===3?'Питание восстановлено. Беги к южному выходу!':'Щелчок разнёсся по коридору. Уходи!',3.2);
+  if(exam()&&count===3){spawnDean();sound.effect('grow');alertText('Декан вышел на охоту. Лифт работает! Теперь доберись до крыши.',4)}
   e.memory=copy(p);e.rethink=0;e.check=0;
  }
 }
@@ -808,7 +1125,7 @@ function flashlight(){
  torch=!torch;$('lamp').classList.toggle('on',torch);sound.effect('torch');
 }
 function player(dt,elapsed=dt){
- N.frameTime=dt;tickTools(dt,elapsed);
+ N.frameTime=dt;if(exam()){examClock(dt,elapsed);if(state!=='play')return}tickTools(dt,elapsed);
  if(rescue.update(time,dt,enemy,p,elapsed)){
    sound.update(dt,{speed:0,dist:99,stunned:true,occluded:true});
    return;
@@ -831,6 +1148,12 @@ function player(dt,elapsed=dt){
  low+=((crouch?1:0)-low)*(1-Math.exp(-dt*10));
  const fast=runTouch||keys.has('ShiftLeft')||keys.has('ShiftRight');
  running=!hidden&&f>.09&&fast;
+ if(exam()){
+   if(N.breath)running=false;
+   N.air=clamp(N.air+(running?-1:.84)*elapsed,0,4.5);
+   if(N.air<=0&&!N.breath){N.breath=true;alertText('Переведи дыхание!',1.4)}
+   if(N.air>=2.6)N.breath=false
+ }
  showSprint(fast);
  const old=copy(p),d=(N.dash?10:running?6.6:crouch?1.39:2.73)*dt*(N.fear?.59:1);
  if(!hidden){
@@ -858,7 +1181,7 @@ function player(dt,elapsed=dt){
  $('strips').hidden=!hidden;
  if(!hidden&&e.chase&&r<4&&torch&&$('flash').checked&&sin(time*46)>.83)cam.rotation.z+=.013;
  $('zone').textContent=hidden?'Укрытие':floorId===1?zone(p.x,p.z):floors.zone(floorId,p.x,p.z);
- const task=hunts()?'Поймано <b>'+claims+' / 3</b> · '+fmt(max(0,180-playTime)):
+ const task=exam()?examGoal():hunts()?'Поймано <b>'+claims+' / 3</b> · '+fmt(max(0,180-playTime)):
  survival()?'До рассвета · <b>'+fmt(playTime*60)+'</b> / 06:00':
  floorId!==1?'Дело 13 · <b>'+story.size+' / 3</b>'+(story.size===3?' · Крыша':''):
  key?'Выход «Б» · Запад':count===3?'Вернись к выходу':'Предохранители <b>'+count+' / 3</b>';
@@ -916,6 +1239,10 @@ function drawMap(){
     rect(v.x,v.z,1,.34,'#86dbaf');rect(v.x,v.z,.34,1,'#86dbaf')
    }
   }
+ if(mission==='story'&&floorId===1){
+    dot(door404.x,14.4,1.05,'#ffb958');g.font='bold .88px sans-serif';g.fillStyle='#412400';g.fillText('404',door404.x,14.71);
+    $('mapKey').textContent+='    ·    404  Кафедра хахашек'
+ }
  if(ring)dot(ring.x,ring.z,.42,'#ffa17d');
  for(const v of points){
   if(v.got||v.type==='desk')continue;
@@ -926,6 +1253,7 @@ function drawMap(){
  }
  mapNotes();
  $('memory').textContent+=' · Дело 13  '+story.size+'/3';
+ if(exam())$('memory').textContent='Питание '+count+'/3 · Улики '+story.size+'/3 · Только выход на крыше';
  const goal=document.createElement('p');goal.textContent=story.size===3?'Передатчик ждёт на крыше.':'Ищи улики в подвале, спортзале и общежитии.';$('pageList').append(goal);
  for(const i of story){
    const el=document.createElement('details'),head=document.createElement('summary');head.textContent=relics[i][0];el.append(head,relics[i][1]);$('pageList').append(el)
@@ -939,6 +1267,7 @@ function drawMap(){
  g.beginPath();g.moveTo(0,-1.1);g.lineTo(-.73,.81);g.lineTo(0,.51);g.lineTo(.73,.81);g.closePath();g.fill();g.stroke();g.restore();
 }
 function begin(){
+ if(in404())return exit404();
  if(!level)return;
  goFloor(1,true);
  state='play';ui='';count=0;runTouch=false;rescue.reset();document.body.classList.remove('grabbed');
@@ -952,10 +1281,11 @@ function begin(){
  newNight();resetInput();gearUI();sound.start();sound.pause(false);sound.effect('start');
  $('menu').hidden=$('panel').hidden=true;$('hud').hidden=$('top').hidden=$('plan').hidden=$('stop').hidden=false;
  $('lamp').classList.add('on');$('hurt').style.opacity=0;
- alertText(hunts()?(touch?'Поймай троих. Динамик — крик, бег с таймером — рывок.':'Поймай троих за три минуты. Q — оглушить криком, G — рывок.'):survival()?'Продержись до 06:00. За минуту пройдёт час.':nightmare()?'Два преследователя. Ты один. Ищи припасы и выход.':touch?'Для бега нажми «БЕГ». Щит зовёт Латифова. В рюкзаке есть аптечка.':'Shift — бег   ·   H — помощь   ·   I — инвентарь   ·   E — действие   ·   M — план',5.7);
+ alertText(N.bonus7?'Твой первый будильник теперь хохочет! Брось его, чтобы отвлечь смотрителя на 7 секунд.':exam()?'Один удар — отчисление. Ищи предохранители на первом этаже.':hunts()?(touch?'Поймай троих. Динамик — крик, бег с таймером — рывок.':'Поймай троих за три минуты. Q — оглушить криком, G — рывок.'):survival()?'Продержись до 06:00. За минуту пройдёт час.':nightmare()?'Два преследователя. Ты один. Ищи припасы и выход.':touch?'Для бега нажми «БЕГ». Щит зовёт Латифова. В рюкзаке есть аптечка.':'Shift — бег   ·   H — помощь   ·   I — инвентарь   ·   E — действие   ·   M — план',5.7);
  requestLook();lastFrame=performance.now();
 }
 function end(won,secret=false){
+ quietVoice();
  document.body.classList.remove('grabbed');state='end';sound.effect(won?'win':'locked');
  $('ending').textContent=won?'СНАРУЖИ   /   00:13':'КОРПУС 13   /   ЗАПИСЬ ПРЕРВАНА';
  $('headline').textContent=won?'Ты выбрался':'Он тебя нашёл';
@@ -987,6 +1317,7 @@ function end(won,secret=false){
   if(hunts())$('score').textContent='ПОЙМАНО  '+claims+'/3   ·   '+fmt(playTime)+best;
   else $('score').textContent+='   ·   УЛИКИ '+story.size+'/3';
   $('top').hidden=$('hud').hidden=true;$('strips').hidden=true;$('hurt').style.opacity=won?0:.46;
+ $('edit7').hidden=!exam();$('retry').textContent='Сыграть ещё';if(exam())examResult(won);
  panel('result');$('closePanel').hidden=true;
 }
 function home(){
@@ -997,7 +1328,7 @@ function home(){
 }
 function panel(which){
  if(state==='attack')return;
- if(state==='play'){state='paused';sound.pause(true);resetInput();document.exitPointerLock?.()}
+ if(state==='play'){state='paused';laugh7?.pause();sound.pause(true);resetInput();document.exitPointerLock?.()}
  if(which==='settings'||which==='info')cameFrom=ui;
  ui=which;
  if(which==='mapPanel')drawMap();
@@ -1020,7 +1351,7 @@ function back(){
  if(ui==='info'||ui==='settings')return panel('paused');
  if(state==='paused')resume();
 }
-function plan(){if(rescue.active||duct||watch>=0)return;if(ui==='mapPanel')return back();if(state==='play'){sound.effect('map');panel('mapPanel')}}
+function plan(){if(in404())return list404();if(rescue.active||duct||watch>=0)return;if(ui==='mapPanel')return back();if(state==='play'){sound.effect('map');panel('mapPanel')}}
 function requestLook(){
  if(touch||document.pointerLockElement||!canvas.requestPointerLock)return;
  try{canvas.requestPointerLock()?.catch(()=>{})}catch{}
@@ -1040,7 +1371,7 @@ $('resume').onclick=resume;$('stop').onclick=()=>panel('paused');$('plan').oncli
 $('closePanel').onclick=back;
 for(let n of document.querySelectorAll('.back'))n.onclick=back;
 for(let n of document.querySelectorAll('.home'))n.onclick=home;
-$('audio').onclick=()=>{muted=!muted;sound.mute(muted);if(muted)quietVoice();$('audio').querySelector('use').setAttribute('href',muted?'#muted':'#sound');$('audio').title=muted?'Включить звук':'Выключить звук'};
+$('audio').onclick=()=>{muted=!muted;sound.mute(muted);if(muted){quietVoice();laugh7?.pause()}$('audio').querySelector('use').setAttribute('href',muted?'#muted':'#sound');$('audio').title=muted?'Включить звук':'Выключить звук'};
 $('full').onclick=()=>{let a=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();a?.catch(()=>{})};
 $('quality').onchange=()=>{autoScale=1;size()};
 $('use').onclick=use;$('lamp').onclick=flashlight;
@@ -1048,6 +1379,11 @@ $('talk').onclick=chat;$('sprint').onclick=$('runKey').onclick=sprint;$('assist'
 window.addEventListener('keydown',e=>{
  if(e.repeat||state==='arena'||state==='coop')return;
  let k=e.code;
+ if(in404()){
+  if(ui==='activity'){hahaUI.key(e);return}
+  if((k==='KeyM'||k==='KeyI')&&(!ui||ui==='checklist7')){e.preventDefault();return list404()}
+  if(['KeyH','KeyQ','KeyG','KeyC','KeyF','Digit1','Digit2','Digit3','Tab'].includes(k))return
+ }
  if(state==='dialogue'){rescue.conversation.keyboard(e);return}
  if(k==='KeyH'&&(state==='play'||state==='attack')){e.preventDefault();assist();return}
  if(k==='Escape'){if(state==='play')panel('paused');else if(ui)back();return}
@@ -1133,6 +1469,7 @@ function frame(now){
  if((state==='menu'||ui)&&frameDuration<49)return;
  lastFrame=now;const dt=clamp(frameDuration*.001,.0001,.1);
  time+=dt;
+ if(in404())return roomFrame(dt);
  if(state==='arena')return arena.frame(dt);
  if(state==='coop')return coop.frame(dt);
  if(state==='play'){
@@ -1160,7 +1497,8 @@ function frame(now){
    actor.knock(enemy.down?30-enemy.stun:-1,enemy.space,enemy.flight||0);
    ceiling(dt);if(state==='attack')catchView(dt);
  }
- if(!menu)renderShade(dt);
+ portal7.visible=!menu&&mission==='story'&&floorId===1;
+ if(!menu)renderShade(dt);showDean(dt);
  const talking=state==='dialogue';
  let intensity=talking?.32:rescue.active?.61:menu?.10:torch&&!hidden?1:0;
  if(state==='attack'||state==='end'&&attack)intensity=.44;
@@ -1182,13 +1520,13 @@ function init(){
   renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',alpha:false});
   scene=new T.Scene();scene.background=new T.Color(0x111b20);scene.fog=new T.FogExp2(0x17232b,.047);
   cam=new T.PerspectiveCamera(68,1,.026,59);size();
-  const surfaces=makeSurfaces(T);campusGroup=new T.Group();scene.add(campusGroup);
+  const surfaces=surfaces7=makeSurfaces(T);campusGroup=new T.Group();scene.add(campusGroup);
   level=campus=buildCampus(T,campusGroup,cam,surfaces);actor=createStalker(T);scene.add(actor.root);
   gear=makeGear(T,campusGroup);items=mainItems=gear.all;scene.add(gear.clock);
   actor.setLogo?.($('logo').checked);
   optics=makeOptics(T,renderer,scene,cam);
   level.solids.push({x1:2.63,x2:4.06,z1:-15,z2:-14.25,high:false},{x1:-18,x2:-17.55,z1:2.3,z2:4.16,high:false});
-  floors=createFloors(T,scene,cam,surfaces,campus);props=nightProps(T,scene);goFloor(1,true);rescue=createRescue(T,scene,cam,valid,clear,nav,sound,actor);home();lastFrame=performance.now()-100;
+  floors=createFloors(T,scene,cam,surfaces,campus);props=nightProps(T,scene);doorModel();update404();goFloor(1,true);rescue=createRescue(T,scene,cam,valid,clear,nav,sound,actor);home();lastFrame=performance.now()-100;
   frame(performance.now());$('load').hidden=true;
  }catch(err){
   $('loadText').textContent='Для игры нужен WebGL. Открой страницу в браузере с аппаратным ускорением.';

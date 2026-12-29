@@ -1,0 +1,90 @@
+#haha404{--ink:#25273a;--accent:#af4821;position:fixed;inset:0;z-index:22;display:grid;place-items:center;padding:clamp(7px,2.4vh,24px);background:#020907b5;backdrop-filter:blur(4px);color:var(--ink);font:16px/1.45 Arial,sans-serif}
+#haha404[hidden],#haha404 [hidden]{display:none!important}
+#haha404 .hhWindow{width:min(580px,100%);min-width:0;display:flex;flex-direction:column;max-height:calc(100dvh - clamp(14px,4.8vh,48px));background:#fffaf0;border:3px solid #201934;box-shadow:6px 6px #100f17,0 24px 80px #04000a80;border-radius:10px;overflow:hidden}
+#haha404 .hhMain{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:clamp(16px,3vw,30px);scrollbar-width:thin;scrollbar-color:#918883 transparent}
+#haha404 .hhTop{padding:9px 13px 9px 19px;background:var(--accent);color:white;display:flex;align-items:center;justify-content:space-between;font:bold 17px/1.2 Arial,sans-serif;gap:12px}
+#haha404 button{padding:11px 15px;border:2px solid currentColor;min-height:42px;border-radius:7px;line-height:1.24;background:white;color:var(--ink);font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:10px;touch-action:manipulation;cursor:pointer;letter-spacing:normal}
+#haha404 button:not(:disabled):hover{filter:brightness(.93)}
+#haha404 button:focus-visible{outline:3px solid #0daffc;outline-offset:-3px}
+#haha404 .hhTop button{width:35px;height:35px;min-height:35px;padding:0;line-height:1;font:bold 22px Arial;background:#fff3dc;flex:none}
+#haha404 .hhTask{background:#ffdf75;padding:9px 19px;color:#422414;font:bold 14px/1.3 Arial;border-bottom:2px solid var(--ink)}
+#haha404 .hhDone{background:#bcf9ce;color:#104e3d}
+#haha404 p{font-size:16px;line-height:1.45;margin:12px 0}
+#haha404 small{font:bold 12px/1.4 monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--accent)}
+#haha404 h3{margin:8px 0 18px;font:bold clamp(23px,3.8vh,32px)/1.07 Georgia,serif;letter-spacing:-.03em}
+#haha404 button.hhBright{background:var(--accent);border-color:#201934;color:white;font-weight:bold;box-shadow:0 3px #201934}
+#haha404[data-scene=feed]{--accent:#d45a0a}
+#haha404[data-scene=feed] .hhMain{padding:0;background:#e7edf1}
+#haha404 .hhNet{display:flex;align-items:center;justify-content:space-between;background:#f98007;color:#fff;padding:6px 15px;font:bold 19px Arial;gap:6px}
+#haha404 .hhNet button{color:white;background:#9f3701a6;border:none;font-size:13px;font-weight:bold;padding:7px 10px;min-height:36px}
+#haha404 .hhPost,#hhDrop{margin:10px;border:1px solid #c6d0d6;background:#fff;border-radius:7px;padding:14px 16px}
+#haha404 .hhPost canvas{display:block;width:min(100%,274px);margin-bottom:10px;border-radius:7px}
+#haha404 .hhBy{display:flex;align-items:center;gap:12px;color:#20567e}
+#haha404 .hhBy span{height:41px;width:41px;flex:none;border-radius:50%;display:grid;place-items:center;color:white;font:bold 22px Georgia}
+#haha404 .hhBy small{display:block;color:#69747c;font:13px Arial;text-transform:none;letter-spacing:0}
+#haha404 .hhReact{display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid #ddd;padding-top:10px}
+#haha404 .hhReact button,#hhDrop button{font-size:14px;padding:8px 10px;background:#edf2f6;border:0;border-radius:23px;min-height:38px;gap:6px;color:#364f63}
+#haha404 .hhReact button[aria-pressed=true]{background:#ffeed6;color:#a33e00;font-weight:bold}
+#hhDrop{color:#fff3d3!important;background:#275480!important;border:none!important}
+#hhDrop button+button{margin:5px}
+#haha404 .hhReply{padding:11px 0 0 17px;color:#435e70;font-size:15px}
+#haha404[data-scene=exam]{--accent:#19645a}
+#haha404[data-scene=exam] .hhMain{background:repeating-linear-gradient(0deg,#fffef7,#fffef7 23px,#e6f4f9 24px,#e6f4f9 25px)}
+#haha404 .hhOpts{display:grid;gap:8px}
+#haha404 .hhOpts button,#haha404 .hhPhone button:not(.hhBright){justify-content:start;padding:9px 13px}
+#haha404 .hhOpts b,#haha404 .hhPhone button b{font:bold 16px monospace;background:#edf0ef;border-radius:5px;padding:6px;color:var(--accent)}
+#haha404 button.hhGood{background:#b4edcf;color:#104e32}
+#haha404 button.hhBad{background:#ffbfa9;color:#72342a}
+#haha404[data-scene=cat]{--accent:#733d91}
+#haha404[data-scene=cat] .hhMain{background:radial-gradient(#ddbfe4 1px,transparent 1.5px) 0 0/14px 14px,#ffefff}
+#haha404 .hhIntro{text-align:center}
+#haha404 .hhIntro svg{width:124px;height:102px}
+#haha404 .hhScore{text-align:center;font:bold 18px monospace}
+#haha404 .hhGrid{margin:13px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:min(388px,100%,max(166px,calc(116dvh - 247px)))}
+#haha404 .hhGrid button{position:relative;display:grid;place-items:center;background:#fffcf6;color:#86537c;border-color:#77466d;aspect-ratio:1.26;min-width:0;padding:0;min-height:0;font:bold 18px monospace}
+#haha404 .hhGrid button.hhAt{background:#ffdc91}
+#haha404 .hhGrid svg{position:absolute;inset:6%;width:88%;height:88%}
+#haha404[data-scene=phone]{--accent:#2f537a}
+#haha404 .hhPhone{display:grid;gap:9px}
+#haha404 .hhReceiver{background:#293549;color:#b8f1ba;padding:14px 17px;border-radius:7px;letter-spacing:.07em;font:bold 16px monospace;text-transform:uppercase}
+#haha404 .hhPhone h3{margin-bottom:4px}
+#haha404 .hhPhone p{margin:2px 0 6px}
+#haha404 .hhNumbers{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+#haha404 .hhBubble{max-width:92%;background:#dfebec;padding:12px 16px;border-radius:15px 15px 15px 0;justify-self:start}
+#haha404 .hhMine{background:#ffdeb6;justify-self:end;border-radius:15px 15px 0 15px}
+#haha404[data-scene=photo]{--accent:#92305f}
+#haha404[data-scene=photo] .hhWindow{width:min(838px,100%)}
+#haha404 .hhPrint{display:grid;grid-template-columns:1.75fr 1fr;align-items:center;gap:22px}
+#haha404 .hhPrint canvas{width:100%;height:auto;box-shadow:1px 5px 13px #29143c45;transform:rotate(-1deg)}
+#haha404 .hhConfig{display:grid;gap:10px}
+#haha404 .hhConfig h3{margin:0 0 5px}
+#haha404 .hhSwatch{display:flex;gap:6px}
+#haha404 .hhSwatch button{flex:1;padding:0;min-width:34px;color:#fff;text-shadow:1px 1px 5px #000;font-weight:bold;border-color:#201934;min-height:38px}
+@media(max-width:620px){
+ #haha404 .hhPrint{grid-template-columns:1fr;gap:16px}
+ #haha404 .hhPrint canvas{width:min(100%,328px);margin:auto}
+ #haha404 .hhConfig small,#haha404 .hhConfig h3{display:none}
+}
+@media(max-width:435px){
+ #haha404 .hhNumbers{grid-template-columns:1fr}
+ #haha404 .hhPost{padding:11px;margin:6px}
+ #haha404 .hhReact button{font-size:13px;padding:6px 9px}
+ #haha404 .hhTop{font-size:16px;padding:8px 10px 8px 14px}
+ #haha404 .hhTask{padding:8px 14px;font-size:13px}
+}
+@media(max-height:451px){
+ #haha404 .hhTop{padding:3px 8px 3px 13px;font-size:15px}
+ #haha404 .hhTop button{min-height:32px;height:32px}
+ #haha404 .hhTask{font-size:13px;padding:5px 13px}
+ #haha404 .hhMain{padding:12px}
+ #haha404 h3{font-size:22px;margin:4px 0 9px}
+ #haha404 .hhConfig{gap:6px}
+ #haha404 .hhConfig small,#haha404 .hhConfig h3{display:none}
+ #haha404 .hhOpts button,#haha404 .hhPhone button:not(.hhBright){padding:6px 10px;min-height:36px}
+ #haha404 .hhGrid{width:min(100%,max(143px,calc(121dvh - 195px)));margin-top:5px;gap:4px}
+ #haha404 .hhScore{font-size:15px}
+ #haha404 .hhIntro svg{width:81px;height:67px}
+}
+@media(min-width:621px) and (max-height:451px){
+ #haha404 .hhPrint canvas{width:min(100%,max(202px,calc(125dvh - 148px)));margin:auto}
+}

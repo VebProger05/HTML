@@ -1,0 +1,97 @@
+/* The stamped blue and amber tickets belong to the same campus as the main menu. */
+#featured7{display:flex;gap:8px;margin-top:8px}
+#menu #featured7 button{min-width:0;width:153px;min-height:0;gap:5px;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;background:#2d1714db;border:1px solid #a35445a1;box-shadow:inset 3px 0 #f96549;padding:10px 12px;color:#ffd9c6;font-size:17px;line-height:1.28;letter-spacing:.035em}
+#menu #featured7 #fun7{background:#332513e8;color:#ffe4ad;box-shadow:inset 3px 0 #fab349;border-color:#967042}
+#menu #featured7 #hard7:hover{background:#713425}#menu #featured7 #fun7:hover{background:#704822}
+#featured7 small{font:bold 11px/1.2 monospace;letter-spacing:.09em;color:#fb8d70}
+#fun7 small{color:#f9c968}
+#menu .minor6{margin-top:5px}
+.modeGrid button:last-child{grid-column:auto}
+.modeGrid [data-game=exam]{background:#441b14ad;border-color:#ab5a46}.modeGrid [data-game=exam] b{color:#ff9b7a}
+article:has(#ticket7:not([hidden])),article:has(#checklist7:not([hidden])){width:min(535px,100%);padding:clamp(20px,3.8vh,34px)}
+#ticket7 h2,#checklist7 h2{margin:9px 0 15px}
+#ticket7 p,#checklist7 p{font:15px/1.48 Arial;color:#cdd4ce;margin:.66em 0}
+#ticket7 b{color:#f5ddbc}
+.ticketHead{display:flex;align-items:center;justify-content:space-between;margin:16px 0 7px;font:15px Oswald;letter-spacing:.06em}
+#stars7{color:#ff926e}
+#ticket7 label{min-height:43px;line-height:1.3;padding:6px 0;font-size:15px;display:flex;align-items:center;gap:10px;cursor:pointer;border-bottom:1px solid #ddd2ae28}
+#ticket7 input{width:18px;height:18px;margin:0;flex-shrink:0}
+#all7{margin-top:6px;min-height:34px;font:bold 14px Arial;color:#ffa379}
+#ticket7 #pb7{font:13px/1.36 monospace;color:#c5c6b8}
+#ticket7 .action,#checklist7 .action{width:100%;margin:16px 0 0;justify-content:center;min-width:0}
+#examHUD{position:absolute;top:calc(var(--top) + 52px);left:max(var(--edge),env(safe-area-inset-left));display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:13px;text-shadow:0 1px 5px #000;color:#ffe2ae}
+#examHUD b{font:bold 21px/1.32 monospace;letter-spacing:.04em}
+#examHUD small{font:14px Oswald;letter-spacing:.055em}
+#examHUD i{grid-column:1/-1;width:100%;height:5px;margin-top:5px;background:#ccdbe14d;border-radius:4px;overflow:hidden}
+#run7{display:block;width:100%;height:100%;background:#90e0cc;transform-origin:left}
+#examHUD.ending7 b,#alarm7.warning{color:#ff7954}
+#run7.tired{background:#ff7954}
+.exam7 #inventory,.exam7 #save6,.club7 #save6,.club7 #again,.club7 #packBtn,.club7 #plan,.club7 #inventory,.club7 #defence,.club7 #assist,.club7 #talk,.club7 #whiteout,.club7 #daze,.club7 #lamp,.club7 #runKey{display:none!important}
+#clubHUD{position:absolute;display:flex;align-items:center;gap:9px;top:calc(var(--top) + 55px);left:max(var(--edge),env(safe-area-inset-left));pointer-events:auto}
+#clubHUD button{background:#1b1212d9;color:#ffe2ba;border-radius:3px;padding:8px 13px;border:1px solid #ebc99173;text-transform:uppercase;letter-spacing:.06em;font:15px Oswald}
+#clubHUD #list7{background:#f9bd6c;color:#2d1b11}#list7 b{margin-left:10px}
+#tasks7{display:grid;gap:6px}
+#tasks7 button{background:#b4ccc710;color:#cfd9da;border:1px solid #b2bdaa3b;border-radius:4px;padding:9px 12px;font:14px/1.44 Arial}
+#tasks7 b{color:#ffdfab;font-size:16px}
+#tasks7 .earned b{color:#95e4bf}
+#tasks7 button:hover{background:#664d30aa}
+#checklist7 #prize7{color:#ffdbad}
+#lure.bonus7,#lure.bonus7 b{color:#ffcf56;border-color:#ffc147}
+@media(min-height:570px) and (max-height:765px){
+ #menu .story{margin-bottom:16px;font-size:15px}
+ #menu h1{font-size:min(14vh,16.3vw)}
+ #menu #featured7 button{padding:7px 10px}
+ #menu .buttons{gap:2px}
+ #menu .buttons>.action{margin-bottom:4px}
+}
+@media(max-width:550px){
+ #menu #featured7{gap:6px}
+ #menu #featured7 button{width:min(36.8vw,140px);padding:8px 10px;font-size:clamp(13px,3.8vw,16px)}
+ #featured7 small{font-size:10px}
+ #menu .minor6{max-width:80vw;gap:2px 14px}
+ #ticket7 h2,#checklist7 h2{font-size:27px}
+ #ticket7 label,#ticket7 p,#checklist7 p{font-size:14px}
+ #examHUD,#clubHUD{top:calc(var(--top) + 54px);left:14px}
+ #examHUD b{font-size:18px}#examHUD small{font-size:12px}
+ #clubHUD button{padding:7px 12px;font-size:14px}
+ .touch.exam7 #notice,.touch.club7 #notice{top:max(23%,145px);max-width:88vw}
+ .touch.club7 #hint{top:59%}
+}
+@media(max-height:570px) and (min-aspect-ratio:1/1){
+ #menu h1{font-size:14.5vh}
+ #menu .story{display:none}
+ #menu #featured7{margin-top:4px}
+ #menu #featured7 button{width:126px;font-size:14px;gap:3px;padding:6px 10px}
+ #featured7 small{font-size:9px}
+ #menu .buttons{gap:2px}
+ #menu .minor6{margin-top:1px}
+ #clubHUD,#examHUD{top:calc(var(--top) + 47px)}
+ #clubHUD button{padding:6px 10px;font-size:13px}
+ #examHUD small{font-size:12px}
+ #examHUD b{font-size:17px}
+ .touch.club7 #notice,.touch.exam7 #notice{top:35%;max-width:70vw}
+}
+@media(max-height:620px) and (max-width:420px){#menu .story{font-size:12px;line-height:1.4;margin-bottom:12px}#menu .minor6{gap:0 12px}#menu .minor6 button{font-size:12px}}
+@media(max-height:670px){#ticket7 p,#checklist7 p{font-size:14px}#ticket7 label{min-height:38px}}
+@media(max-height:330px){#menu footer{display:none}#menu .eyebrow{display:none}}
+.club7 #examHUD{display:none!important}
+@media(min-width:610px) and (max-height:690px){
+ article:has(#ticket7:not([hidden])){width:min(860px,100%);padding:clamp(14px,3.8vh,22px) 20px}
+ #ticket7{display:grid;grid-template-columns:1fr 1.04fr;gap:0 24px;align-items:start}
+ #ticket7 .brief7{grid-row:1/10;grid-column:1}
+ #ticket7 .brief7 h2{font-size:clamp(23px,6.8vh,32px);margin:7px 0}
+ #ticket7 .brief7 p{font-size:clamp(13px,3.45vh,15px);line-height:1.41}
+ #ticket7 .ticketHead{margin:0 36px 5px 0;min-height:32px;font-size:13px}
+ #ticket7 label{font-size:clamp(13px,3.4vh,15px);padding:4px 0;min-height:clamp(32px,9vh,43px)}
+ #ticket7 #all7{margin:2px 0;min-height:32px}
+ #ticket7 #pb7{margin:1px 0 5px;font-size:12px}
+ #ticket7 #sign7{margin:4px 0 0;min-height:40px;padding:8px 0;font-size:16px}
+}
+@media(max-width:609px) and (max-height:710px){
+ article:has(#ticket7:not([hidden])){padding:18px}
+ #ticket7 .brief7 p{line-height:1.36;margin:7px 0}
+ #ticket7 h2{margin-bottom:8px;font-size:25px}
+ #ticket7 .ticketHead{margin:10px 0 3px}
+ #ticket7 #pb7{margin:6px 0}
+ #ticket7 #sign7{margin:5px 0 0;min-height:44px;padding-block:9px}
+}
