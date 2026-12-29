@@ -256,7 +256,7 @@ function createLatifov(T){
    const dy=hip.position.y-y,flat=Math.hypot(x,dy),d=min(L+S-.000001,Math.hypot(flat,z));
    const bend=acos(max(-1,min(1,(d*d-L*L-S*S)/(2*L*S))));
    const a=atan2(S*sin(bend),L+S*cos(bend));
-   leg.rotation.set(-atan2(z,flat)-a,0,atan2(x,dy),'ZXY');shin.rotation.x=bend;
+   leg.rotation.set(-atan2(z,flat)-a,0,atan2(x,dy),'ZXY');shin.rotation.set(bend,0,0);
    shoeYaw.setFromAxisAngle(yAxis,yaw);
    foot.quaternion.copy(leg.quaternion).multiply(shin.quaternion).invert().multiply(shoeYaw);
    foot.rotateX(tilt)
@@ -349,6 +349,6 @@ function createLatifov(T){
    }
    mouth(speech)
  }
- return {root,head,step,social}
+ return {root,head,step,social,rig:{hip,chest,sides,shadow}}
 
 }

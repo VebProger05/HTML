@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#080c0d"><title>Корпус 13 — Ночная смена</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23090e10'/%3E%3Ctext x='7' y='51' fill='%23f54d36' font-size='50' font-family='sans-serif' font-weight='bold'%3E13%3C/text%3E%3C/svg%3E">
 <link rel="preload" as="font" href="vendor/oswald.woff" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=4"></head>
+<link rel="stylesheet" href="style.css?v=5"></head>
 <body>
 <canvas id="world"></canvas><div id="shade"></div><div id="hurt"></div><div id="strips" hidden></div>
 <div id="load"><div><b>КОРПУС <em>13</em></b><p id="loadText">Открываем корпус…</p></div></div>
@@ -59,7 +59,11 @@
 <button id="assist" aria-label="ЛАТИФОВ ПОМОГИ" aria-keyshortcuts="H" title="Позвать Латифова (H)"><kbd>H</kbd><svg><use href="#rescueMark"/></svg><span>ЛАТИФОВ ПОМОГИ</span></button>
 <button id="talk" hidden aria-keyshortcuts="H"><kbd>H</kbd><svg><use href="#talkSymbol"/></svg><span>ПОЗДОРОВАТЬСЯ</span></button>
 <button id="runKey" title="Включить или выключить бег (R)" aria-pressed="false"><kbd>R</kbd><svg><use href="#run"/></svg><span>Бег</span></button>
-<div id="cut" hidden><div id="rescueTime"></div></div>
+<div id="cut" hidden><div id="versus">
+<div class="fighter ally"><span>Латифов</span><i><b id="hbar"></b></i></div>
+<time id="fightClock">00:20</time>
+<div class="fighter foe"><span>Смотритель</span><i><b id="vbar"></b></i></div>
+</div><div id="rescueTime"></div></div>
 <div id="daze"></div><div id="whiteout"></div><div id="reticle"></div><div id="hint"></div><div id="notice"></div>
 <div id="touch"><div id="stick"><div></div></div><button id="sprint" aria-pressed="false" aria-label="Бег"><svg><use href="#run"/></svg><span>БЕГ</span></button><button id="lamp" aria-label="Фонарь"><svg><use href="#torch"/></svg></button><button id="use" aria-label="Действие"><svg><use href="#hand"/></svg></button></div>
 </section>
@@ -75,7 +79,7 @@
 <article><button id="closePanel" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
 <div id="info" hidden><h2>Как играть</h2>
 <p><strong>Бег без ограничения.</strong> Удерживай Shift или нажми R один раз. На телефоне включи «БЕГ» и двигай джойстик. Повторное нажатие вернёт шаг. Топот слышен из соседней аудитории.</p>
-<p><strong>ЛАТИФОВ ПОМОГИ.</strong> Нажми H или кнопку со щитом, даже если смотритель уже схватил тебя. Латифов собьёт его ударом с разворота. На побег есть 30 секунд. После удара нажми H ещё раз или коснись кнопки «Поздороваться». Латифов подскажет, как выбраться. Во время разговора отсчёт останавливается. Когда смотритель встанет, Латифова можно позвать снова.</p>
+<p><strong>ЛАТИФОВ ПОМОГИ.</strong> Нажми H или кнопку со щитом, даже если смотритель уже схватил тебя. На время поединка смотритель вырастет, заблокирует первый удар и ответит рывком. Следи за полосками сил. Бой длится 20 секунд и проходит автоматически. После вертушки у тебя 30 секунд на побег. После удара нажми H ещё раз или коснись кнопки «Поздороваться». Латифов подскажет, как выбраться. Во время разговора отсчёт останавливается. Когда смотритель встанет, Латифова можно позвать снова.</p>
 <p><strong>Главный выход.</strong> Найди по одному предохранителю в библиотеке, лаборатории и деканате. Подойди к двери под красной вывеской в южном холле.</p>
 <p><strong>Запасной выход.</strong> В трёх записях дежурного есть код сейфа. Сверяйся с планом этажа, чтобы отыскать ключ и выбраться другим путём.</p>
 <p><strong>Вспышка.</strong> Поймай смотрителя в прицел с расстояния до 9 метров. Когда прицел станет голубым, ослепи его и беги.</p>
@@ -112,6 +116,6 @@
 <div id="result" hidden><div class="eyebrow" id="ending"></div><h2 id="headline"></h2><p id="epilogue"></p><p id="score"></p><div class="buttons"><button id="retry" class="action">Сыграть ещё <svg><use href="#next"/></svg></button><button class="home">В главное меню</button></div></div>
 </article></section>
 <script src="vendor/three.min.js"></script>
-<script src="surfaces.js?v=4"></script><script src="portrait.js"></script><script src="stalker.js?v=4"></script><script src="sounds.js?v=4"></script>
-<script src="campus.js?v=4"></script><script src="gear.js?v=4"></script><script src="optics.js?v=4"></script><script src="latifov-face.js?v=4"></script><script src="dialogue.js?v=4"></script><script src="latifov.js?v=4"></script><script src="rescue.js?v=4"></script><script src="game.js?v=4"></script>
+<script src="surfaces.js?v=5"></script><script src="portrait.js"></script><script src="stalker.js?v=5"></script><script src="sounds.js?v=5"></script>
+<script src="campus.js?v=5"></script><script src="gear.js?v=5"></script><script src="optics.js?v=5"></script><script src="latifov-face.js?v=5"></script><script src="dialogue.js?v=5"></script><script src="latifov.js?v=5"></script><script src="duel-fx.js?v=5"></script><script src="duel.js?v=5"></script><script src="rescue.js?v=5"></script><script src="game.js?v=5"></script>
 </body></html>

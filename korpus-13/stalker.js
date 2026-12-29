@@ -595,7 +595,9 @@ function createStalker(THREE) {
     const thigh=joint(hip,.106*s,-.007,0),shin=joint(thigh,0,-.458,0),foot=joint(shin,0,-.459,0);
     const arm=joint(spine,.259*s,.647,0),elbow=joint(arm,0,-.345,0),hand=joint(elbow,0,-.304,0);
     hand.scale.set(1.14,1.02,1.08);
-    limbs.push({s,thigh,shin,foot,arm,elbow,hand});
+    const openDigits=joint(hand),closedDigits=joint(hand);
+    closedDigits.visible=false;
+    limbs.push({s,thigh,shin,foot,arm,elbow,hand,openDigits,closedDigits});
     piece(thigh,cut([[-.503,.07,.078],[-.478,.085,.087],[-.454,.094,.100],[-.426,.090,.098],[-.395,.095,.108],[-.359,.093,.099],[-.321,.095,.108],[-.27,.098,.113],[-.17,.106,.119],[-.102,.112,.126],[-.069,.118,.13],[.012,.113,.122],[.043,.095,.093]],21,.038),trouser,0,0,0,0,0,0,denim);
     piece(shin,cut([[-.446,.083,.086],[-.427,.088,.095],[-.413,.087,.099],[-.397,.079,.087],[-.38,.081,.086],[-.361,.084,.097],[-.341,.080,.088],[-.306,.078,.083],[-.239,.079,.088],[-.185,.086,.097],[-.128,.091,.104],[-.077,.086,.091],[-.054,.087,.100],[-.021,.088,.094],[.002,.088,.094],[.049,.076,.081]],19,.04),trouser,0,0,0,0,0,0,denim);
     piece(shin,cut([[-.471,.070,.075],[-.432,.070,.083],[-.366,.065,.071]],16,.011),shoe);
@@ -616,11 +618,19 @@ function createStalker(THREE) {
       const dp=digit.attributes.position;
       for(let i=0;i<dp.count;i++)dp.setX(i,dp.getX(i)-s*.021*sat(-dp.getY(i)/L)**2);
       digit.computeVertexNormals();
-      piece(hand,digit,flesh,0,-.078,z,-slant,0,-s*(.06+j*.023),details);
-      ellipse(hand,0xa67c69,-.011*s,-.078-L*.815,z,.004,.010,.006,0,0,-s*.36,details)
+      piece(openDigits,digit,flesh,0,-.078,z,-slant,0,-s*(.06+j*.023),details);
+      ellipse(openDigits,0xa67c69,-.011*s,-.078-L*.815,z,.004,.010,.006,0,0,-s*.36,details)
     }
-    ellipse(hand,flesh,-.017*s,-.039,.045,.020,.042,.018,-.53,0,-s*.32,details);
-    ellipse(hand,flesh,-.032*s,-.081,.063,.014,.034,.014,-.115,0,-s*.24,details)
+    // Folded fingers and thumb during the striking combinations.
+    for(let k=0;k<4;k++){
+      const dz=.033-k*.022;
+      ellipse(closedDigits,flesh,-.013*s,-.089+.003*k,dz,.035,.021,.015,0,0,-.31*s,details);
+      ellipse(closedDigits,0x966652,-.038*s,-.066+.003*k,dz,.014,.026,.014,0,0,.26*s,details)
+    }
+    ellipse(closedDigits,flesh,-.037*s,-.043,.026,.017,.041,.018,-.63,0,-s*.44,details);
+    ellipse(closedDigits,flesh,-.054*s,-.066,.003,.016,.016,.026,-.46,0,.04,details);
+    ellipse(openDigits,flesh,-.017*s,-.039,.045,.020,.042,.018,-.53,0,-s*.32,details);
+    ellipse(openDigits,flesh,-.032*s,-.081,.063,.014,.034,.014,-.115,0,-s*.24,details)
   }
   for(const [bone,group] of parts)for(const [mat,b] of group)mesh(bone,geo(b.p,b.uv,b.i,b.n,b.c),mat);
   parts.clear();
@@ -640,7 +650,7 @@ function createStalker(THREE) {
   const down=new T.Vector3(0,-1,0),toElbow=new T.Vector3(),toWrist=new T.Vector3();
   const upperQ=new T.Quaternion(),lowerQ=new T.Quaternion(),inverseQ=new T.Quaternion();
   function step(t,dt,speed,chasing,attack=0,stun=0){
-    proneShadow.visible=false;fallenPose=false;poseTime=t;
+    hip.rotation.set(0,0,0);proneShadow.visible=false;fallenPose=false;poseTime=t;
     neck.rotation.x=0;neck.scale.y=neck.scale.z=1;
     const shield=smooth(stun)*(1-sat(attack*3));
     const target=sat(speed/.93),v=sat((speed-1.55)/2.3);
@@ -670,6 +680,8 @@ function createStalker(THREE) {
     cornea.opacity=(.75+.13*rush+.12*a)*(1-shut);
     cornea.color.setScalar(1.03+.18*rush+.36*a+.06*breath);
     for(const {s,thigh,shin,foot,arm,elbow,hand} of limbs){
+      const digits=limbs[s<0?0:1];
+      digits.closedDigits.visible=false;digits.openDigits.visible=true;
       const p=(phase+(s<0?.5:0))%1,ph=p*tau,plant=p<stance;
       const k=plant?p/stance:(p-stance)/(1-stance),leg=swing;
       const reach=stride*stance*.5;
@@ -679,7 +691,7 @@ function createStalker(THREE) {
       const dy=hip.position.y-.117-lift-Math.abs(footAngle)*.11;
       const bend=2*Math.acos(sat(Math.hypot(z,dy)/.917));
       thigh.rotation.set(-Math.atan2(z,dy)-bend/2,0,s*.038-hip.position.x);
-      shin.rotation.x=bend;foot.rotation.set(footAngle-bend-thigh.rotation.x,s*.106,0);
+      shin.rotation.set(bend,0,0);foot.rotation.set(footAngle-bend-thigh.rotation.x,s*.106,0);
       const pump=cos(ph+.22)*swing;
       const extend=smooth(attack*1.69-(s<0?.24:0));
       arm.position.y=.645+.007*breath+.013*rush+.011*walk*cos(ph)+s*.006*(1-walk);
@@ -803,5 +815,5 @@ function createStalker(THREE) {
   step(0,0,0,false,0);
   head.scale.set(1.055,.95,1);
   setFace(null);
-  return {root,head,step,setFace,setLogo,knock}
+  return {root,head,step,setFace,setLogo,knock,rig:{hip,chest:spine,sides:limbs}}
 }

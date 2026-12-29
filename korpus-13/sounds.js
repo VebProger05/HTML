@@ -267,6 +267,78 @@ function createCampusSound() {
         hiss(p,rand(1930,2430),0.94,0.209,0.113,0.016,0.006,810);
         hiss(p,rand(914,1185),8.2,0.182,0.126,0.041,0.017,1610);
         break;
+      case 'grow':
+        // Falling resonance as the watchman's silhouette fills the hallway.
+        // Stagger the fabric creaks, then let both soles take the extra weight.
+        hiss(p,385,2.1,0.94,1.30,0,0.84,59);
+        hiss(p,1520,1.47,0.21,1.19,0.018,0.52,214);
+        rasp(p,0.90,1.09,0.072);
+        for (const d of [0.19,0.49,0.61,0.875]) {
+          hiss(p,rand(675,1170),2.6,0.33,0.22,d,0.032,237);
+          knock(p,rand(220,291),78,0.081,0.13,d+0.021);
+        }
+        knock(p*0.68,105,39,0.193,0.327,0.964);
+        hiss(p,225,0.97,0.61,0.249,1.041,0.008,85);
+        break;
+      case 'shrink':
+        // Reverse the growth sweep and draw its air back to a point.
+        hiss(p,109,1.16,0.71,0.83,0,0.23,407);
+        hiss(p,546,2.14,0.31,0.71,0.023,0.43,2285);
+        hiss(p,1654,0.86,0.165,0.32,0.381,0.12,319);
+        knock(p,rand(155,191),61,0.10,0.202,0.538);
+        break;
+      case 'guard':
+        // Hard double snap on the forearms. Short and brighter than a body hit.
+        hiss(p,rand(2510,3720),0.82,0.44,0.086,0,0.001,1050);
+        knock(p,rand(315,393),127,0.14,0.099);
+        hiss(p,rand(827,1380),1.09,0.39,0.148,0.014,0.002,370);
+        hiss(p,311,1.37,0.48,0.215,0.018,0.008,149);
+        break;
+      case 'body':
+        // A coat softens the transient. Keep the final spinning kick heavier.
+        hiss(p,rand(1400,2140),0.69,0.292,0.125,0,0.002,454);
+        knock(p,rand(162,209),55,0.176,0.186);
+        hiss(p,rand(249,340),0.79,0.76,0.286,0.006,0.006,108);
+        knock(p*0.74,93,42,0.123,0.309,0.014);
+        hiss(p,677,1.06,0.191,0.285,0.026,0.036,293);
+        break;
+      case 'dash': {
+        // The attacking sleeve travels from its owner's side towards the centre.
+        const rush=pan(p), t=ctx.currentTime;
+        if (rush.pan) {
+          rush.pan.setValueAtTime(p,t);
+          rush.pan.linearRampToValueAtTime(-p*0.16,t+0.188);
+        }
+        rush.connect(bus);
+        hiss(rush,rand(2010,3170),1.19,0.144,0.21,0,0.056,490);
+        hiss(rush,373,1.24,0.51,0.26,0.013,0.118,127);
+        hiss(rush,610,0.88,0.197,0.153,0.054,0.065,1790);
+        break;
+      }
+      case 'clinch':
+        knock(p,149,58,0.109,0.231);
+        hiss(p,335,1.3,0.53,0.27,0.002,0.007,139);
+        // Sleeves rubbing in opposite directions, then tension on the lapel.
+        hiss(p,2050,0.98,0.203,0.291,0.018,0.059,509);
+        hiss(p*0.84,673,1.27,0.241,0.325,0.136,0.119,2450);
+        hiss(p,rand(1130,1620),2.92,0.205,0.298,0.305,0.084,401);
+        break;
+      case 'slam':
+        // Broad landing, slap of the free hand, then a late heel on the tile.
+        hiss(p,rand(940,1380),0.71,0.341,0.225,0,0.003,343);
+        knock(p,rand(123,158),52,0.198,0.313);
+        hiss(p,214,0.81,0.88,0.479,0.007,0.014,71);
+        knock(p*0.35,76,36,0.213,0.673,0.022);
+        hiss(p,2310,0.89,0.291,0.133,0.064,0.002,713);
+        hiss(p,1508,1.44,0.18,0.41,0.111,0.07,312);
+        knock(p,rand(146,185),69,0.101,0.171,0.20);
+        break;
+      case 'scuff':
+        hiss(p,rand(1860,2940),0.91,0.17,0.214,0,0.043,743);
+        hiss(p,rand(880,1230),9.2,0.233,0.175,0.017,0.042,534);
+        hiss(p,319,1.27,0.32,0.21,0.041,0.059,139);
+        knock(p,138,76,0.067,0.117,0.105);
+        break;
       case 'spin': {
         // Heel pivot, jacket, then a moving rush of air peaking just before contact.
         const sweep=pan(panTo(p-0.34)), t=ctx.currentTime;

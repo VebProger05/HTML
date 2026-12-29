@@ -116,6 +116,7 @@ function assist(){
  if(state==='play'&&rescue.available()){chat();return}
  if((state!=='play'&&state!=='attack')||rescue.active||enemy.down)return;
  if(!rescue.enter(enemy))return;
+ lastFrame=performance.now();
  $('talk').querySelector('span').textContent='ПОЗДОРОВАТЬСЯ';
  state='play';attack=0;ring=null;burst=0;running=false;
  document.body.classList.remove('grabbed');
@@ -368,10 +369,8 @@ function flashlight(){
  torch=!torch;$('lamp').classList.toggle('on',torch);sound.effect('torch');
 }
 function player(dt,elapsed=dt){
- // Keep the first 1.29 s of the knockdown in sync with the spinning kick
- // even if a slow frame delays the cinematic. Resume real time afterwards.
- tickTools(dt,rescue.active?dt:elapsed);
- if(rescue.update(time,dt,enemy,p)){
+ tickTools(dt,elapsed);
+ if(rescue.update(time,dt,enemy,p,elapsed)){
    sound.update(dt,{speed:0,dist:99,stunned:true,occluded:true});
    return;
  }
@@ -618,7 +617,7 @@ $('apply').onclick=()=>{let c=document.createElement('canvas');c.width=384;c.hei
 $('resetFace').onclick=()=>{actor.setFace(null);userTex?.dispose();userTex=null;portrait=null;cx.clearRect(0,0,384,512);$('apply').disabled=true;$('file').value='';back()};
 function size(){
  if(!renderer)return;
- lastFrame=performance.now()-65;
+ if(!rescue?.active)lastFrame=performance.now()-65;
  deviceScale=min(1.6,Number($('quality').value)*autoScale,Math.sqrt((touch?1160000:2150000)/(innerWidth*innerHeight)));
  renderer.setPixelRatio(deviceScale);renderer.setSize(innerWidth,innerHeight,false);optics?.resize();
  cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?78:68;cam.updateProjectionMatrix();
@@ -633,7 +632,7 @@ function frame(now){
  lastFrame=now;const dt=clamp(frameDuration*.001,.0001,.1);
  time+=dt;
  if(state==='play'){
-  playTime+=dt;player(dt,max(0,frameDuration*.001));
+  const elapsed=max(0,frameDuration*.001);playTime+=rescue.active?elapsed:dt;player(dt,elapsed);
   if(++frames>6){frameAvg=frameAvg*.94+frameDuration*.06;
    if(frames>25&&frameAvg>38&&autoScale>.63){autoScale*=.82;size();frames=frameAvg=0}
   }
@@ -651,7 +650,7 @@ function frame(now){
    $('stamp').textContent='00:'+fmt(780+menuPhase);
  }else if(state==='dialogue'){
    rescue.conversation.draw(time,dt)
- }else if(state==='play'||state==='attack'){
+ }else if(!rescue.active&&(state==='play'||state==='attack')){
    actor.root.position.set(enemy.x,0,enemy.z);actor.root.rotation.y=enemy.angle;
    actor.step(time,dt,enemy.speed,enemy.chase,min(1,attack*2.67),enemy.down?0:min(1,enemy.stun*2.8));
    actor.knock(enemy.down?30-enemy.stun:-1,enemy.space,enemy.flight||0);
@@ -682,7 +681,7 @@ function init(){
   actor.setLogo?.($('logo').checked);
   optics=makeOptics(T,renderer,scene,cam);
   level.solids.push({x1:2.63,x2:4.06,z1:-15,z2:-14.25,high:false},{x1:-18,x2:-17.55,z1:2.3,z2:4.16,high:false});
-  nav=paths();rescue=createRescue(T,scene,cam,valid,clear,nav,sound);home();lastFrame=performance.now()-100;
+  nav=paths();rescue=createRescue(T,scene,cam,valid,clear,nav,sound,actor);home();lastFrame=performance.now()-100;
   frame(performance.now());$('load').hidden=true;
  }catch(err){
   $('loadText').textContent='Для игры нужен WebGL. Открой страницу в браузере с аппаратным ускорением.';
