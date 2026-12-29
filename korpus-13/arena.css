@@ -1,0 +1,187 @@
+/* Arena and tournament use their own overlay above the game canvas. */
+#fightClub{
+ --cream:#f6efdb;--muted:#a9b5b4;--red:#f76643;--sea:#a1e5d6;--ac:#dfd3a9;
+ position:fixed;inset:0;z-index:18;color:var(--cream);font:15px/1.4 Arial,sans-serif;
+ touch-action:none;user-select:none;isolation:isolate
+}
+#fightClub button{touch-action:manipulation;color:inherit;font:inherit;line-height:1.24;text-align:center;border:1px solid transparent;letter-spacing:inherit;-webkit-tap-highlight-color:transparent}
+#fightClub button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#fightClub button:disabled{opacity:.34;cursor:default}
+#fightClub h2{color:var(--cream);font:clamp(34px,6.1vh,73px)/1.14 Oswald,Impact,sans-serif;letter-spacing:-.03em;margin:0;text-transform:uppercase;white-space:normal}
+#fcSelect,#fcLive,#fcSheet{position:absolute;inset:0}
+#fcSelect{display:flex;justify-content:flex-end;align-items:center;background:linear-gradient(90deg,transparent 11%,#050b110f 31%,#080e13cf 49%,#080e13f7 65%)}
+#fcChooser{width:min(57.5vw,810px);padding:3vh 5vw 3vh 3vw;margin-right:max(1vw,env(safe-area-inset-right));max-height:100dvh;overflow-y:auto;touch-action:pan-y;scrollbar-width:thin}
+#fightClub .fc-sub,#fightClub .fc-caption,#fcStand{font:bold clamp(11px,1.37vh,16px)/1.35 'Courier New',monospace;text-transform:uppercase;letter-spacing:.108em}
+#fightClub .fc-sub{display:flex;align-items:center;gap:12px;color:var(--red);margin-bottom:6px}
+#fightClub .fc-sub:before{content:'';display:block;width:24px;height:2px;background:currentColor}
+#fcStand{position:absolute;left:4vw;bottom:5vh;display:flex;align-items:center;gap:10px;text-shadow:0 2px 6px #000}
+#fcIndex{color:var(--ac);font:36px Oswald}
+#fcStand #fcStyle{border-left:1px solid #d5dcc65e;padding:5px 0 5px 12px}
+#fightClub .fc-row{display:flex;justify-content:space-between;align-items:center;gap:5px}
+#fightClub .fc-row>button{color:#d5dcdb;padding:6px 0;font-size:clamp(12px,1.65vh,16px);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8c9b9d88}
+#fightClub .fc-row>button:hover{color:var(--red)}
+#fcChooser>.fc-row{margin:clamp(8px,2.4vh,24px) 0 7px}
+#fcWhom{font:clamp(17px,2.1vh,24px) Oswald;letter-spacing:.03em;text-transform:uppercase}
+#fcList{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#fcList button{padding:9px 7px 10px 10px;text-align:left;background:#1a262c9c;border:1px solid #50656b69;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px;position:relative;min-width:0;transition:border-color .15s,background .15s}
+#fcList button i{font:bold 12px monospace;letter-spacing:.07em;color:var(--ac)}
+#fcList button span{font:clamp(14px,min(2vw,2.48vh),23px)/1.23 Oswald;letter-spacing:.004em}
+#fcList button:before{content:'';position:absolute;top:10px;right:9px;background:var(--ac);width:5px;height:5px;transform:rotate(45deg);opacity:.65}
+#fcList button.picked,#fcList button:not(:disabled):hover{background:#324049bf;border-color:var(--ac)}
+#fcList button.picked:after{content:'';position:absolute;left:-1px;top:-1px;bottom:-1px;width:3px;background:var(--ac)}
+#fcProfile{margin:clamp(12px,2.9vh,32px) 0 12px;min-height:clamp(139px,19vh,196px);padding-top:clamp(8px,1.5vh,20px);border-top:1px solid #bcceca33}
+#fcHero{font:clamp(23px,3.8vh,38px)/1.3 Oswald;color:var(--ac);text-transform:uppercase}
+#fcMove{margin-top:4px;font:clamp(17px,2.2vh,28px)/1.28 Oswald}
+#fightClub p{font-size:clamp(13px,1.85vh,18px);margin:7px 0;color:#c3cecd}
+#fightClub .fc-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+#fightClub .fc-actions button{min-height:44px;padding:10px 16px;font:clamp(15px,2.16vh,21px)/1.27 Oswald;text-transform:uppercase;letter-spacing:.04em}
+#fightClub .fc-actions .fc-primary{background:var(--red);color:#110f0d;flex:1}
+#fightClub .fc-actions .fc-primary:hover{background:#ff9173}
+#fightClub .fc-actions .fc-soft{background:#172229bd;border-color:#48595eb3;color:#e3e3db}
+#fightClub .fc-actions .fc-soft:hover{border-color:var(--cream)}
+#fcSpeech{position:absolute;bottom:18%;left:5%;max-width:40%;padding:8px 14px;background:#03070bcf;font-size:clamp(13px,1.9vh,18px);border-left:2px solid var(--ac);pointer-events:none}
+#fcLive:not([hidden])~#fcSpeech{left:50%;bottom:22%;transform:translateX(-50%);width:max-content;max-width:85%;text-align:center}
+#fcLive{background:linear-gradient(#03070c8a,transparent 23%,transparent 71%,#02060caf)}
+#fcStats{display:grid;grid-template-columns:minmax(0,1fr) clamp(90px,9vw,142px) minmax(0,1fr);position:absolute;top:max(2.4vh,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(77vw,1110px);align-items:flex-start}
+.fc-meter{--team:var(--sea);text-shadow:0 2px 4px #000}
+.fc-meter:last-child{--team:#fc7f5a;text-align:right}
+.fc-meter>div{display:flex;justify-content:space-between;align-items:center;color:var(--team);margin-bottom:4px}
+.fc-meter:last-child>div{flex-direction:row-reverse}
+.fc-meter strong{font:clamp(17px,2.8vh,30px)/1.23 Oswald;text-transform:uppercase;letter-spacing:.039em}
+.fc-meter small{font:bold clamp(12px,1.66vh,18px) monospace}
+.fc-meter i{display:block;height:clamp(8px,1.26vh,15px);background:#10141beb;transform:skewX(-11deg);border:1px solid #cee2f24c;margin-bottom:3px}
+.fc-meter b{display:block;width:100%;height:100%;background:var(--team);transform-origin:left center;transition:transform .086s ease}
+.fc-meter:last-child b{transform-origin:right center}
+.fc-meter i.fc-energy{height:clamp(5px,.72vh,9px);border-color:#e5ca9955}
+.fc-energy b{background:#ffc95f}
+#fcStats em{display:block;color:#ffdda0;font:clamp(12px,1.74vh,18px)/1.36 Oswald;letter-spacing:.026em}
+#fcTime{text-align:center;background:linear-gradient(#03080ad9,#0c1618a8);padding:4px 2px 8px;align-self:start;margin:0 9px;border-bottom:1px solid #d5dfd754}
+#fcTime b{font:clamp(27px,4.4vh,45px)/1.2 Oswald}
+#fcTime span{display:block;font:bold clamp(9px,1.16vh,12px)/1.3 monospace;text-transform:uppercase;color:#b1c2c3}
+#fcPause{position:absolute;top:max(2.8vh,env(safe-area-inset-top));right:max(3.2vw,env(safe-area-inset-right));background:#0b1417bf;border-radius:50%;width:43px;height:43px;border:1px solid #b5c5c659!important;font:bold 17px sans-serif!important}
+#fcPause:before{content:'';position:absolute;width:6px;height:15px;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:content-box;border-inline:3px solid currentColor}
+#fcBoard{position:absolute;left:50%;transform:translateX(-50%);top:18%;text-align:center;font:clamp(17px,2.38vh,28px)/1.1 Oswald;text-shadow:0 2px 6px #000;text-transform:uppercase;letter-spacing:.04em;width:max-content;max-width:95%;pointer-events:none}
+#fcBoard.fc-roar{top:43%;font:clamp(44px,9vh,112px)/1.2 Oswald;letter-spacing:-.03em;text-shadow:0 4px 18px #000}
+#fcPad{position:absolute;left:max(3.6vw,env(safe-area-inset-left));right:max(3.6vw,env(safe-area-inset-right));bottom:max(4vh,env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;gap:12px;pointer-events:none}
+#fcPad>div{display:flex;gap:7px;align-items:flex-end;pointer-events:auto}
+#fcPad button{min-height:46px;min-width:48px;display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #aebebe4d;background:#081113c9;touch-action:none;font:clamp(13px,1.94vh,19px)/1.2 Oswald;border-radius:4px}
+#fcPad kbd{font:bold .92em monospace;color:#a6c5c6}
+#fcPad .fc-left,#fcPad .fc-right{font-size:19px}
+#fcPad button.fc-super{color:#f3be61;border-color:#cb9641bd}
+#fcPad button.fc-ready{color:#171717;background:#ffd773;box-shadow:0 0 20px #ec962a5e}
+#fcPad .fc-ready kbd{color:#47320b}
+#fcPad button.fc-pressed{background:#c9ecde;color:#131d20;border-color:#fff;transform:scale(.958)}
+#fcPad button.fc-pressed kbd{color:#294447}
+#fcSheet{display:grid;place-items:center;z-index:3;background:#010609b8;backdrop-filter:blur(4px);padding:12px}
+#fcPanel{width:min(590px,100%);background:linear-gradient(140deg,#17232bef,#0b1318fc 70%);padding:clamp(18px,3.5vh,44px);max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #89a1a64a;touch-action:pan-y;scrollbar-width:thin}
+#fcPanel h2{font-size:clamp(30px,4.5vh,54px);margin-bottom:14px}
+#fcPanel .fc-actions{margin-top:22px}
+#fcPanel .fc-caption{color:#dfba83;letter-spacing:.05em}
+.fc-rules{display:grid;grid-template-columns:auto 1fr;gap:8px 15px;font-size:14px;line-height:1.28;margin:0 0 18px}
+.fc-rules b{font:14px monospace;color:var(--sea)}
+.fc-bracket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:15px 0}
+.fc-bracket>div{display:flex;flex-direction:column;position:relative;gap:6px}
+.fc-bracket .fc-caption{height:22px;display:flex;align-items:center}
+.fc-pair{display:flex;flex-direction:column;justify-content:center;gap:2px;flex:1;position:relative}
+.fc-pair>div{padding:6px;background:#101b22;border:1px solid #50616469;color:#e4e6dc;font-size:14px}
+.fc-pair>div.me{color:var(--sea)}
+.fc-pair.now>div{border-color:#8faeaa9e}
+.fc-pair>div.lost{opacity:.4;text-decoration:line-through}
+.fc-bracket>div:nth-child(-n+2) .fc-pair:after{content:'';position:absolute;right:-11px;width:11px;height:1px;top:50%;background:#c2bca568}
+.fc-final{display:flex;align-items:baseline;gap:4px;justify-content:space-between;font:clamp(17px,2.6vh,27px) Oswald;text-transform:uppercase}
+.fc-final b{color:#efc576}
+#fcPortrait{width:min(24vh,42vw);aspect-ratio:5 / 7;position:relative;margin:0 auto}
+#fcPortrait canvas{width:100%;height:100%;touch-action:none;display:block;cursor:move}
+#fcPortrait i{pointer-events:none;position:absolute;inset:0;border:1px solid #eee;border-radius:49%;box-shadow:0 0 0 150px #041215aa;clip-path:inset(0)}
+#fcPortrait i:before,#fcPortrait i:after{content:'';position:absolute;top:43%;width:13%;height:3%;border:1px solid #ffeabc;border-radius:50%;left:25%}
+#fcPortrait i:after{left:62%}
+#fcZoom{display:block;width:min(34vh,72vw);margin:10px auto}
+@media (max-width:1060px){
+ #fcPad button{padding:7px 8px;gap:5px;min-width:43px}
+ #fcPad>div{gap:4px}
+}
+@media(max-height:590px) and (min-aspect-ratio:116/100){
+ #fcChooser{padding:12px 3.8vw 10px 2vw}
+ #fightClub h2{font-size:clamp(26px,7vh,38px)}
+ #fcChooser .fc-sub{display:none}
+ #fcChooser>.fc-row{margin:3px 0 4px}
+ #fcList{gap:4px}
+ #fcList button{padding:9px 1px;text-align:center;align-items:center}
+ #fcList button span{font-size:clamp(12px,1.78vw,16px)}
+ #fcList button i,#fcList button:before{display:none}
+ #fcProfile{min-height:92px;margin:7px 0;padding-top:5px}
+ #fcHero{font-size:20px}
+ #fcMove{font-size:16px;margin-top:1px}
+ #fcChooser p{margin:3px 0}
+ #fcChooser .fc-actions button{min-height:36px;padding:7px 10px}
+ #fcStats{top:max(9px,env(safe-area-inset-top));width:76vw}
+ .fc-meter strong{font-size:15px}
+ #fcTime b{font-size:22px}
+ #fcTime{padding:3px 0}
+ #fcBoard{top:19%}
+ #fcStand{bottom:3vh}
+ #fcLive:not([hidden])~#fcSpeech{bottom:28%}
+ #fcPanel{padding:13px 20px}
+ #fcPanel .fc-actions{margin-top:9px}
+ #fcPanel h2{margin-bottom:6px}
+ .fc-bracket{margin:7px 0;gap:8px}
+ .fc-bracket .fc-caption{height:11px}
+ .fc-pair>div{padding:2px 5px;font-size:12px}
+ #fcPanel .fc-sub{display:none}
+ #fcPad{bottom:max(9px,env(safe-area-inset-bottom));left:max(2vw,env(safe-area-inset-left));right:max(2vw,env(safe-area-inset-right))}
+}
+@media(max-aspect-ratio:116/100){
+ #fcSelect{background:linear-gradient(#0b101200 19%,#0d161a44 37%,#071016ef 50%,#06090eff 76%);align-items:flex-end;justify-content:center}
+ #fcChooser{width:min(100%,760px);margin:0;padding:0 5vw max(18px,env(safe-area-inset-bottom));max-height:55dvh}
+ #fcChooser .fc-sub{display:none}
+ #fcTitle{display:none}
+ #fcStand{top:max(20px,env(safe-area-inset-top));left:6vw;bottom:auto}
+ #fcStand #fcIndex{font-size:24px}
+ #fcChooser>.fc-row{margin:0 0 5px}
+ #fcList{gap:5px}
+ #fcList button{padding:6px 4px}
+ #fcList button i{font-size:10px}
+ #fcList button:before{top:8px}
+ #fcList button span{font-size:clamp(12px,3.6vw,18px)}
+ #fcProfile{min-height:116px;margin:9px 0;padding-top:8px}
+ #fcHero{font-size:23px}
+ #fcMove{margin-top:3px}
+ #fcProfile p{font-size:14px;margin:4px 0}
+ #fcSpeech{bottom:auto;top:36%;max-width:90%;font-size:12px}
+ #fcLive:not([hidden])~#fcSpeech{bottom:27%;top:auto}
+ #fcStats{width:91%;top:max(18px,env(safe-area-inset-top));grid-template-columns:minmax(0,1fr) 63px minmax(0,1fr)}
+ #fcTime{margin:0 4px;padding-top:0}
+ #fcTime span{font-size:8px;overflow-wrap:anywhere}
+ #fcTime b{font-size:23px}
+ #fcStats strong{font-size:clamp(13px,4.1vw,19px)}
+ #fcStats small{font-size:12px}
+ #fcPause{top:max(93px,calc(env(safe-area-inset-top) + 77px));right:5vw;width:39px;height:39px}
+ #fcBoard{top:20%}
+ #fcPad{left:4vw;right:4vw;bottom:max(3vh,env(safe-area-inset-bottom));gap:6px}
+}
+@media(max-width:475px){
+ #fcPanel{padding:17px 12px}
+ .fc-bracket{gap:4px}
+ .fc-pair>div{padding:4px 2px;font-size:clamp(10px,2.81vw,13px)}
+ #fcPanel .fc-bracket .fc-caption{font-size:clamp(9px,2.36vw,12px);letter-spacing:0}
+ #fcPanel .fc-actions button{font-size:14px;padding:9px 8px}
+ #fcList button{gap:3px}
+ #fcChooser .fc-actions button{font-size:15px;padding:9px;min-height:40px}
+}
+@media(max-width:390px) and (max-height:710px){
+ #fcChooser{max-height:58dvh;padding-bottom:10px}
+ #fcProfile{min-height:98px;margin:4px 0;padding-top:4px}
+ #fcList button{padding:9px 2px;align-items:center}
+ #fcList button i,#fcList button:before{display:none}
+ #fcProfile p{font-size:13px}
+}
+body.touch #fcPad button{display:flex;align-items:center;justify-content:center;min-height:clamp(44px,7.36vw,63px);min-width:clamp(44px,7.5vw,64px);padding:0 6px;border-radius:21%;font-size:clamp(13px,1.87vw,19px)}
+body.touch #fcPad kbd{display:none}
+body.touch #fcPad .fc-left,body.touch #fcPad .fc-right{font-size:23px}
+body.touch #fcPad>div{gap:6px}
+@media(max-width:742px),(max-aspect-ratio:116/100){
+ #fcPad>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #fcPad>div:last-child{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #fcPad button,#fcPad .fc-left,#fcPad .fc-right,body.touch #fcPad button{padding:0 3px;min-width:clamp(42px,12.41vw,62px);min-height:clamp(45px,12.5vw,62px);font-size:clamp(12px,3.15vw,16px);display:flex;justify-content:center;flex-direction:column;align-items:center;line-height:1.07}
+ #fcPad .fc-super{grid-column:span 2}
+}

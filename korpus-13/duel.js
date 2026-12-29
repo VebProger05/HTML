@@ -85,39 +85,61 @@ function createDuel(T,scene,hero,guard,sound){
    const a=path[i-1],b=path[i],k=ramp(t,a[0],b[0]);
    return [mix(a[1],b[1],k),mix(a[2],b[2],k)]
  }
- function hud(t,sign){
+ const glow=new T.PointLight(0xffbf60,0,9,1.8);glow.visible=false;scene.add(glow);
+ function hud(t,sign,q){
    const remaining=max(0,Math.ceil(DUEL_END-t));
    const reading='00:'+String(remaining).padStart(2,'0');
    if(clock.textContent!==reading)clock.textContent=reading;
    if(header.classList.contains('swap')!==(sign<0))header.classList.toggle('swap',sign<0);
    let action=titles[0];for(const event of titles){if(t<event[0])break;action=event}
+   if(t>=12.42&&t<15.33&&q.variant)action=[0,1,q.variant===1?'Бросок через бедро':'Бросок прогибом'];
+   if(t>=2.99&&t<4.4&&q.variant===1)action=[0,0,'Удар ногой в сторону'];
+   if(t>5.09&&t<6.2&&q.variant===2)action=[0,1,'Повторный прямой'];
+   if(q.power&&t>17.61)action=[0,1,'Гнев горца'];
+   if(q.lost)action=[0,0,t>=20?'Латифов повержен':'Контратака'];
    const title=(action[1]?'Латифов':'Смотритель')+'  /  '+action[2];
-   if(t<DUEL_END&&label.textContent!==title){label.textContent=title;label.dataset.side=action[1]?'ally':'foe'}
+   if((t<DUEL_END||q.lost)&&label.textContent!==title){label.textContent=title;label.dataset.side=action[1]?'ally':'foe'}
    let h=100,v=100;for(const [sec,,,,heroHit,foeHit] of cues){
      if(t<sec)break;h-=heroHit||0;v-=foeHit||0
    }
+   if(q.lost){h=t>=20?0:11;v=23}
+   else h=min(100,h+q.aids*9);
    hbar.style.transform='scaleX('+max(0,h/100)+')';
    vbar.style.transform='scaleX('+max(0,v/100)+')'
  }
  let shake=0;
  function effects(prev,t,q,dt){
-   const boost=ramp(t,.33,1.61)*(1-ramp(t,18.43,19.29));
+   const boost=ramp(t,.33,1.61)*(1-ramp(t,q.lost?20.09:18.43,q.lost?21.19:19.29));
    const rage=max(pulse(t,2.84,3.2,4.4,3.84),pulse(t,6.17,6.8,8.48,8.1),pulse(t,15.46,16.3,18.39,17.92));
    guard.root.scale.setScalar(1+boost*1.15);
    shake*=Math.exp(-dt*12);
    for(const [second,kind,pos,y] of cues){
      if(prev>=second||t<second||t-second>.27&&kind!=='impact')continue;
+     if(q.lost&&second>=18.43){
+       if(second===20){sound.effect('slam');shake=1;fx.hit('slam',{...q.at(q.advance+3),y:.18})}
+       continue
+     }
      sound.effect(kind,q.sign*max(-.66,min(.66,(1.48-pos)*.32)));
      if(kind==='scuff'||kind==='spin'||kind==='clinch')continue;
      fx.hit(kind,{...q.at(q.advance+pos),y});
      shake=kind==='slam'?1:kind==='impact'?.95:kind==='body'?.67:kind==='guard'?.4:.13
    }
+   const lit=document.getElementById('flash').checked;
+   const flare=lit?max(0,1-(t-q.flare)/.48):0;
+   glow.visible=!!(q.power||flare);
+   if(glow.visible){
+     const u=q.at(q.advance+(flare?.9:2.08));glow.position.set(u.x,3.3,u.z);glow.color.setHex(flare?0xabebff:0xffad48);
+     glow.intensity=flare*29+(q.power?7+1.6*sin(t*7):0);
+     if(q.power&&prev<20&&t>=20)fx.hit('impact',{...q.at(q.advance+.47),y:1.9})
+   }
    fx.update(min(.09,dt),guard,boost,rage);
-   hud(t,q.sign)
+   hud(t,q.sign,q)
  }
  // The poses are in fractions of each fighter's own stature. Work in a
  // common reference frame at contact and blend back to the running rigs.
- function pose(model,ally,t,gap,sign,weight){
+ function pose(model,ally,t,gap,sign,weight,q){
+   if(q.variant===1&&t>=2.98&&t<=4.32)t=10.27+(t-2.98)*.914;
+   if(q.variant===2&&t>=5.1&&t<=5.94)t=11.58+(t-5.1)*.94;
    const {hip,chest,sides,shadow}=model.rig;
    const height=ally?1.90:2.10004,metres=height*model.root.scale.x;
    const near=sign*(ally?-1:1);
@@ -182,6 +204,16 @@ function createDuel(T,scene,hero,guard,sound){
      neck+=.24*flat+.18*situp;
      h-=.084*agony;tilt+=.51*agony;turn+=.29*near*agony;
      side-=near*(-.091*grip+.085*lock)
+   }
+   // Enter from the waist, then turn the lead hip or lift into an arch.
+   const load=p(12.71,13.43,14.53,13.90);
+   if(q.variant===1){
+     turn+=load*near*(ally?1.38:-.75);tilt+=load*(ally?.14:.12);
+     bank+=load*near*(ally?.37:-.99);side+=load*near*(ally?.076:-.028)
+   }else if(q.variant===2){
+     const bridge=p(13.13,13.74,14.42,13.89);
+     tilt-=bridge*(ally?1.22:.38);h+=bridge*(ally?.032:.144);
+     bank+=bridge*near*(ally?.4:-.49);turn+=bridge*near*(ally?.69:-.55)
    }
    const legs=[];
    for(const limb of sides){
@@ -297,7 +329,7 @@ function createDuel(T,scene,hero,guard,sound){
  }
  function film(cam,t,q,run,sway,fall){
    const [hz,vz]=at(t);
-   const land=ramp(t,20.05,20.85);
+   const land=q.lost?0:ramp(t,20.05,20.85);
    const low=pulse(t,6.37,7.23,10.38,9.37);
    const ground=pulse(t,13.86,14.28,15.05,14.34);
    const close=pulse(t,2.77,3.19,4.76,4.12)+pulse(t,16.1,16.66,18.79,18.29);
@@ -335,17 +367,30 @@ function createDuel(T,scene,hero,guard,sound){
    guard.step(t,dt,e.speed,false,0,0);
    guard.knock(e.down?fall:-1,e.space,e.flight||0);
    if(wt>0){
-     pose(hero,true,t,h-v,q.sign,wt);pose(guard,false,t,h-v,q.sign,wt)
+     pose(hero,true,t,h-v,q.sign,wt,q);pose(guard,false,t,h-v,q.sign,wt,q)
+   }
+   if(q.lost){
+     const k=ramp(t,18.22,19.62),f=ramp(t,19.36,20.05);
+     const area=q.at(q.advance+.48*k);
+     guard.root.position.set(area.x,0,area.z);
+     pose(guard,false,10.26+min(1.25,max(0,t-18.60))*.98,h-v-.48*k,q.sign,k,q);
+     const rig=hero.rig;
+     rig.hip.position.y=mix(rig.hip.position.y,.202+.032*sin(9*t),f);
+     rig.chest.rotation.x=mix(rig.chest.rotation.x,-1.34,f);
+     for(const m of rig.sides){
+       m.leg.rotation.x=mix(m.leg.rotation.x,-1.76,f);m.shin.rotation.x=mix(m.shin.rotation.x,.52,f);
+       m.arm.rotation.z=mix(m.arm.rotation.z,.72*m.s,f);m.elbow.rotation.x=mix(m.elbow.rotation.x,-.4,f);
+     }
    }
    effects(prev,t,q,dt);
    film(cam,t,q,run,sway,fall);
  }
  function reset(){
-   fx.reset();guard.root.scale.setScalar(1);shake=0;
+   glow.visible=false;fx.reset();guard.root.scale.setScalar(1);shake=0;
    label.removeAttribute('data-side')
  }
  function begin(q){
-   reset();hud(0,q.sign)
+   reset();hud(0,q.sign,q)
  }
  return {update,reset,begin}
 }

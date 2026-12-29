@@ -157,5 +157,5 @@ function makeGear(T,scene){
    flashLight.material.opacity=f===1?.6+.4*cos(time*22):0;flashLight.scale.setScalar(.65)
   }
  }
- return {all,update}
+ return {all,update,clock}
 }

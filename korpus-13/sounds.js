@@ -463,6 +463,20 @@ function createCampusSound() {
         hiss(hunter,1100,2,0.32,0.85,0,0.09,370);
         rasp(hunter,1.15,0.79,0.1); breath=0.92;
         knock(0,109,36,0.225,0.73); break;
+      case 'shriek':
+        hiss(p,320,8.4,.73,1.35,0,.078,1180);
+        hiss(-.4,1290,6,.46,.91,.26,.12,361);
+        hiss(.2,1700,2,.41,1.5,.04,.034,390);
+        hiss(0,197,1.1,.85,1.41,.03,.063,62);break;
+      case 'shock':
+        for(let i=0;i<11;i++)hiss(p,3700,1.8,.29,.05,i*.047,.002,890);
+        hiss(0,180,4.8,.57,.53,.01,.003,96);break;
+      case 'foam':
+        hiss(.2,3400,1.6,.47,1.8,0,.04,720);
+        hiss(.1,1820,.7,.28,2.4,.16,.11,590);break;
+      case 'smash':
+        for(let i=0;i<8;i++)hiss(.5-i*.13,rand(800,2800),1.2,.56,.27,i*.036,.005,118);
+        hiss(.2,244,1.38,.83,.68,.064,.005,63);break;
       case 'caught':
         unease=0;
         tension.gain.setTargetAtTime(0,ctx.currentTime,0.32);

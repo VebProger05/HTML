@@ -89,14 +89,43 @@ function createRescue(T,scene,cam,valid,clear,nav,sound,actor){
  const hero=createLatifov(T),root=hero.root;
  root.scale.setScalar(LATIFOV_SCALE);
  const duel=createDuel(T,scene,hero,actor,sound);
- const conversation=createConversation(T,cam,hero,LATIFOV_SCALE);
+ const conversation=createConversation(T,cam,hero,LATIFOV_SCALE,follow=>{escort=follow;trail=[];repath=0});
+ let escort=false,trail=[],repath=0,rest=0;
+ const support=document.getElementById('help6');
+ function arrive(p,join,n,e,cool=0){
+   uses=n;escort=!!join;rest=cool;trail=[];repath=0;
+   if(!join&&!e.down){display(e);return}
+   const d=v=>Math.hypot(v.x-p.x,v.z-p.z);
+   const spots=nav.N.filter(v=>v&&d(v)>2.6&&d(v)<5&&valid(v.x,v.z,.52)&&clear(p,v,.15));
+   spots.sort((a,b)=>Math.abs(d(a)-3.4)-Math.abs(d(b)-3.4));
+   const a=spots[0]||p;
+   root.visible=waiting=true;waitTime=0;
+   root.position.set(a.x,0,a.z);root.rotation.set(0,atan2(p.x-a.x,p.z-a.z),0);
+   station={a:root.rotation.y-PI};hero.step(0,.01,0,-1);display(e)
+ }
+ function accompany(t,dt,p){
+   const a=root.position,d=v=>hypot(a.x-v.x,a.z-v.z);
+   if(d(p)<2.78&&clear(p,a))return lookAtPlayer(t,dt,p);
+   repath-=dt;if(repath<=0||!trail.length){repath=.43;trail=nav.path(a,p)}
+   while(trail.length>1&&(d(trail[0])<.17||clear(a,trail[1],.28,false)))trail.shift();
+   if(!trail[0])return lookAtPlayer(t,dt,p);
+   const v=trail[0],distance=d(v),s=min(distance,dt*(d(p)>7?7.2:4.3)),u=min(1,s/max(.001,distance));
+   const turn=atan2(v.x-a.x,v.z-a.z)-root.rotation.y;
+   root.rotation.y+=atan2(sin(turn),cos(turn))*min(1,dt*11);
+   a.x+=u*(v.x-a.x);a.z+=u*(v.z-a.z);hero.step(t,dt,s/max(dt,.001)/LATIFOV_SCALE,-1)
+ }
  const chatButton=document.getElementById('talk');
  let waiting=false,station,waitTime=0;
  function stopChat(){conversation.close();normalLens()}
  function available(){return waiting&&!shot&&!exitTrail&&root.visible}
  function startChat(onReturn,muted){
    if(!available())return;
-   conversation.open(onReturn,muted,station.a+PI);
+   let dir=escort?root.rotation.y:station.a+PI;
+   const o=root.position;for(const offset of [0,.45,-.45,.9,-.9,1.35,-1.35,1.8,-1.8,2.4,-2.4,PI]){
+     const a=dir+offset,c={x:o.x+sin(a)*2.7,z:o.z+cos(a)*2.7};
+     if(clear(o,c,.18)&&valid(c.x,c.z,.16)){dir=a;break}
+   }
+   conversation.open(onReturn,muted,dir);
  }
  function lookAtPlayer(t,dt,player){
    waitTime+=dt;
@@ -134,6 +163,8 @@ function createRescue(T,scene,cam,valid,clear,nav,sound,actor){
  const usualNear=cam.near;
  function normalLens(){cam.near=usualNear;cam.fov=cam.aspect<1?78:68;cam.updateProjectionMatrix()}
  function reset(){
+   escort=false;rest=0;trail=[];repath=0;support.hidden=true;
+   root.rotation.set(0,0,0,'YXZ');
    duel.reset();shot=null;exitTrail=null;age=uses=leaving=impact=0;root.visible=specks.visible=false;
    document.body.classList.remove('cutaway');
    waiting=false;station=null;stopChat();
@@ -141,19 +172,39 @@ function createRescue(T,scene,cam,valid,clear,nav,sound,actor){
  }
  function display(e){
    const sec=e?.down?Math.ceil(e.stun):0;
-   chatButton.hidden=!(sec&&available());
-   const ready=!shot&&!sec;
+   chatButton.hidden=!available();
+   const hot=sec?'H':'E';chatButton.querySelector('kbd').textContent=hot;chatButton.setAttribute('aria-keyshortcuts',hot);
+   const ready=!shot&&!sec&&rest<=0;
    button.disabled=!ready;
    button.classList.toggle('rest',sec>0);
    button.classList.toggle('soon',sec>0&&sec<=5);
-   const next=sec?'В НОКАУТЕ · '+sec+' С':'ЛАТИФОВ ПОМОГИ';
+   const next=rest>0?'ОТДЫХ · '+Math.ceil(rest)+' С':sec?'В НОКАУТЕ · '+sec+' С':'ЛАТИФОВ ПОМОГИ';
    if(title.textContent!==next)title.textContent=next;
    if(shot&&sec){label.removeAttribute('data-side');label.textContent='СМОТРИТЕЛЬ В НОКАУТЕ  /  '+sec+' С'}
  }
- function enter(e){
-   if(shot||e.down)return false;
+ function round(t){return t>=2.95&&t<6.45?1:t>=8.74&&t<12.50?2:t>=14.85&&t<18.12?3:0}
+ function help(){
+   const q=shot,n=round(age);if(!q||!n||q.saved===n)return;
+   q.saved=n;q.aids++;q.power=q.aids>=2;q.flare=age;
+   sound.effect('burst');if(q.aids===2){
+     q.speak(8);
+     const extra=min(1.05,max(0,q.clearance-1.82));
+     q.clearance-=extra;q.flight+=extra;q.landing=q.at(q.advance-q.flight)
+   }
+   updateBadge(q)
+ }
+ function updateBadge(q){
+   const n=round(age),enabled=n&&n!==q.saved;
+   support.hidden=age>19.65;support.disabled=!enabled;
+   support.classList.toggle('ready',!!enabled);
+   support.textContent=enabled?(document.body.classList.contains('touch')?'':'[ Q ]  ')+'Помочь вспышкой  ·  '+q.aids+'/3':q.power?'Гнев горца  ·  '+q.aids+'/3':q.aids?'Вспышка помогла  ·  '+q.aids+'/3':age>=18.12?(q.lost?'Беги!':'Финальный удар'):q.risk?'Латифов в опасности  ·  Жди сигнала':'Помоги Латифову  ·  Жди сигнала'
+ }
+ function enter(e,speak=()=>{}){
+   if(shot||e.down||rest>0)return false;
    const q=selectRescue(e,valid,clear,nav);
    if(!q)return false;
+   Object.assign(q,{variant:Math.floor(Math.random()*3),risk:Math.random()<.32,speak,aids:0,saved:0,flare:-2,power:false});
+   speak(6);root.rotation.set(0,0,0,'YXZ');trail=[];repath=0;
    uses++;shot=q;age=0;waiting=false;impact=0;footstep=.04;
    const path=nav.path(e,q.foe);
    q.march=[{x:e.x,z:e.z},...path];q.distance=0;
@@ -162,7 +213,7 @@ function createRescue(T,scene,cam,valid,clear,nav,sound,actor){
    exitTrail=null;oldAngle=e.angle;q.start={x:e.x,z:e.z};
    Object.assign(e,{speed:0,chase:false,knows:false,stun:0,focus:0,distract:0,check:0,memory:null,track:[]});
    root.visible=true;document.body.classList.add('cutaway');stage.hidden=false;
-   duel.begin(q);sound.effect('assist');display(e);
+   updateBadge(q);duel.begin(q);sound.effect('assist');display(e);
    return true
  }
  function retreat(q){
@@ -189,14 +240,20 @@ function createRescue(T,scene,cam,valid,clear,nav,sound,actor){
 
  function update(t,dt,e,player,elapsed=dt){
    if(!shot){
-     if(waiting&&!e.down){waiting=false;retreat(station)}
-     if(waiting)lookAtPlayer(t,dt,player);
+     rest=max(0,rest-elapsed);
+     if(waiting&&!e.down&&!escort){waiting=false;if(station.at)retreat(station);else root.visible=false}
+     if(waiting&&escort)accompany(t,dt,player);
+     else if(waiting)lookAtPlayer(t,dt,player);
      else runOut(t,dt,player);
      display(e);return false
    }
    const q=shot,prev=age;
    age+=max(0,elapsed);
    if(abs(age-DUEL_END)<1e-8)age=DUEL_END;
+   if(prev<2.96&&age>=2.96)q.speak(7);
+   q.lost=age>=18.12&&q.risk&&!q.aids;
+   if(prev<18.51&&age>=18.51)q.speak(q.lost?9:14);
+   updateBadge(q);
    const kick=age-DUEL_END+.70,run=min(1,age/arrival),pivot=smooth(min(1,age/.46));
    if(run<1){
      let left=q.distance*run;
@@ -216,7 +273,7 @@ function createRescue(T,scene,cam,valid,clear,nav,sound,actor){
    root.rotation.y=q.a+PI;
    const footPan=-q.sign*.60;
    if(age>=footstep&&run<1){sound.effect('heroStep',footPan);footstep+=.235}
-   const contact=prev<DUEL_END&&age>=DUEL_END;
+   const contact=!q.lost&&prev<DUEL_END&&age>=DUEL_END;
    if(contact){
       Object.assign(e,{stun:max(0,30-(age-DUEL_END)),down:true,flight:q.flight,space:q.clearance,knows:false,check:0,speed:0,
         chase:false,memory:null,focus:0,distract:0,track:[],rethink:0});
@@ -230,10 +287,17 @@ function createRescue(T,scene,cam,valid,clear,nav,sound,actor){
      if(prior<.78&&impact>=.78)sound.effect('floor',q.sign*.61)
    }
    const pose=contact?.70:kick;
-   hero.step(age,dt,run<1?q.len/arrival/LATIFOV_SCALE:0,kick<0?-1:min(pose,1.38));
+   hero.step(age,dt,run<1?q.len/arrival/LATIFOV_SCALE:0,q.lost||kick<0?-1:min(pose,1.38));
    puff(q,impact);
    duel.update(q,age,prev,dt,e,run,impact,cam,swoop.checked);display(e);
    if(kick>=1.99){
+     support.hidden=true;
+     if(q.lost){
+       duel.reset();escort=waiting=root.visible=false;rest=35;shot=null;impact=0;
+       e.stun=2.7;e.down=false;e.check=0;e.rethink=0;e.speed=0;
+       root.rotation.set(0,0,0);specks.visible=false;
+       document.body.classList.remove('cutaway');stage.hidden=true;normalLens();display(e);return false
+     }
      duel.reset();station=q;waiting=true;waitTime=0;
      shot=null;impact=0;specks.visible=false;
      document.body.classList.remove('cutaway');stage.hidden=true;normalLens();
@@ -243,5 +307,5 @@ function createRescue(T,scene,cam,valid,clear,nav,sound,actor){
    return true
  }
  reset();
- return {reset,update,enter,root,startChat,stopChat,conversation,available,get active(){return !!shot},get uses(){return uses}};
+ return {reset,update,enter,help,arrive,setNav(n){nav=n},get following(){return escort},get cooldown(){return rest},root,startChat,stopChat,conversation,available,get active(){return !!shot},get uses(){return uses}};
 }
