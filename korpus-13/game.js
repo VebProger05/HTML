@@ -123,7 +123,7 @@ function assist(){
  if(!rescue.enter(enemy,voice)){
    if(state==='play')alertText(rescue.cooldown?'Латифову нужен отдых. Ещё '+Math.ceil(rescue.cooldown)+' с.':'Слишком тесно для поединка. Выйди в коридор.');return
  }
- hp=max(hp,30);N.crawl=N.rage=N.scare=0;N.imm=3;actor.root.rotation.x=actor.root.rotation.z=actor.root.position.y=0;hidden=null;
+ XIII.award("heroCall");hp=max(hp,30);N.crawl=N.rage=N.scare=0;N.imm=3;actor.root.rotation.x=actor.root.rotation.z=actor.root.position.y=0;hidden=null;
  lastFrame=performance.now();
  $('talk').querySelector('span').textContent='ПОЗДОРОВАТЬСЯ';
  state='play';attack=0;ring=null;burst=0;running=false;
@@ -227,7 +227,15 @@ function gearUI(){
  if(!hunts())$('daze').textContent=!enemy.down&&enemy.stun>0?'Можно бежать  ·  '+enemy.stun.toFixed(1).replace('.',',')+' с':'';
  $('whiteout').style.opacity=$('flash').checked?Math.pow(burst/.43,2)*.73:0;
 }
+function hub13(section){
+ home();state='external';ui='';for(const id of ['menu','top','hud','panel','hurt','strips'])$(id).hidden=true;
+ XIII.open({T,renderer,tex:surfaces7,sound,muted:()=>muted,resize:size,exit(){size();home()}},section)
+}
 function setupExtras(){
+ $('hub13').onclick=()=>hub13('case');
+ $('plus13').onclick=()=>{if(!in404()||state!=='play')return;state='external';resetInput();document.exitPointerLock?.();$('hud').hidden=$('top').hidden=true;
+ Jokes13.open({sound,muted:()=>muted,award:XIII.award,deaths:XIII.recent(),exit(){state='play';$('hud').hidden=false;resume()}})};
+
  $('fun7').onclick=()=>enter404(true);$('exit7').onclick=exit404;$('list7').onclick=list404;
  $('hard7').onclick=()=>launch('exam');
  $('sign7').onclick=()=>{mission='exam';begin()};
@@ -1193,7 +1201,7 @@ function player(dt,elapsed=dt){
  $('use').classList.toggle('ready',!!near);
  if((noticeTime-=dt)<0)$('notice').style.opacity=0;
  const pan=((e.x-p.x)*cos(p.yaw)+(e.z-p.z)*sin(p.yaw))/max(.1,r);
- sound.update(dt,{speed,running,hidden:!!hidden,dist:r,pan:clamp(pan,-1,1),pursuerSpeed:e.speed,chasing:e.chase,occluded:!clear(p,e),crouch,stunned:e.stun>0,flashReady:charges>0&&!delay,blackout:blackout>0});
+ if(hidden)XIII.award("closet",dt);else if(speed>0)XIII.award("distance",speed*dt);sound.update(dt,{speed,running,hidden:!!hidden,dist:r,pan:clamp(pan,-1,1),pursuerSpeed:e.speed,chasing:e.chase,occluded:!clear(p,e),crouch,stunned:e.stun>0,flashReady:charges>0&&!delay,blackout:blackout>0});
 }
 function capture(){
  state='attack';attack=.001;hidden=null;$('strips').hidden=true;$('top').hidden=true;$('hud').hidden=false;document.body.classList.add('grabbed');
@@ -1285,6 +1293,8 @@ function begin(){
  requestLook();lastFrame=performance.now();
 }
 function end(won,secret=false){
+ if(won){XIII.award('old');window.Link13?.record(saveModes[mission]||'Экзамен',playTime)}else XIII.death('Первый корпус · '+(exam()?N.reason:'Смотритель'));
+
  quietVoice();
  document.body.classList.remove('grabbed');state='end';sound.effect(won?'win':'locked');
  $('ending').textContent=won?'СНАРУЖИ   /   00:13':'КОРПУС 13   /   ЗАПИСЬ ПРЕРВАНА';
@@ -1377,7 +1387,7 @@ $('quality').onchange=()=>{autoScale=1;size()};
 $('use').onclick=use;$('lamp').onclick=flashlight;
 $('talk').onclick=chat;$('sprint').onclick=$('runKey').onclick=sprint;$('assist').onclick=assist;
 window.addEventListener('keydown',e=>{
- if(e.repeat||state==='arena'||state==='coop')return;
+ if(state==='external'||e.repeat||state==='arena'||state==='coop')return;
  let k=e.code;
  if(in404()){
   if(ui==='activity'){hahaUI.key(e);return}
@@ -1399,7 +1409,7 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
 document.addEventListener('pointerlockchange',()=>{if(state==='play'&&!document.pointerLockElement&&!touch)panel('paused')});
-function left(){if(state==='arena')return arena?.pause();if(state==='coop')return coop?.pause();if(state==='play')panel('paused');else resetInput()}
+function left(){if(state==='external')return;if(state==='arena')return arena?.pause();if(state==='coop')return coop?.pause();if(state==='play')panel('paused');else resetInput()}
 window.addEventListener('blur',left);document.addEventListener('visibilitychange',()=>{if(document.hidden)left()});
 let drag=null,thumb=null;
 function turn(dx,dy,rate){
@@ -1464,7 +1474,7 @@ window.addEventListener('resize',size);
 const fmt=s=>String(floor(s/60)).padStart(2,'0')+':'+String(floor(s)%60).padStart(2,'0');
 function frame(now){
  requestAnimationFrame(frame);
- if(document.hidden||state==='loading')return;
+ if(document.hidden||state==='loading'||state==='external')return;
  let frameDuration=now-lastFrame;
  if((state==='menu'||ui)&&frameDuration<49)return;
  lastFrame=now;const dt=clamp(frameDuration*.001,.0001,.1);
@@ -1527,7 +1537,7 @@ function init(){
   optics=makeOptics(T,renderer,scene,cam);
   level.solids.push({x1:2.63,x2:4.06,z1:-15,z2:-14.25,high:false},{x1:-18,x2:-17.55,z1:2.3,z2:4.16,high:false});
   floors=createFloors(T,scene,cam,surfaces,campus);props=nightProps(T,scene);doorModel();update404();goFloor(1,true);rescue=createRescue(T,scene,cam,valid,clear,nav,sound,actor);home();lastFrame=performance.now()-100;
-  frame(performance.now());$('load').hidden=true;
+  frame(performance.now());$('load').hidden=true;if(/^#map[0-9]:/.test(location.hash))hub13('work');
  }catch(err){
   $('loadText').textContent='Для игры нужен WebGL. Открой страницу в браузере с аппаратным ускорением.';
   console.error(err);

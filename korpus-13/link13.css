@@ -1,0 +1,104 @@
+/* Сетевое крыло. Only active while its controller owns the viewport. */
+#lk13{position:fixed;inset:0;isolation:isolate;z-index:90;--teal:#72ead5;--sun:#ffbf7e;--gap:clamp(12px,2.1vw,28px);background:#060d10;color:#eaede6;font:15px/1.48 Arial,sans-serif;touch-action:none;overscroll-behavior:none;user-select:none;overflow:hidden}
+#lk13 *{box-sizing:border-box}
+#lk13 [hidden]{display:none!important}
+#lk13 button,#lk13 input,#lk13 select{appearance:none;touch-action:manipulation;cursor:pointer;background:#0b1c20d9;color:#eaede6;font:15px/1.3 Oswald,sans-serif;min-height:43px;letter-spacing:.045em;border:1px solid #7fa69c58;border-radius:3px;padding:9px 14px;text-transform:uppercase;transition:background .12s}
+#lk13 button{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:normal;text-align:center}
+#lk13 input,#lk13 select{font:15px/1.45 Arial;display:block;width:100%;margin-top:5px;text-transform:none;user-select:text;cursor:text;letter-spacing:0}
+#lk13 select{appearance:auto;cursor:pointer}
+#lk13 input:focus,#lk13 select:focus,#lk13 button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#lk13 input::placeholder{color:#7d9997}
+#lk13 button:hover{background:#28504b}
+#lk13 button:disabled{opacity:.42;cursor:default}
+#lk13 .lp{color:#071b19;background:var(--teal);border-color:transparent;font-weight:600}
+#lk13 .lp:hover{background:#a4f5e5}
+#lk13 .lw{width:100%;margin:12px 0 0}
+#lk13 button.small{font-size:13px;min-height:37px;padding:7px 10px}
+#lk13 #lCanvas,#lk13 .sh,#lk13 .lu{position:absolute;inset:0;width:100%;height:100%}
+#lk13 .sh{padding:max(9px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:radial-gradient(ellipse at 42% 34%,#06090b3b,#020607ed);backdrop-filter:blur(4px);display:grid;place-items:center}
+#lk13 #lPane{position:relative;width:min(565px,100%);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;max-height:100%;padding:clamp(20px,3.8vh,34px) clamp(18px,4.1vw,34px);background:linear-gradient(140deg,#183132fc,#0a1519fa 76%);border:1px solid #68938d69;box-shadow:0 12px 48px #000b;scrollbar-width:thin}
+#lk13 .lx{position:absolute;right:13px;top:13px;width:33px;min-height:33px;padding:0;border-radius:50%;font:24px/1 Arial}
+#lk13 .over,#lk13 .meter{letter-spacing:.1em;color:var(--teal);font:bold 11px/1.4 monospace;text-transform:uppercase}
+#lk13 .over{display:flex;align-items:center;gap:10px;padding-right:24px}
+#lk13 .over:before{content:'';background:var(--teal);width:22px;height:2px}
+#lk13 h2{color:#f4efe5;font:600 clamp(27px,4.6vh,42px)/1.16 Oswald;letter-spacing:.01em;text-transform:uppercase;margin:8px 0 14px}
+#lk13 h3{margin:18px 0 7px;font:18px/1.28 Oswald;letter-spacing:.03em}
+#lk13 p{margin:8px 0;color:#d4ded8;font-size:15px;line-height:1.45}
+#lk13 .m{color:#a7beba;font-size:13px;line-height:1.45}
+#lk13 .err{color:var(--sun)}
+#lk13 .line{display:flex;align-items:end;gap:8px;margin:9px 0}
+#lk13 .line>*{min-width:0;flex:1}
+#lk13 .line .tight{flex:0 0 auto}
+#lk13 .ln{font:bold 11px/1.45 monospace;letter-spacing:.055em;text-transform:uppercase;color:#b5cbc9}
+#lk13 .sep{height:1px;margin:16px 0 13px;background:#d3fbeb23}
+#lk13 #lCode{font:bold 17px/1.3 monospace;text-transform:uppercase;letter-spacing:.12em;height:43px}
+#lk13 .tag{font:bold 12px/1.3 monospace;color:var(--sun)}
+#lk13 .row{padding:9px 0;border-bottom:1px solid #a7dfca26;display:flex;align-items:center;gap:9px}
+#lk13 .row span{flex:1;overflow-wrap:anywhere}
+#lk13 .row i{width:9px;height:9px;display:inline-block;border-radius:50%}
+#lk13 .pin{display:flex;align-items:center;justify-content:space-between;margin:9px 0;padding:12px;gap:8px;border:1px dashed #7fffd26b;background:#032a2a82}
+#lk13 .pin b{font:bold clamp(18px,4.8vw,23px)/1.25 monospace;color:var(--teal);letter-spacing:.08em;overflow-wrap:anywhere}
+#lk13 .lu{pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:max(12px,env(safe-area-inset-top)) max(var(--gap),env(safe-area-inset-right)) max(var(--gap),env(safe-area-inset-bottom)) max(var(--gap),env(safe-area-inset-left));text-shadow:0 1px 5px #000;background:linear-gradient(#030a0dd9,transparent 23%,transparent 73%,#040c0ffe)}
+#lk13 .lu button,#lk13 #lPad{pointer-events:auto;touch-action:none;user-select:none;-webkit-touch-callout:none}
+#lk13 .lu button{font-size:14px;min-height:40px;padding:7px 12px;background:#0a1a1dda}
+#lk13 .lu button:hover{border-color:var(--teal)}
+#lk13 .lu button.on{background:#185746;color:#f6fff1;border-color:#abeece}
+#lk13 #lTop{display:flex;justify-content:space-between;align-items:start;gap:10px}
+#lk13 .goal b{font:500 clamp(16px,2.6vh,23px)/1.35 Oswald;display:block;margin-top:3px}
+#lk13 #lTicks{letter-spacing:.06em;font:bold 16px/1.4 monospace;color:var(--sun)}
+#lk13 #lCtrl{display:flex;gap:6px;flex-shrink:0;align-items:start}
+#lk13 #lCaption{position:absolute;left:50%;top:24%;transform:translateX(-50%);background:#091519da;padding:6px 12px;border-left:3px solid var(--sun);color:#fff3dc;font:15px/1.4 Arial;text-align:center;width:max-content;max-width:90%}
+#lk13 #lBottom{display:flex;justify-content:space-between;align-items:end;gap:9px}
+#lk13 #lCmd{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+#lk13 #lCmd button{font:15px/1.35 Oswald;min-height:46px;padding:8px 13px}
+#lk13 #lCmd #lDo{background:#87562a;border-color:#e6bc76aa}
+#lk13 .controls{max-width:47%;color:#e8e9dc;font:14px/1.6 monospace}
+#lk13 #lPad{position:relative;display:none;width:110px;height:110px;background:#cbf6d914;border:1px solid #dbfff86b;border-radius:50%;flex:none}
+#lk13 #lPad i{width:48%;height:48%;background:#c9fff33d;position:absolute;left:26%;top:26%;border:1px solid #d2fff5a8;border-radius:50%}
+#lk13 #lTeam{font:13px/1.5 monospace;letter-spacing:.02em;color:#dceded}
+#lk13 #lAlert{position:absolute;top:49%;left:50%;transform:translate(-50%,42px);background:#000c;padding:4px 9px;width:max-content;max-width:87%;font:14px/1.3 Arial;text-align:center}
+#lk13 #lMap{position:absolute;right:18px;top:21%;width:min(37vw,370px);aspect-ratio:35/25;border:1px solid #9ed5be77;background:#061418dd}
+#lk13 .lua .controls{display:none}
+#lk13 .lua #lPad{display:block}
+@media(max-width:600px){
+ #lk13 .lu button{padding:6px 8px;min-height:36px;font-size:12px}
+ #lk13 #lCtrl{gap:4px}
+ #lk13 #lTop{gap:4px}
+ #lk13 #lTeam{font-size:11px}
+ #lk13 .meter{font-size:10px}
+ #lk13 #lMap{width:min(77vw,315px);top:22%;right:50%;transform:translateX(50%)}
+ #lk13 #lCmd button{padding:8px 9px;font-size:13px}
+ #lk13 #lCaption{font-size:13px;top:25%}
+ #lk13 .goal b{font-size:15px}
+ #lk13 .line button{padding:9px 11px;font-size:14px}
+ #lk13 .ln{font-size:10px}
+ #lk13 input,#lk13 select{font-size:16px;padding:9px 7px}
+ #lk13 #lCode{letter-spacing:.04em}
+}
+@media(max-height:520px){
+ #lk13 .lu{padding:8px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+ #lk13 #lPad{width:91px;height:91px}
+ #lk13 .controls{font-size:12px}
+ #lk13 #lCmd{gap:5px}
+ #lk13 #lCmd button{font-size:13px;min-height:38px;padding:7px 10px}
+ #lk13 .lu button{font-size:13px;min-height:33px}
+ #lk13 #lPane{padding-block:17px}
+ #lk13 #lMap{width:min(32vw,44vh);top:16%;right:19px;transform:none}
+ #lk13 #lCaption{top:29%;font-size:13px;max-width:66%}
+ #lk13 #lAlert{font-size:13px}
+}
+#lk13 select{max-width:none}
+#lk13 .pin b{user-select:text;cursor:text}
+#lk13 .ln input[type=url]{text-transform:none;user-select:text}
+#lk13 #lOwn{padding:9px 0}
+#lk13 #lMap{box-shadow:0 6px 26px #000b}
+#lk13 #lAlert{top:50%;transform:translate(-50%,max(53px,8vh))}
+@media(max-width:620px){
+ #lk13 .controls{display:none}
+ #lk13 #lPad{display:block}
+ #lk13 #lNet{padding-left:5px;font-size:14px}
+ #lk13 #lAlert{top:50%;transform:translate(-50%,47px)}
+}
+#lk13 #lCmd #lTea{grid-column:1/-1;color:#ffcc82;min-height:33px;padding:5px 8px;font-size:13px;border-color:#ffc97557;background:#241e14d9}
+@media(max-height:400px){#lk13 #lCmd #lTea{min-height:29px;font-size:12px;padding:4px 8px}}
+@media(max-width:359px){#lk13 #lCmd{gap:4px}#lk13 #lPad{width:91px;height:91px}#lk13 #lCmd button{font-size:12px;padding:6px 8px}}

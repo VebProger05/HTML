@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#080c0d"><title>Корпус 13 — Ночная смена</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23090e10'/%3E%3Ctext x='7' y='51' fill='%23f54d36' font-size='50' font-family='sans-serif' font-weight='bold'%3E13%3C/text%3E%3C/svg%3E">
 <link rel="preload" as="font" href="vendor/oswald.woff" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=7"><link rel="stylesheet" href="night.css?v=7"><link rel="stylesheet" href="arena.css?v=7"><link rel="stylesheet" href="coop.css?v=7"><link rel="stylesheet" href="seven.css?v=7"><link rel="stylesheet" href="haha.css?v=7"></head>
+<link rel="stylesheet" href="style.css?v=13"><link rel="stylesheet" href="night.css?v=13"><link rel="stylesheet" href="arena.css?v=13"><link rel="stylesheet" href="coop.css?v=13"><link rel="stylesheet" href="seven.css?v=13"><link rel="stylesheet" href="haha.css?v=13"><link rel="stylesheet" href="activities13.css?v=13"><link rel="stylesheet" href="link13.css?v=13"><link rel="stylesheet" href="hero13.css?v=13"><link rel="stylesheet" href="case13.css?v=13"></head>
 <body>
 <canvas id="world"></canvas><div id="shade"></div><div id="hurt"></div><div id="strips" hidden></div>
 <div id="load"><div><b>КОРПУС <em>13</em></b><p id="loadText">Открываем корпус…</p></div></div>
@@ -40,18 +40,18 @@
 <div class="menuBlock">
 <div class="eyebrow"><i></i> ЗАБРОШЕННЫЙ УНИВЕРСИТЕТ</div>
 <h1>КОРПУС <em>13</em></h1>
-<p class="story">В полночь корпус закрылся. Смотритель уже слышит тебя. Верни питание, найди тайный выход или выясни, кто пропал тринадцать лет назад.</p>
+<p class="story">Во втором корпусе нашли журнал пропавшей группы. На последней странице стоит твоя подпись.</p>
 <div class="buttons">
-<button id="continue6" hidden>Продолжить <span></span></button><button id="play" class="action">Начать сюжет <svg><use href="#next"/></svg></button>
-<button id="choose6">Режимы игры <span>08</span></button>
+<button id="continue6" hidden>Продолжить <span></span></button><button id="hub13" class="action">Второй корпус <svg><use href="#next"/></svg></button><button id="play">Первый корпус <svg><use href="#next"/></svg></button>
+<button id="choose6">Классика <span>08</span></button>
 <div id="featured7"><button id="hard7"><small>01 / ЭКСТРИМ</small>Без пересдачи</button><button id="fun7"><small>02 / ПЕРЕМЕНА</small>Комната 404</button></div><div class="minor6"><button id="modes">Сложность <span id="modeLabel">Обычная</span></button><button id="guide">Как играть</button><button id="prefs">Настройки</button></div>
 </div>
 </div>
-<footer><span><b></b> НОЧНАЯ СМЕНА &nbsp; / &nbsp; ГЛАВНЫЙ ХОЛЛ</span><span id="stamp">00:13:00</span></footer>
+<footer><span><b></b> НОЧНАЯ СМЕНА &nbsp; / &nbsp; V.13</span><span id="stamp">00:13:00</span></footer>
 </section>
 <section id="hud" hidden>
 <div id="examHUD" hidden><b id="clock7">06:06</b><small id="alarm7"></small><i><em id="run7"></em></i></div>
-<div id="clubHUD" hidden><button id="exit7">Выйти</button><button id="list7">Зачётка <b>0 / 5</b></button></div>
+<div id="clubHUD" hidden><button id="plus13">Ещё 10</button><button id="exit7">Выйти</button><button id="list7">Зачётка <b>0 / 5</b></button></div>
 <div class="objective"><div id="zone"></div><div id="goal"></div></div>
 <div id="inventory"><span id="vitals"><span id="heart6">+</span> <b>100</b></span><span id="loot6"></span><span id="noteCount"><svg><use href="#book"/></svg> <b>0/3</b></span><span id="bagState" hidden><svg><use href="#pack"/></svg> 1</span><span id="keyState" hidden><svg><use href="#key"/></svg> Б</span></div>
 <div id="defence">
@@ -143,6 +143,6 @@
 <div id="result" hidden><div class="eyebrow" id="ending"></div><h2 id="headline"></h2><p id="epilogue"></p><p id="score"></p><div class="buttons"><button id="retry" class="action">Сыграть ещё</button><button id="edit7" hidden>Изменить билет</button><button class="home">В главное меню</button></div></div>
 </article></section>
 <script src="vendor/three.min.js"></script>
-<script src="surfaces.js?v=7"></script><script src="portrait.js"></script><script src="stalker.js?v=7"></script><script src="sounds.js?v=7"></script>
-<script src="campus.js?v=7"></script><script src="gear.js?v=7"></script><script src="optics.js?v=7"></script><script src="latifov-face.js?v=7"></script><script src="dialogue.js?v=7"></script><script src="latifov.js?v=7"></script><script src="duel-fx.js?v=7"></script><script src="duel.js?v=7"></script><script src="rescue.js?v=7"></script><script src="expansion.js?v=7"></script><script src="floors.js?v=7"></script><script src="arena.js?v=7"></script><script src="coop.js?v=7"></script><script src="room404.js?v=7"></script><script src="haha.js?v=7"></script><script src="game.js?v=7"></script>
+<script src="surfaces.js?v=13"></script><script src="portrait.js"></script><script src="stalker.js?v=13"></script><script src="sounds.js?v=13"></script>
+<script src="campus.js?v=13"></script><script src="gear.js?v=13"></script><script src="optics.js?v=13"></script><script src="latifov-face.js?v=13"></script><script src="dialogue.js?v=13"></script><script src="latifov.js?v=13"></script><script src="duel-fx.js?v=13"></script><script src="duel.js?v=13"></script><script src="rescue.js?v=13"></script><script src="expansion.js?v=13"></script><script src="floors.js?v=13"></script><script src="arena.js?v=13"></script><script src="coop.js?v=13"></script><script src="room404.js?v=13"></script><script src="haha.js?v=13"></script><script src="furniture13.js?v=13"></script><script src="enemies13.js?v=13"></script><script src="building13.js?v=13"></script><script src="riddles13.js?v=13"></script><script src="jokes13.js?v=13"></script><script src="link13.js?v=13"></script><script src="hero13.js?v=13"></script><script src="case13.js?v=13"></script><script src="college13.js?v=13"></script><script src="game.js?v=13"></script>
 </body></html>

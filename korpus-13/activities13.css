@@ -1,0 +1,208 @@
+/* Campaign instruments and the student computer. Keep both out of other HUDs. */
+.a13{--agap:clamp(12px,3vw,26px);--aedge:clamp(6px,1.9vh,20px);position:fixed;inset:0;z-index:3400;display:grid;place-items:center;isolation:isolate;box-sizing:border-box;padding:max(var(--aedge),env(safe-area-inset-top)) max(var(--aedge),env(safe-area-inset-right)) max(var(--aedge),env(safe-area-inset-bottom)) max(var(--aedge),env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 36%,#21353c4a,#020507db 84%);font:16px/1.45 Arial,sans-serif;color:#f5ebd8;touch-action:pan-y}
+.a13 *{box-sizing:border-box}
+.a13 [hidden]{display:none!important}
+.a13 .a13frame{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-height:100%;width:min(100%,560px);min-width:0;min-height:0;background:linear-gradient(130deg,#243232,#091114 90%);border:1px solid #6880808a;box-shadow:0 12px 60px #000b}
+.a13 .a13bar,.a13 .a13msg{padding:14px var(--agap);min-width:0}
+.a13 .a13bar{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #b1dbd529;background:#03070848}
+.a13 .a13bar strong{font:clamp(22px,4.2vh,33px)/1.22 Oswald,Arial,sans-serif;display:block;text-transform:uppercase;letter-spacing:.015em}
+.a13 .a13bar small{font:bold 11px/1.2 monospace;letter-spacing:.12em;color:#ffaf7a;display:block;margin-bottom:6px}
+.a13 .a13scroll{padding:var(--agap);overflow-y:auto;overflow-wrap:anywhere;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;min-height:0;min-width:0}
+.a13 .a13help{margin:0 0 16px;color:#d9dedb;line-height:1.45;font-size:15px}
+.a13 .a13msg{background:#01080993;color:#98e6cd;font:14px/1.4 monospace;border-top:1px solid #bdded525}
+.a13 .a13msg.a13bad{color:#ff977c}
+.a13 button{touch-action:manipulation;cursor:pointer;min-height:44px;min-width:0;border:1px solid #deebe542;background:#667e8029;color:inherit;text-align:center;padding:7px;line-height:1.2;font-family:inherit}
+.a13 .a13bar button{width:42px;height:42px;min-height:0;border-radius:50%;font:26px/1 Arial;padding:0;flex-shrink:0}
+.a13 button:focus-visible{outline:2px solid #ffc476;outline-offset:1px}
+.a13 button:disabled{opacity:.52;cursor:default}
+.a13lock button.on,.a13lock .on,.a13lock button.a13go{background:#adddca;color:#10191b;font-weight:bold;opacity:1}
+.a13 button.a13go{display:block;width:100%;margin-top:16px;font:18px Oswald;text-transform:uppercase}
+.a13grid,.a13meter{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:7px}
+.a13board>.a13grid+.a13grid{margin-top:10px}
+.a13 .a13wires{display:grid;grid-template-columns:30% 34% 36%;padding:5px 0}
+.a13wires>div{display:grid;gap:6px}
+.a13wires svg{width:100%;height:100%;min-height:0;overflow:visible}
+.a13 button.a13plug{position:relative;border-color:var(--wire);color:var(--wire);font:bold clamp(11px,3.8vw,16px)/1 monospace;padding:4px 2px}
+.a13 button.a13plug:disabled{opacity:1;background:#0006}
+.a13 button.a13plug.on{background:var(--wire);color:#09161b}
+.a13 .a13plug::after{content:'';position:absolute;top:50%;margin-top:-6px;right:-6px;width:10px;height:10px;border-radius:50%;background:var(--wire);border:1px solid #101818}
+.a13wires>div:last-child .a13plug::after{left:-6px;right:auto}
+.a13 .a13note{background:#ebd19a;color:#40270d;padding:10px 12px;margin-bottom:12px;font:15px/1.4 monospace}
+.a13 .a13sheet{align-items:center;text-align:center;font:15px monospace;gap:4px;grid-template-columns:1.86fr repeat(calc(var(--n) - 1),minmax(0,1fr))}
+.a13sheet b:first-child,.a13sheet>b{text-align:left;font:14px Arial}
+.a13 .a13sheet small{font:12px Arial;color:#a6d2c8}
+.a13sheet span{padding:7px 3px}
+.a13 .a13shadow{width:44%;max-width:180px;margin:0 auto 15px;background:#11201e;border:1px solid #82edd6aa;padding:5px}
+.a13lock svg{fill:none;stroke:none;pointer-events:none}
+.a13 .a13shadow svg,.a13 .a13key svg,.a13 .a13piece svg,.a13 .a13hall svg{display:block;width:100%;height:auto}
+.a13 .a13key svg{height:clamp(34px,6vh,52px)}
+.a13 button.a13key{padding:5px}
+.a13 .a13meter{grid-template-columns:1.2fr 44px 1fr 44px;align-items:center;text-align:center;gap:6px 9px;margin:8px 0}
+.a13 .a13meter span{font-size:15px;text-align:left}
+.a13 .a13meter b{font:bold 17px monospace;color:#ffd599;padding:10px 0;background:#111917}
+.a13 .a13meter b.on{background:#162e24;color:#b5eddb}
+.a13 .a13meter button{font-size:22px}
+.a13 .a13wall{background:repeating-linear-gradient(45deg,#161821 0 15px,#15171e 15px 32px);border:1px solid #c28afb51;padding:6px;gap:4px}
+.a13 .a13tile{font:bold 17px monospace;color:#807587;background:#302d37}
+.a13 .a13tile.lit{background:#493f57;opacity:.8}
+.a13 .a13tile.violet{background:radial-gradient(ellipse,#714fa1,#341851);color:#fff3ff;opacity:1;box-shadow:inset 0 0 10px #dca2f59e}
+.a13 .a13symbol{font-size:21px;padding-inline:0}
+.a13 .a13equation{text-align:center;background:#112922;font:bold clamp(26px,5.5vh,40px) monospace;padding:16px 3px;margin:6px 0 15px;border:3px solid #7e6043}
+.a13 button.a13answer{position:relative;font-size:22px;font-weight:bold;min-height:52px}
+.a13 .a13answer small{position:absolute;left:8px;top:8px;font:12px monospace;color:#97c8b7}
+.a13 .a13photo{gap:4px;max-width:min(100%,480px);margin-inline:auto}
+.a13 button.a13piece{padding:0;border:0;background:#110d09}
+.a13 .a13piece.on{outline:3px solid #95ffe5;filter:brightness(.7)}
+.a13 .a13radio{background:repeating-linear-gradient(#03160f 0px 2px,#061c11 2px 4px);border:4px inset #594a3a;padding:14px;color:#98ecb8;font:16px/1.4 monospace;margin-bottom:14px}
+.a13 .a13radio strong{display:block;font-size:clamp(28px,6vh,45px);letter-spacing:.03em}
+.a13 .a13radio>div{height:13px;margin:5px 0 12px;background:#729d7d4d}
+.a13 .a13radio i{display:block;height:100%;background:repeating-linear-gradient(90deg,#9ee9a5 0 7px,transparent 7px 9px)}
+.a13 .a13hall svg{margin-bottom:6px}
+.a13 button.a13hall:disabled{opacity:1}
+@media (hover:hover){.a13lock button:not(:disabled):hover{background:#ffe5bd;color:#142222}.a13lock button.a13piece:hover{filter:brightness(1.16)}}
+/* Local campus PC */
+.j13{background:#10141ca8;color:#112037;font:16px/1.35 Tahoma,Arial,sans-serif;--steel:#dcdcd3;--dark:#242d44}
+.j13 .a13frame{width:min(100%,736px);box-shadow:0 20px 70px #08080d99;border:3px outset #dddcd5;background:var(--steel)}
+.j13 .a13bar{background:linear-gradient(90deg,#122b7c,#206ac5 65%,#66aee1);padding:4px;gap:9px;color:white}
+.j13 .a13bar strong{display:flex;align-items:center;flex:1;gap:8px;margin-left:5px;font:bold 17px/1.15 Tahoma,Arial,sans-serif;text-transform:none;letter-spacing:normal}
+.j13 .a13bar .j13ico{width:27px;height:27px}
+.j13.a13 .a13bar button{background:#e5e3d8;color:#142039;border-radius:0;font:700 22px/1 Arial;border:2px outset #ecebe3;width:37px;height:35px}
+.j13 .a13scroll{margin:4px;border:2px inset #eae8df;padding:0}
+.j13 .j13foot{display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:8px;padding:0 4px 4px}
+.j13 .j13foot>*{padding:6px;border:2px inset #eeeae2}
+.j13 .j13foot div{flex:1}
+.j13 .j13foot b{font:bold 13px monospace;white-space:nowrap;min-width:72px;text-align:center}
+.j13 .j13desk{background:radial-gradient(ellipse at 90% 130%,#0d9b8a,transparent 73%),#116064;color:#fff;min-height:0;position:relative}
+.j13 .j13wallpaper{padding:28px 20px 15px;text-align:center;line-height:1.15;color:#ffefb9;text-shadow:1px 2px 0 #233347}
+.j13 .j13wallpaper b{font:bold clamp(23px,4.9vh,38px)/1.2 Georgia,serif;font-style:italic;display:block}
+.j13 .j13wallpaper small{font:bold 11px/1.5 monospace;color:#c3ebe7;letter-spacing:.16em}
+.j13 .j13apps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:5px 12px 24px;gap:6px}
+.j13 .j13apps button{position:relative;display:flex;align-items:center;flex-direction:column;justify-content:flex-start;gap:9px;background:transparent;border:1px solid transparent;text-shadow:1px 1px 1px #091623;color:#fff;font-size:14px;padding:7px 0;min-height:98px}
+.j13 .j13apps b{position:absolute;top:4px;left:calc(50% + 13px);padding:2px 4px;line-height:1;border:1px solid white;color:white;background:#19691a;border-radius:100%}
+.j13 .j13apps button:hover,.j13 .j13apps button:focus-visible{background:#17457b88;border-color:#def4fa}
+.j13 .j13apps span{padding:2px;max-width:100%}
+.j13 .j13apps button:last-child span{color:#ffe0a2;text-shadow:1px 1px #7f0513;font-weight:bold}
+.a13 .j13ico{display:inline-block;width:48px;height:48px;filter:drop-shadow(1px 2px #090b1460);pointer-events:none}
+.j13 .j13app{padding:clamp(10px,2.7vh,24px);background:#f5f2e7}
+.j13 .j13app h3{margin:9px 0;font:700 clamp(19px,3.3vh,26px)/1.25 Georgia,serif}
+.j13 .j13app p{margin:9px 0 14px}
+.j13 .j13app button{background:var(--steel);color:var(--dark);font:600 15px/1.26 Arial,sans-serif;padding:9px 12px;min-height:44px;border:2px outset #eeede9}
+.j13 .j13app button:focus-visible{outline-color:#a03660}
+.j13 .j13app button.on,.j13 .j13app button:active{border-style:inset;background:#243874;color:#fff}
+.j13 .j13center{text-align:center}
+.j13 .j13row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.j13 .j13row button{flex:1 1 auto}
+.j13 .j13url{padding:7px;font:14px monospace;background:white;border:2px inset #fff}
+.j13 .j13folder{border:2px inset #e6e5db;padding:10px;background:white;margin:6px 0 12px}
+.j13 .j13folder>button{display:block;width:100%;text-align:left;background:white;border:0;font-weight:400}
+.j13 .j13folder>button b{color:#c98720}
+.j13 .j13folder>button:hover{background:#1c4094;color:white}
+.j13 .j13site,.j13 .j13card{padding:18px;background:radial-gradient(ellipse at 20% 140%,#6b44d4,transparent 70%),#262063;color:#fff;text-align:center}
+.j13 .j13site b{color:#fbcc5d}
+.j13 .j13profile{background:linear-gradient(135deg,#ffe4cc,#fbc8d4);text-align:center;padding:clamp(12px,3vh,26px);border:1px solid #ebadc1;color:#501735}
+.j13 .j13profile button.j13pink{background:#a92853;color:white}
+.j13 .j13prof{width:min(168px,30vh);height:auto;fill:#36291f;stroke:none;vertical-align:middle}
+.j13 .j13pairs{display:grid;grid-template-columns:repeat(2,1fr)}
+.j13 .j13chat{padding:10px;background:#d3dcd1}
+.j13 .j13bubble{background:#fff;max-width:88%;width:max-content;border-radius:0 12px 12px;padding:9px 12px;margin:7px 0}
+.j13 .j13bubble.mine{background:#23557a;color:white;margin-left:auto;border-radius:12px 0 12px 12px}
+.j13 .j13bubble b{display:block;font-size:12px;color:#b64336;margin-bottom:4px}
+.j13 .j13bubble.mine b{color:#c9e8ff}
+.j13 .j13card{padding:24px 12px;border:7px double #f5bb54;outline:1px solid #5b4081;background:radial-gradient(ellipse,#8d2160,#2c174a)}
+.j13 .j13card b{font:italic 700 clamp(21px,4vh,30px) Georgia,serif;color:#ffdb70}
+.j13 .j13card p{white-space:normal;user-select:text;cursor:text;font:italic 600 clamp(18px,3.5vh,26px)/1.4 Georgia,serif;max-width:470px;margin:16px auto;text-shadow:1px 2px #29143e}
+.j13 .j13card small{color:#ffef93;font:bold 12px monospace}
+.j13 .j13song{width:100%;margin-top:8px}
+.j13 .j13stage{background:radial-gradient(ellipse at 0% 200%,#792ce2,transparent 72%),linear-gradient(125deg,#251351,#26348b);padding:clamp(12px,3vh,24px);color:white;text-align:center}
+.j13 .j13stage small{color:#fdc997}
+.j13 .j13stage b,.j13 .j13stage span{display:block;margin:11px 0;font-size:clamp(20px,4vh,28px);font-weight:bold;line-height:1.2}
+.j13 .j13stage span{opacity:.74;font-size:17px}
+@supports (background-clip:text){.j13 .j13stage b{background:linear-gradient(90deg,#ffdb77 0 var(--pos),white var(--pos));background-clip:text;color:transparent}}
+.j13 .j13beat{width:min(320px,100%);height:22px;border-radius:12px;margin:20px auto 0;background:linear-gradient(90deg,#0d062799 0 30%,#66fac7 30% 70%,#0d062799 70%);position:relative}
+.j13 .j13beat i{display:block;position:absolute;top:0;margin-left:-11px;width:22px;height:22px;border-radius:50%;background:#ffcf61;box-shadow:0 1px 4px #250e56}
+.j13 .j13app button.j13hit{background:#493582;color:white;font-size:20px;touch-action:manipulation}
+.j13 .j13app button.j13hit.on{background:#257663}
+.j13 .j13tv{background:#0b2254;color:white;border:9px solid #2b303d;box-shadow:0 3px 0 #11172c}
+.j13 .j13tv small{display:inline-block;background:#b32330;padding:5px 12px;font:bold 12px Arial;letter-spacing:.07em}
+.j13 .j13tv>div{display:flex;align-items:center;gap:14px;padding:15px;background:repeating-linear-gradient(0deg,#729bc018 0 2px,transparent 2px 4px)}
+.j13 .j13tv svg{width:28%;flex-shrink:0}
+.j13 .j13tv b{display:block;padding:9px;background:#ffca66;color:#081832;font-size:15px}
+.j13 .j13machine{background:#b44936;border:6px outset #e17054;color:white;padding:13px;text-align:center}
+.j13 .j13machine>b{display:block;font:25px Oswald;letter-spacing:.08em}
+.j13 .j13machine .j13row{gap:4px}
+.j13 .j13machine .j13row button{padding:7px 3px;font-size:13px;flex:1 1 0}
+.j13 .j13machine .j13ico{display:block;width:40px;height:40px;margin:0 auto 6px}
+.j13 .j13machine>div:last-child{padding:17px 6px;background:#211e23;border:5px inset #b26954;margin-top:13px;font:15px/1.46 monospace;color:#ecf0e2}
+.j13 .j13machine>div.j13win{color:#ffdf78;background:#48281b}
+.j13 .j13engrave{margin-top:12px;padding:19px;border:6px ridge #e2bc73;background:linear-gradient(140deg,#212728,#453b2f);text-align:center;color:#fff2c5}
+.j13 .j13engrave.signed::after{display:inline-block;transform:rotate(-5deg);border:3px double #f68e71;font:bold 16px monospace;letter-spacing:.13em;color:#f68e71;padding:7px;content:"УВАЖИТЕЛЬНО"}
+.j13 .j13danger{text-align:center;background:repeating-linear-gradient(45deg,#21222c 0 13px,#ffc55c 13px 26px);padding:16px;box-shadow:inset 0 0 0 9px #20232e}
+.j13 .j13danger>small,.j13 .j13danger>p{display:block;padding:8px;background:#282c39;color:white;font:14px/1.3 monospace;margin:0}
+.j13 .j13danger button{display:block;margin:18px auto 30px;background:radial-gradient(ellipse at 50% 10%,#ff7552,#bc2319 70%);color:white;text-shadow:1px 2px #791a0b;border-radius:50%;border:5px solid #eb5941;box-shadow:0 10px 0 0 #841808,0 13px 0 4px #32292b;width:min(192px,95%);height:clamp(85px,20vh,123px);font:bold 19px/1.3 Arial}
+.j13 .j13bsod{background:#1f4084;color:white;padding:16px;font:16px monospace}
+.j13 .j13bsod b{font:38px monospace}
+.j13 .j13flip{transform:rotate(180deg);text-align:center;padding:24px}
+.j13 .j13cats{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;background:#132344;color:#fad7be;padding:13px 4px;gap:14px 0;font:bold 15px monospace}
+@media(prefers-reduced-motion:no-preference){.j13 .j13cats span{animation:j13jump .66s alternate infinite ease-in-out}@keyframes j13jump{to{transform:translateY(-7px)}}}
+@media(max-width:599px){
+ .j13 .j13apps{grid-template-columns:repeat(2,minmax(0,1fr));padding:4px 6px 16px;gap:4px}
+ .j13 .j13apps button{font-size:13px;min-height:78px;gap:3px}
+ .j13 .j13apps .j13ico{width:42px;height:42px}
+ .j13 .j13wallpaper{padding:15px 4px 9px}
+ .j13 .j13tv>div{display:block;padding:9px 11px}
+ .j13 .j13tv svg{display:block;width:85px;margin:auto}
+ .j13 .j13foot{font-size:12px}
+ .a13 .a13sheet small{font-size:11px}
+ .a13 .a13sheet b,.a13 .a13sheet>b{font-size:13px}
+}
+@media(max-height:500px){
+ .a13{--agap:12px;--aedge:5px}
+ .a13 .a13bar{padding:6px var(--agap)}
+ .a13 .a13bar strong{font-size:20px}
+ .a13 .a13bar small{margin-bottom:2px;font-size:10px}
+ .a13 .a13msg{padding:7px 12px;font-size:13px}
+ .a13 .a13help{margin-bottom:9px;font-size:14px}
+ .a13 .a13bar button{width:33px;height:33px}
+ .a13 .a13wires>div{gap:2px}
+ .a13 button.a13plug{min-height:36px}
+ .a13 .a13equation{font-size:25px;padding:5px;margin:2px 0 8px}
+ .a13 button.a13answer{min-height:42px}
+ .a13 .a13grid{gap:4px}
+ .a13 .a13hall svg{height:clamp(96px,32vh,150px)}
+ .j13 .a13bar{padding:2px 4px}
+ .j13 .a13bar strong{font-size:15px}
+ .j13.a13 .a13bar button{height:32px;width:36px}
+ .j13 .j13wallpaper{padding:10px 6px 5px}
+ .j13 .j13wallpaper b{font-size:22px}
+ .j13 .j13apps button{min-height:70px;font-size:13px;gap:2px}
+ .j13 .j13apps .j13ico{width:36px;height:36px}
+ .j13 .j13apps{padding-bottom:7px;gap:3px}
+ .j13 .j13prof{max-height:116px}
+ .j13 .j13stage b{font-size:20px;margin-block:6px}
+ .j13 .j13stage span{font-size:16px;margin-block:6px}
+ .j13 .j13beat{margin-top:12px}
+ .j13 .j13stage{padding:7px}
+}
+.a13:focus{outline:none}
+.a13 .a13wires{position:relative;grid-template-columns:30% 36%;justify-content:space-between;padding:0}
+.a13 .a13wires>svg{position:absolute;inset:0 auto auto 30%;width:34%;pointer-events:none}
+.a13 .a13hall{position:relative}
+.a13 .a13hall .a13prior{position:absolute;top:7px;left:7px;width:calc(100% - 14px);opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .a13 .a13hall .a13prior{animation:a13fade .65s linear both}
+ .j13 .j13tv .j13mouth{transform-origin:85px 98px;animation:j13talk .24s ease-in-out alternate infinite}
+ @keyframes a13fade{from{opacity:1}to{opacity:0}}
+ @keyframes j13talk{from{transform:scaleY(.21)}to{transform:scaleY(1.3)}}
+}
+@media(max-height:500px){
+ .a13lock[data-puzzle="131"] .a13help{margin-bottom:5px;font-size:13px}
+ .a13lock[data-puzzle="131"] .a13scroll{padding-block:7px}
+ .a13lock[data-puzzle="131"] .a13plug{min-height:clamp(32px,9vh,39px)}
+ .a13lock[data-puzzle="132"] .a13sheet button,.a13lock[data-puzzle="135"] .a13board button{min-height:36px;padding:4px}
+}
+@media(max-height:600px) and (max-width:599px){
+ .j13 .j13apps button{min-height:0;padding:4px 0}
+ .j13 .j13apps .j13ico{width:32px;height:32px}
+ .j13 .j13wallpaper{padding:10px 0 3px}
+ .j13 .j13wallpaper b{font-size:21px}
+}

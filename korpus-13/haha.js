@@ -284,7 +284,7 @@ function createHaha({sound,badges=[],muted,flash,close,reward}){
      if(a==='cat')cat();
      if(a==='start')start();
      if(a.startsWith('tap')&&timer){
-       if(n===target&&performance.now()<until){count++;snd('torch');hop()}
+       if(n===target&&performance.now()<until){count++;window.XIII?.award('pet');snd('torch');hop()}
        else{until-=450;snd('empty')}
        tick()
      }

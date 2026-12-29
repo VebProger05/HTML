@@ -1,0 +1,9 @@
+{
+  "name": "korpus-13-room-server",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Optional WebSocket relay and durable records for the Night Shift game",
+  "engines": {"node": ">=20"},
+  "scripts": {"start": "node server.cjs"},
+  "dependencies": {"ws": "^8.18.3"}
+}
