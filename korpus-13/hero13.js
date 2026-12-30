@@ -281,6 +281,7 @@ function open({T,renderer,exit,sound,muted=()=>false,speak,award,skin,owned,sile
    if(!muted()){speak?.(i);const duplicate=document.getElementById('speech13');if(duplicate)duplicate.hidden=true}
  }
  function clearKeys(){
+   hover.reset();
    keys.clear();holds.clear();stick={x:0,z:0,p:-1};drag=null;$('walk').firstElementChild.style.transform='';for(const el of ui.querySelectorAll('.h13pressed'))el.classList.remove('h13pressed')
  }
  function sheet(stage,title,desc,options,meta='КОРПУС 13   /   ЛИЧНОЕ ДЕЛО'){
@@ -307,7 +308,7 @@ function open({T,renderer,exit,sound,muted=()=>false,speak,award,skin,owned,sile
  }
  function guide(){
    previousSheet=mode;
-   sheet('guide','Приёмы','<p><b>WASD или джойстик</b> — движение. Тяни за свободную часть экрана, чтобы осмотреться. Удары сами доводят до цели с небольшой дистанции.</p><p><b>J</b> — прямой. <b>K</b> — вертушка. <b>L или пробел</b> — держи блок. Нажми блок перед самым попаданием для контрудара. <b>U / I / O</b> — через бедро, проход в ноги, подсечка. Тонкая полоска под здоровьем — силы.</p><p><b>Q</b> — усиление при 100%. <b>E</b> — рукопожатие рядом со студентом, иначе приветствие. <b>R</b> — сальто. <b>V</b> меняет роль. <b>P</b> — пауза.</p><p><b>Студент</b> даёт команды клавишами 1–3. Клавиша J отвлекает Смотрителя вспышкой. Нажми Q, чтобы взять пиджак Латифова. Если упал, подведи героя поближе для спасения.</p><p>Когда Смотритель потеряет силы, добей его вертушкой. В роли студента позови героя кнопкой помощи.</p>',btn('back','Понятно','h13hot'),'ШКОЛА ЛАТИФОВА   /   КЛАВИШИ И КНОПКИ')
+   sheet('guide','Приёмы','<p><b>WASD или джойстик</b> — движение. Для обзора веди мышью или проведи пальцем по свободной части экрана. Удары сами доводят до цели с небольшой дистанции.</p><p><b>J</b> — прямой. <b>K</b> — вертушка. <b>L или пробел</b> — держи блок. Нажми блок перед самым попаданием для контрудара. <b>U / I / O</b> — через бедро, проход в ноги, подсечка. Тонкая полоска под здоровьем — силы.</p><p><b>Q</b> — усиление при 100%. <b>E</b> — рукопожатие рядом со студентом, иначе приветствие. <b>R</b> — сальто. <b>V</b> меняет роль. <b>P</b> — пауза.</p><p><b>Студент</b> даёт команды клавишами 1–3. Клавиша J отвлекает Смотрителя вспышкой. Нажми Q, чтобы взять пиджак Латифова. Если упал, подведи героя поближе для спасения.</p><p>Когда Смотритель потеряет силы, добей его вертушкой. В роли студента позови героя кнопкой помощи.</p>',btn('back','Понятно','h13hot'),'ШКОЛА ЛАТИФОВА   /   КЛАВИШИ И КНОПКИ')
  }
  function briefing(){
    const [where,when,why,hint]=story[index];
@@ -892,6 +893,7 @@ function open({T,renderer,exit,sound,muted=()=>false,speak,award,skin,owned,sile
    if(mode!=='play'&&elapsed<.05)return;
    last=now;real+=elapsed;
    if(mode==='play'){
+     hover.step(elapsed);
      slow=max(0,slow-elapsed);lag+=elapsed*(slow>0?.37:1);
      while(lag>=1/60&&mode==='play'){simulate(1/60);lag-=1/60}
      update()
@@ -902,6 +904,9 @@ function open({T,renderer,exit,sound,muted=()=>false,speak,award,skin,owned,sile
     const a=e.target.closest('button[data-h]');if(!a)return;
     const id=a.dataset.h;if(mode==='play'&&!['next','swap','pause'].includes(id)&&e.detail!==0)return;
     press(id)
+ });
+ const hover=createHoverLook(ui,()=>mode==='play'&&!fin&&!stopped,(dx,dy,gain)=>{
+   freeYaw-=dx*.005*gain;pitch=sat(pitch-dy*.00272*gain,-.52,.47);manual=3.12
  });
  listen(ui,'pointerdown',e=>{
     if(mode!=='play'||fin)return;

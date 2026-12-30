@@ -367,15 +367,19 @@ function play(args){
    btns[id].dataset.key=key;btns[id].setAttribute('aria-keyshortcuts',key)
  }
  btns.run.setAttribute('aria-pressed','false');
+ const hover=createHoverLook(hud,()=>!ui&&!ended&&!mCam,(dx,dy,gain)=>{
+   p.yaw+=dx*.004*gain;p.pitch=clamp(p.pitch-dy*.00272*gain,-1.15,1.15)
+ });
  let inputId=null,joyId=null,prevDrag;
  function stopMove(){
+   hover.reset();
    joystick.x=joystick.z=0;keys.clear();held=false;joy.firstChild.style.transform='';inputId=joyId=null
  }
  let mouseLook=false,clickButton=null;
  function toggleLook(){
    if(document.pointerLockElement===hud){mouseLook=false;document.exitPointerLock();return}
    if(world.classList.contains('xTouch')||document.pointerLockElement)return;
-   const fallback=()=>info('Для обзора зажми левую кнопку мыши и веди мышью.');
+   const fallback=()=>info('Для обзора просто веди мышью по экрану.');
    if(!hud.requestPointerLock)return fallback();
    inputId=clickButton=null;
    try{hud.requestPointerLock()?.catch(fallback)}catch{fallback()}
@@ -391,7 +395,7 @@ function play(args){
  }
  function pause(){
    if(ui)return;
-   dialog('Пауза','Печать '+(stamp?'получена':'не получена')+'　·　студенты '+friends.length+'　·　улики '+notes.length+'<br>'+tips[n]+'<br>Обзор — веди мышью с зажатой ЛКМ. L — вернуть курсор или включить свободный обзор.<br>WASD — движение · Shift — бег · R — постоянный бег · C — красться · E — действие · Q — защита · цифры — выбор · M — карта · I — сумка · H — Латифов.',menu('resume','Продолжить')+menu('snap','Сохранить кадр')+menu('navigator',guide?'Убрать навигатор':'Включить навигатор','Подсказывает путь. Отменяет достижение «Диплом не куплен».')+menu('home','Выйти из главы',s.campaign?'Продолжишь с начала этой главы':'Прогресс вылазки будет потерян'),'pause')
+   dialog('Пауза','Печать '+(stamp?'получена':'не получена')+'　·　студенты '+friends.length+'　·　улики '+notes.length+'<br>'+tips[n]+'<br>Веди мышью для обзора. Alt — двигать только курсор. L — скрыть или вернуть курсор.<br>WASD — движение · Shift — бег · R — постоянный бег · C — красться · E — действие · Q — защита · цифры — выбор · M — карта · I — сумка · H — Латифов.',menu('resume','Продолжить')+menu('snap','Сохранить кадр')+menu('navigator',guide?'Убрать навигатор':'Включить навигатор','Подсказывает путь. Отменяет достижение «Диплом не куплен».')+menu('home','Выйти из главы',s.campaign?'Продолжишь с начала этой главы':'Прогресс вылазки будет потерян'),'pause')
  }
  function bag(){
    dialog('Снаряжение','Выбери предмет. Для применения нажми Q или кнопку с его названием.','<div class="x13cols">'+tools.map((txt,i)=>{const [label,hint]=txt.split('|');return menu('equip'+i,(tool===i?'✓ ':'')+(i+1)%10+' · '+label+'　'+(isFinite(stock[i])?stock[i]:'∞'),hint)}).join('')+'</div>'+menu('resume','Назад'),'bag')
@@ -470,6 +474,7 @@ function play(args){
     if(k==='Escape'||ui==='bag'&&k==='KeyI'||ui==='map'&&k==='KeyM'||ui==='pause'&&k==='KeyP'||ui==='intro'&&k==='Enter'){e.preventDefault();resume()}
     return
    }
+   if(k==='AltLeft'||k==='AltRight')hover.reset();
    if(k==='KeyL'){e.preventDefault();toggleLook();return}
    keys.add(k);
    if(k==='Space'){e.preventDefault();held=true;return}
@@ -479,6 +484,7 @@ function play(args){
  });
  bind(window,'keyup',e=>{keys.delete(e.code);if(e.code==='Space')held=false});
  bind(document,'pointerlockchange',()=>{
+   hover.reset();
    if(document.pointerLockElement===hud)mouseLook=true;
    if(document.pointerLockElement===hud&&!ui)info('Свободный обзор · L — вернуть курсор',2.3);
    if(!document.pointerLockElement){
@@ -554,10 +560,11 @@ function play(args){
    if(!live&&painted){last=now;return}
    if(!K13Perf.tick('case'+ui,now))return;
    const elapsed=last?min(.2,(now-last)/1000):.016,dt=clamp(elapsed,.001,.085);last=now;
+   if(!ui)hover.step(dt);
    if(live)update(dt,elapsed);
    if(!ended&&(!painted||!ui||!K13Perf.mobile&&live))render(dt)
  }
- dialog((s.editor?'Свой план':n===9?'13':(n+1).toString().padStart(2,'0'))+'　'+units[n],'<b>'+monsters[n]+'</b> · '+tips[n]+'<br><br>Найди оранжевый терминал «'+tests[n]+'», получи печать и вернись к лифту. Спасай студентов и собирай плёнки, чтобы открыть другие финалы.'+(n===5?'<br>Не задерживайся на экзамене дольше 24 секунд.':'')+'<br><br>'+(world.classList.contains('xTouch')?'Левый стик — движение. Проведи по правой части экрана для обзора. Нажми «Бег» один раз для постоянного бега. Выбери защиту в сумке.':'Нажимай кнопки на экране. Для обзора зажми ЛКМ и веди мышью. L — переключить режим мыши.<br>WASD — идти · Shift — бег · R — постоянный бег · E — действие · Q — защита · M — карта · I — сумка · H — Латифов · P — пауза.'),menu('resume','Войти')+menu('home','К досье'),'intro');
+ dialog((s.editor?'Свой план':n===9?'13':(n+1).toString().padStart(2,'0'))+'　'+units[n],'<b>'+monsters[n]+'</b> · '+tips[n]+'<br><br>Найди оранжевый терминал «'+tests[n]+'», получи печать и вернись к лифту. Спасай студентов и собирай плёнки, чтобы открыть другие финалы.'+(n===5?'<br>Не задерживайся на экзамене дольше 24 секунд.':'')+'<br><br>'+(world.classList.contains('xTouch')?'Левый стик — движение. Проведи по правой части экрана для обзора. Нажми «Бег» один раз для постоянного бега. Выбери защиту в сумке.':'Веди мышью для обзора. Alt — двигать только курсор. L — скрыть или вернуть курсор.<br>WASD — идти · Shift — бег · R — постоянный бег · E — действие · Q — защита · M — карта · I — сумка · H — Латифов · P — пауза.'),menu('resume','Войти')+menu('home','К досье'),'intro');
  af=requestAnimationFrame(frame);return{close:()=>end({home:true})}
 }
 return{grid,play}

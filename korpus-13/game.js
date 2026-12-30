@@ -268,7 +268,7 @@ function setupExtras(){
 function resetInput(){
  keys.clear();running=false;stick.x=stick.z=0;
  $('stick').firstElementChild.style.transform='';showSprint(runTouch);
- drag=null;thumb=null;
+ drag=null;thumb=null;hover.reset();
 }
 function zone(x,z){
  if(abs(x)<2.3)return z>10.9?'Южный холл':z<-10.9?'Северный холл':'Главный холл';
@@ -1442,7 +1442,7 @@ function begin(){
  newNight();resetInput();gearUI();sound.start();sound.pause(false);sound.effect('start');
  $('menu').hidden=$('panel').hidden=true;$('hud').hidden=$('top').hidden=$('plan').hidden=$('stop').hidden=false;
  $('lamp').classList.add('on');$('hurt').style.opacity=0;
- alertText(N.bonus7?'Твой первый будильник теперь хохочет! Брось его, чтобы отвлечь смотрителя на 7 секунд.':exam()?'Один удар — отчисление. Ищи предохранители на первом этаже.':hunts()?(touch?'Поймай троих. Беги сколько хочешь. Рывок даёт дополнительное ускорение.':'Поймай троих за три минуты. Q — оглушить криком, G — рывок.'):survival()?'Продержись до 06:00. За минуту пройдёт час.':nightmare()?'Два преследователя. Ты один. Ищи припасы и выход.':touch?'Для бега нажми «БЕГ». Щит зовёт Латифова. В рюкзаке есть аптечка.':'Нажимай кнопки на экране. Зажми ЛКМ для обзора. L — переключить режим мыши.',5.7);
+ alertText(N.bonus7?'Твой первый будильник теперь хохочет! Брось его, чтобы отвлечь смотрителя на 7 секунд.':exam()?'Один удар — отчисление. Ищи предохранители на первом этаже.':hunts()?(touch?'Поймай троих. Беги сколько хочешь. Рывок даёт дополнительное ускорение.':'Поймай троих за три минуты. Q — оглушить криком, G — рывок.'):survival()?'Продержись до 06:00. За минуту пройдёт час.':nightmare()?'Два преследователя. Ты один. Ищи припасы и выход.':touch?'Для бега нажми «БЕГ». Щит зовёт Латифова. В рюкзаке есть аптечка.':'Нажимай кнопки на экране. Веди мышью для обзора. Alt — двигать только курсор. L — скрыть или вернуть курсор.',5.7);
  lastFrame=performance.now();
 }
 function end(won,secret=false){
@@ -1519,7 +1519,7 @@ let mouseLook=false;
 function toggleLook(){
  if(document.pointerLockElement===canvas){mouseLook=false;document.exitPointerLock();return}
  if(touch||document.pointerLockElement)return;
- const fallback=()=>alertText('Для обзора зажми левую кнопку мыши и веди мышью.',2.5);
+ const fallback=()=>alertText('Для обзора просто веди мышью по экрану.',2.5);
  if(!canvas.requestPointerLock)return fallback();
  drag=null;
  try{canvas.requestPointerLock()?.catch(fallback)}catch{fallback()}
@@ -1567,6 +1567,7 @@ window.addEventListener('keydown',e=>{
  if(k==='KeyI'){e.preventDefault();bagMenu();return}
  if(k==='KeyM'||k==='Tab'&&state==='play'){e.preventDefault();plan();return}
  if(state!=='play')return;
+ if(k==='AltLeft'||k==='AltRight')hover.reset();
  if(k==='KeyL'){toggleLook();return}
  if(k==='Space')e.preventDefault();
  if(/^Digit[1-3]$/.test(k))useTool(['med','foam','shock'][Number(k[5])-1]);
@@ -1574,6 +1575,7 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
 document.addEventListener('pointerlockchange',()=>{
+ hover.reset();
  if(document.pointerLockElement===canvas)mouseLook=true;
  if(document.pointerLockElement===canvas&&state==='play')alertText('Свободный обзор · L — вернуть курсор',2.3);
  if(!document.pointerLockElement){
@@ -1584,9 +1586,12 @@ document.addEventListener('pointerlockchange',()=>{
 function left(){if(state==='external')return;if(state==='arena')return arena?.pause();if(state==='coop')return coop?.pause();if(state==='play')panel('paused');else resetInput()}
 window.addEventListener('blur',left);document.addEventListener('visibilitychange',()=>{if(document.hidden)left()});
 let drag=null,thumb=null;
-function turn(dx,dy,rate){
+const hover=createHoverLook(canvas,
+ ()=>state==='play'&&!rescue.active&&(in404()||watch<0&&!duct),
+ (dx,dy,gain)=>turn(dx,dy*.68,.004,gain));
+function turn(dx,dy,rate,gain=Number($('sensitivity').value)){
  if(state!=='play'||rescue.active)return;
- const f=Number($('sensitivity').value)*rate;
+ const f=gain*rate;
  p.yaw+=dx*f;p.pitch=clamp(p.pitch-dy*f,-1.24,1.24);
 }
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas)turn(e.movementX,e.movementY,.00242)});
@@ -1666,6 +1671,7 @@ function frame(now){
  }else if((state==='menu'||ui)&&frameDuration<49)return;
  lastFrame=now;const dt=clamp(frameDuration*.001,.0001,.1);
  time+=dt;
+ if(state==='play')hover.step(dt);
  if(in404())return roomFrame(dt);
  if(state==='arena')return arena.frame(dt);
  if(state==='coop')return coop.frame(dt);

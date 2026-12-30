@@ -123,7 +123,7 @@ function createCoop({T,renderer,sound,home,muted,flash,scene,level,gear,actor,ca
    down.clear();remote=null;
    input.forEach((v,i)=>{
      v.step=v.side=0;v.fast=false;v.fired=false;
-     sticks[i]={x:0,y:0};drag[i]={};
+     sticks[i]={x:0,y:0};drag[i]={};views[i].hover.reset();
      views[i].pad.firstElementChild.style.transform='';
      views[i].run.classList.remove('lit')
    })
@@ -147,8 +147,8 @@ function createCoop({T,renderer,sound,home,muted,flash,scene,level,gear,actor,ca
    find('Intro').textContent=paused?'Оба игрока в безопасности.':local?'Жёлтые метки на плане указывают на предохранители. Соберите все три и выйдите через южную дверь.':('Ты играешь за игрока '+(own()+1)+'. Соберите три предохранителя и вернитесь к южной двери.');
    find('Controls').innerHTML=touch()?
     '<div>Джойстик отвечает за движение. Проведи пальцем по экрану, чтобы осмотреться. Бегун включает бег, молния запускает вспышку.</div>':
-    local?'<div><b>01</b> W S — ходьба, A D — поворот, Q E — шаг вбок, левый Shift — бег, пробел — вспышка</div><div><b>02</b> ↑ ↓ — ходьба, ← → — поворот, правый Shift — бег, Enter — вспышка</div>':
-    '<div>W A S D — движение, удерживай кнопку мыши или ← → для поворота. Shift — бег, пробел — вспышка.</div>';
+    local?'<div>Для обзора веди мышью по своей половине экрана.</div><div><b>01</b> W S — ходьба, A D — поворот, Q E — шаг вбок, левый Shift — бег, пробел — вспышка</div><div><b>02</b> ↑ ↓ — ходьба, ← → — поворот, правый Shift — бег, Enter — вспышка</div>':
+    '<div>W A S D — движение, веди мышью или нажимай ← → для поворота. Shift — бег, пробел — вспышка.</div>';
    const start=find('Start');
    start.disabled=role==='guest';
    start.textContent=start.disabled?'Ждём ведущего…':paused?'Продолжить':'Начать побег'
@@ -474,6 +474,7 @@ function createCoop({T,renderer,sound,home,muted,flash,scene,level,gear,actor,ca
    if(sim.fuses===7&&sim.people.every(v=>!v.down&&distance(v,exit)<2.66))sim.outcome=1
  }
  function localControls(d,i){
+   views[i].hover.step(d);
    const v=input[i],s=sticks[i],second=role==='local'&&i===1;
    const axis=(a,b)=>+down.has(a)-down.has(b);
    const heading=role==='local'&&!second?axis('KeyD','KeyA'):axis('ArrowRight','ArrowLeft');
@@ -647,6 +648,10 @@ function createCoop({T,renderer,sound,home,muted,flash,scene,level,gear,actor,ca
  // and the two action buttons can all capture different pointers at once.
  for(let i=0;i<2;i++){
    const v=views[i];
+   v.hover=createHoverLook(v.host,()=>stage==='play'&&(role==='local'||i===own()),(dx,dy,gain)=>{
+     input[i].yaw=angle(input[i].yaw+dx*.004*gain);
+     input[i].pitch=clamp(input[i].pitch-dy*.00272*gain,-1,1)
+   });
    v.host.addEventListener('pointerdown',e=>{
      if(e.target.closest('button,.duoPad')||stage!=='play')return;
      if(e.button===2){input[i].fired=true;return}
