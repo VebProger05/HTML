@@ -1,30 +1,38 @@
 'use strict';
-// The cursor stays available for HUD buttons. Drag and touch have their own
-// handlers, and locked mouse movement comes from the browser's relative input.
-window.createHoverLook=function(area,playing,rotate){
+// Free cursor: a horizontal sweep through the play area turns the character.
+// The rows of buttons and the path to them must not move the player's aim.
+window.createHoverLook=function(area,playing,turn){
  const sensitivity=document.getElementById('sensitivity');
  const controls='button, a, input, select, textarea, .joy13, #use13, .duoPad, #h13walk';
- let x=null,y=null,edge=0,delay=0;
- function reset(){x=y=null;edge=delay=0}
- function active(){return !document.pointerLockElement&&!document.hidden&&playing()}
+ let bounds,viewW,viewH,x,y,last,dir=0,travel=0,rise=0,turning=false;
+ function stop(){dir=travel=rise=0;turning=false}
+ function reset(){stop();x=null;bounds=null}
  function sample(e){
    if(e.pointerType!=='mouse')return;
-   if(e.buttons||e.altKey||!active()||e.target.closest(controls))return reset();
-   const dx=x===null?0:e.clientX-x,dy=y===null?0:e.clientY-y;
-   x=e.clientX;y=e.clientY;
-   if(dx||dy)rotate(dx,dy,Number(sensitivity.value));
-   // Continue the turn at the very side of a window, away from the controls.
-   const side=y>innerHeight*.2&&y<innerHeight*.8?(x<=10?-1:x>=innerWidth-11?1:0):0;
-   if(side!==edge){edge=side;delay=.14}
+   if(e.buttons||e.altKey||document.pointerLockElement||document.hidden||!playing()||e.target.closest(controls))return reset();
+   if(!bounds||viewW!==innerWidth||viewH!==innerHeight){
+     bounds=area.getBoundingClientRect();viewW=innerWidth;viewH=innerHeight;x=null
+   }
+   const row=(e.clientY-bounds.top)/bounds.height;
+   if(row<.28||row>.56){stop();x=null;return}
+   const dx=x==null?0:e.clientX-x,dy=x==null?0:e.clientY-y;
+   if(x==null||e.timeStamp-last>120||dx&&Math.sign(dx)!==dir)stop();
+   x=e.clientX;y=e.clientY;last=e.timeStamp;
+   if(!dx){if(dy)stop();return}
+   dir=Math.sign(dx);
+   // Discard diagonals before applying a turn, even on a wide display.
+   const slope=Math.min(.22,.36*bounds.height/bounds.width);
+   if(Math.abs(dy)>1+Math.abs(dx)*slope)return stop();
+   travel+=dx;rise+=dy;
+   if(Math.abs(rise)>Math.max(1,Math.abs(travel)*slope))return stop();
+   if(!turning&&Math.abs(travel)<8)return;
+   const delta=turning?dx:travel;
+   turning=true;
+   if(Math.abs(travel)>=20)travel=rise=0;
+   turn(delta*.0032*Number(sensitivity.value))
  }
  area.addEventListener('pointerenter',sample);
  area.addEventListener('pointermove',sample);
  for(const event of ['pointerleave','pointercancel','pointerdown','lostpointercapture'])area.addEventListener(event,reset);
- function step(dt){
-   if(!edge)return;
-   if(!active())return reset();
-   delay-=dt;
-   if(delay<0)rotate(edge*dt*610*Math.min(1,-delay/.12),0,Number(sensitivity.value))
- }
- return {step,reset}
+ return {reset}
 };

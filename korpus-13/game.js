@@ -1442,7 +1442,7 @@ function begin(){
  newNight();resetInput();gearUI();sound.start();sound.pause(false);sound.effect('start');
  $('menu').hidden=$('panel').hidden=true;$('hud').hidden=$('top').hidden=$('plan').hidden=$('stop').hidden=false;
  $('lamp').classList.add('on');$('hurt').style.opacity=0;
- alertText(N.bonus7?'Твой первый будильник теперь хохочет! Брось его, чтобы отвлечь смотрителя на 7 секунд.':exam()?'Один удар — отчисление. Ищи предохранители на первом этаже.':hunts()?(touch?'Поймай троих. Беги сколько хочешь. Рывок даёт дополнительное ускорение.':'Поймай троих за три минуты. Q — оглушить криком, G — рывок.'):survival()?'Продержись до 06:00. За минуту пройдёт час.':nightmare()?'Два преследователя. Ты один. Ищи припасы и выход.':touch?'Для бега нажми «БЕГ». Щит зовёт Латифова. В рюкзаке есть аптечка.':'Нажимай кнопки на экране. Веди мышью для обзора. Alt — двигать только курсор. L — скрыть или вернуть курсор.',5.7);
+ alertText(N.bonus7?'Твой первый будильник теперь хохочет! Брось его, чтобы отвлечь смотрителя на 7 секунд.':exam()?'Один удар — отчисление. Ищи предохранители на первом этаже.':hunts()?(touch?'Поймай троих. Беги сколько хочешь. Рывок даёт дополнительное ускорение.':'Поймай троих за три минуты. Q — оглушить криком, G — рывок.'):survival()?'Продержись до 06:00. За минуту пройдёт час.':nightmare()?'Два преследователя. Ты один. Ищи припасы и выход.':touch?'Для бега нажми «БЕГ». Щит зовёт Латифова. В рюкзаке есть аптечка.':'Для поворота веди мышью влево или вправо по середине экрана.',5.7);
  lastFrame=performance.now();
 }
 function end(won,secret=false){
@@ -1519,7 +1519,7 @@ let mouseLook=false;
 function toggleLook(){
  if(document.pointerLockElement===canvas){mouseLook=false;document.exitPointerLock();return}
  if(touch||document.pointerLockElement)return;
- const fallback=()=>alertText('Для обзора просто веди мышью по экрану.',2.5);
+ const fallback=()=>alertText('Для поворота проведи мышью по горизонтали в центре экрана.',2.5);
  if(!canvas.requestPointerLock)return fallback();
  drag=null;
  try{canvas.requestPointerLock()?.catch(fallback)}catch{fallback()}
@@ -1588,10 +1588,10 @@ window.addEventListener('blur',left);document.addEventListener('visibilitychange
 let drag=null,thumb=null;
 const hover=createHoverLook(canvas,
  ()=>state==='play'&&!rescue.active&&(in404()||watch<0&&!duct),
- (dx,dy,gain)=>turn(dx,dy*.68,.004,gain));
-function turn(dx,dy,rate,gain=Number($('sensitivity').value)){
+ angle=>{p.yaw+=angle});
+function turn(dx,dy,rate){
  if(state!=='play'||rescue.active)return;
- const f=gain*rate;
+ const f=Number($('sensitivity').value)*rate;
  p.yaw+=dx*f;p.pitch=clamp(p.pitch-dy*f,-1.24,1.24);
 }
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas)turn(e.movementX,e.movementY,.00242)});
@@ -1671,7 +1671,6 @@ function frame(now){
  }else if((state==='menu'||ui)&&frameDuration<49)return;
  lastFrame=now;const dt=clamp(frameDuration*.001,.0001,.1);
  time+=dt;
- if(state==='play')hover.step(dt);
  if(in404())return roomFrame(dt);
  if(state==='arena')return arena.frame(dt);
  if(state==='coop')return coop.frame(dt);
