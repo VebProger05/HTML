@@ -118,14 +118,14 @@ function createRescue(T,scene,cam,valid,clear,nav,sound,actor){
  let waiting=false,station,waitTime=0;
  function stopChat(){conversation.close();normalLens()}
  function available(){return waiting&&!shot&&!exitTrail&&root.visible}
- function startChat(onReturn,muted){
+ function startChat(onReturn,muted,guide){
    if(!available())return;
    let dir=escort?root.rotation.y:station.a+PI;
    const o=root.position;for(const offset of [0,.45,-.45,.9,-.9,1.35,-1.35,1.8,-1.8,2.4,-2.4,PI]){
      const a=dir+offset,c={x:o.x+sin(a)*2.7,z:o.z+cos(a)*2.7};
      if(clear(o,c,.18)&&valid(c.x,c.z,.16)){dir=a;break}
    }
-   conversation.open(onReturn,muted,dir);
+   conversation.open(onReturn,muted,dir,guide);
  }
  function lookAtPlayer(t,dt,player){
    waitTime+=dt;

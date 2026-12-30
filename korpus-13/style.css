@@ -191,6 +191,7 @@ h1{margin:.06em 0 .19em;text-shadow:0 4px 20px #0005}
 .touch #assist{min-width:154px;font-size:14px;gap:6px;bottom:max(24px,env(safe-area-inset-bottom));right:50%;transform:translateX(50%);height:44px;padding:0 10px}
 .touch #assist:active:not(:disabled){transform:translateX(50%) scale(.965)}
 .touch #assist svg{width:20px;height:20px}
+.touch #assist,.touch #talk{transition-property:background,color}
 .touch #touch #sprint{width:60px;height:60px}
 body.cutaway #hud>:not(#cut),body.cutaway #top>:not(#stop),body.grabbed #hud>:not(#assist){display:none!important}
 #cut{position:absolute;inset:0;pointer-events:none;border-top:5vh solid #020506;border-bottom:5vh solid #020506}
@@ -322,3 +323,76 @@ html.k13-mobile :is(#panel,#fcSheet,#duoSheets,.dim13,#haha404,#lk13 .sh,#top bu
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important
 }
 html.k13-mobile #panel{background:#030708cd}
+
+/* The desktop controls stay clickable while the player looks around by dragging. */
+body.touch #defence #actionKey,body.hunt6 #actionKey{display:none}
+body:not(.touch) #defence{bottom:max(3.2vh,17px);gap:7px;pointer-events:none}
+body:not(.touch) #defence button{
+ pointer-events:auto;min-height:46px;justify-content:center;padding:0 11px;gap:7px;
+ background:#081114cc;border:1px solid #b2c5c773;border-radius:5px;
+ color:#edece3;font:15px/1.1 Oswald,sans-serif;letter-spacing:.025em;text-transform:uppercase
+}
+body:not(.touch) #defence button.active{background:#153e3ce8;border-color:#98eed9;color:#afffec}
+body:not(.touch) #defence button:hover,body:not(.touch) #runKey:hover{border-color:#fce4c3;background:#384540e8}
+body:not(.touch) #assist:not(.rest):hover{filter:brightness(1.24)}
+body:not(.touch) #defence #actionKey.ready{background:#aa4b21;border-color:#ffbb89;color:#ffefd5}
+body:not(.touch) #hud #hint:enabled{pointer-events:auto;cursor:pointer;border:1px solid #edcb9277;border-radius:5px}
+body:not(.touch) #hud #hint:enabled:hover{background:#6b3b1fee}
+#hint:active{transform:translate(-50%,-50%)}
+#hint:disabled{cursor:default}
+@media(max-width:1130px){
+ body:not(.touch) #defence button{padding:0 7px;gap:5px;font-size:14px}
+}
+@media(max-width:1040px){
+ body:not(.touch) #defence span{display:none}
+ body:not(.touch) #defence button{padding:0 6px}
+}
+@media(max-width:745px){
+ body:not(.touch):not(.nohero6) #runKey{right:var(--edge);bottom:75px}
+ body:not(.touch) #talk{right:calc(var(--edge) + 120px)}
+}
+@media(max-width:540px){
+ body:not(.touch) #defence{bottom:calc(max(3.2vh,17px) + 55px);gap:4px}
+ body:not(.touch) #defence button{min-height:40px;gap:3px}
+ body:not(.touch) #defence svg{display:none}
+ body:not(.touch):not(.nohero6) #runKey{left:var(--edge);right:auto;bottom:max(3.2vh,17px)}
+ body:not(.touch) #talk{bottom:calc(max(3.2vh,17px) + 106px);right:var(--edge)}
+}
+
+/* Latifov's compass and route */
+#fuseGuide{
+ position:absolute;top:var(--top);left:50%;transform:translateX(-50%);
+ display:flex;pointer-events:auto;align-items:center;gap:9px;padding:6px 14px 7px 9px;
+ color:#edfff8;background:#071716e3;border:1px solid #8dedd383;border-radius:5px;
+ white-space:nowrap;text-shadow:0 1px 4px #000;font:16px/1.35 Oswald,sans-serif
+}
+#fuseGuide:hover,#guideSwitch:hover{background:#17433e}
+#fuseGuide small{display:block;font:bold 11px/1.35 monospace;letter-spacing:.08em;color:#90e9cd}
+#fuseGuide strong{font-weight:400}
+#guideArrow{width:32px;height:32px;fill:#83f5d4;stroke:#c4ffe8;stroke-width:1.2}
+#guidePin{
+ position:absolute;pointer-events:none;transform:translate(-50%,-50%) rotate(45deg);
+ width:15px;height:15px;border:2px solid #fcffd9;background:#e99e24;box-shadow:0 0 0 2px #331704,0 0 14px #ff9b19
+}
+#guideDetails{font:14px/1.4 Arial;color:#abe5d4;margin:0 0 9px}
+#guideGo,#guideSwitch{
+ display:block;width:100%;padding:9px 12px;margin:0 0 10px;text-align:center;border-radius:4px;
+ color:#b6f6de;font:16px/1.36 Oswald;border:1px solid #87ddc3;background:#163632
+}
+#guideGo{color:#0d2822;background:#a1f2d7}
+#guideGo:hover{background:#d0ffef}
+#dialogContent:has(#guideGo:not([hidden])) #speech{margin-bottom:8px}
+#mapPanel:has(#guideSwitch:not([hidden])) h2{margin-bottom:10px}
+@media(max-width:850px),(max-height:520px){
+ #fuseGuide{font-size:14px;padding:4px 8px;gap:6px}
+ #fuseGuide small{font-size:10px}
+ #guideArrow{width:25px;height:25px}
+}
+@media(max-width:780px){
+ #fuseGuide{top:calc(var(--top) + 83px);font-size:14px}
+ .touch #hud:has(#fuseGuide:not([hidden])) #notice{top:max(26%,175px)}
+}
+@media(max-width:780px) and (max-height:520px){
+ #fuseGuide{top:calc(var(--top) + 41px);left:auto;right:12px;transform:none}
+ .touch #hud:has(#fuseGuide:not([hidden])) #notice{top:32%;max-width:55vw}
+}

@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#080c0d"><title>Корпус 13 — Ночная смена</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23090e10'/%3E%3Ctext x='7' y='51' fill='%23f54d36' font-size='50' font-family='sans-serif' font-weight='bold'%3E13%3C/text%3E%3C/svg%3E">
 <link rel="preload" as="font" href="vendor/oswald.woff" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="night.css?v=14"><link rel="stylesheet" href="arena.css?v=14"><link rel="stylesheet" href="coop.css?v=14"><link rel="stylesheet" href="seven.css?v=16"><link rel="stylesheet" href="haha.css?v=14"><link rel="stylesheet" href="activities13.css?v=14"><link rel="stylesheet" href="link13.css?v=14"><link rel="stylesheet" href="hero13.css?v=14"><link rel="stylesheet" href="case13.css?v=16"></head>
+<link rel="stylesheet" href="style.css?v=17"><link rel="stylesheet" href="night.css?v=14"><link rel="stylesheet" href="arena.css?v=14"><link rel="stylesheet" href="coop.css?v=14"><link rel="stylesheet" href="seven.css?v=17"><link rel="stylesheet" href="haha.css?v=14"><link rel="stylesheet" href="activities13.css?v=14"><link rel="stylesheet" href="link13.css?v=14"><link rel="stylesheet" href="hero13.css?v=14"><link rel="stylesheet" href="case13.css?v=17"></head>
 <body>
 <canvas id="world"></canvas><div id="shade"></div><div id="hurt"></div><div id="strips" hidden></div>
 <div id="load"><div><b>КОРПУС <em>13</em></b><p id="loadText">Открываем корпус…</p></div></div>
@@ -47,17 +47,22 @@
 <div id="featured7"><button id="hard7"><small>01 / ЭКСТРИМ</small>Без пересдачи</button><button id="fun7"><small>02 / ПЕРЕМЕНА</small>Комната 404</button></div><div class="minor6"><button id="modes">Сложность <span id="modeLabel">Обычная</span></button><button id="guide">Как играть</button><button id="prefs">Настройки</button></div>
 </div>
 </div>
-<footer><span><b></b> НОЧНАЯ СМЕНА &nbsp; / &nbsp; V.16</span><span id="stamp">00:13:00</span></footer>
+<footer><span><b></b> НОЧНАЯ СМЕНА &nbsp; / &nbsp; V.17</span><span id="stamp">00:13:00</span></footer>
 </section>
 <section id="hud" hidden>
 <div id="examHUD" hidden><b id="clock7">06:06</b><small id="alarm7"></small></div>
 <div id="clubHUD" hidden><button id="plus13">Ещё 10</button><button id="exit7">Выйти</button><button id="list7">Зачётка <b>0 / 5</b></button></div>
 <div class="objective"><div id="zone"></div><div id="goal"></div></div>
 <div id="inventory"><span id="vitals"><span id="heart6">+</span> <b>100</b></span><span id="loot6"></span><span id="noteCount"><svg><use href="#book"/></svg> <b>0/3</b></span><span id="bagState" hidden><svg><use href="#pack"/></svg> 1</span><span id="keyState" hidden><svg><use href="#key"/></svg> Б</span></div>
+<button id="fuseGuide" hidden title="Открыть маршрут Латифова на плане">
+<svg viewBox="0 0 32 32" id="guideArrow" aria-hidden="true"><path d="M16 3 27 27 16 22 5 27Z"/></svg>
+<span><small>ЛАТИФОВ · <span id="guideMeters"></span></small><strong id="guideRoom"></strong></span></button>
+<div id="guidePin" hidden></div>
 <div id="defence">
-<button id="burst" title="Вспышка (Q)" aria-label="Вспышка"><kbd>Q</kbd><svg><use href="#bolt"/></svg><span>Вспышка</span><b>2</b></button>
+<button id="burst" aria-keyshortcuts="Q" title="Вспышка (Q)" aria-label="Вспышка"><kbd>Q</kbd><svg><use href="#bolt"/></svg><span>Вспышка</span><b>2</b></button>
+<button id="actionKey" title="Действие (E)" aria-keyshortcuts="E" aria-label="Действие"><kbd>E</kbd><svg><use href="#hand"/></svg><span>Действие</span></button>
 <button id="lure" title="Бросить будильник (G)" aria-label="Бросить будильник"><kbd>G</kbd><svg><use href="#clock"/></svg><span>Будильник</span><b>2</b></button>
-<button id="quietStep" title="Красться (C)" aria-label="Красться"><kbd>C</kbd><svg><use href="#quiet"/></svg><span>Красться</span></button>
+<button id="quietStep" aria-keyshortcuts="C" aria-pressed="false" title="Красться (C)" aria-label="Красться"><kbd>C</kbd><svg><use href="#quiet"/></svg><span>Красться</span></button>
 </div>
 <button id="assist" aria-label="ЛАТИФОВ ПОМОГИ" aria-keyshortcuts="H" title="Позвать Латифова (H)"><kbd>H</kbd><svg><use href="#rescueMark"/></svg><span>ЛАТИФОВ ПОМОГИ</span></button>
 <button id="talk" hidden aria-keyshortcuts="H"><kbd>H</kbd><svg><use href="#talkSymbol"/></svg><span>ПОЗДОРОВАТЬСЯ</span></button>
@@ -68,7 +73,7 @@
 <div class="fighter foe"><span>Смотритель</span><i><b id="vbar"></b></i></div>
 </div><button id="help6" hidden></button><div id="rescueTime"></div></div>
 <div id="watch6" hidden><span></span><button aria-label="Следующая камера">Следующая · Q</button><button>Выйти · E</button></div>
-<div id="duct6" hidden><div></div><b>Вентиляция</b></div><div id="daze"></div><div id="whiteout"></div><div id="reticle"></div><div id="hint"></div><div id="notice"></div>
+<div id="duct6" hidden><div></div><b>Вентиляция</b></div><div id="daze"></div><div id="whiteout"></div><div id="reticle"></div><button id="hint" type="button" tabindex="-1" disabled></button><div id="notice"></div>
 <div id="touch"><div id="stick"><div></div></div><button id="sprint" aria-pressed="false" aria-label="Бег"><svg><use href="#run"/></svg><span>БЕГ</span></button><button id="lamp" aria-label="Фонарь"><svg><use href="#torch"/></svg></button><button id="use" aria-label="Действие"><svg><use href="#hand"/></svg></button></div>
 </section>
 <section id="conversation" role="dialog" aria-modal="true" aria-labelledby="dialogName" hidden>
@@ -77,6 +82,7 @@
 <div class="talkHeader"><span class="eyebrow"><i></i> СОЮЗНИК</span><button id="voiceButton" hidden aria-label="Звук"><svg><use href="#sound"/></svg></button><button id="replay" hidden aria-label="Повторить реплику" title="Повторить реплику"><svg><use href="#redo"/></svg></button></div>
 <h2 id="dialogName">Латифов</h2>
 <p id="question"></p><p id="speech" aria-live="polite"></p>
+<div id="guideDetails" hidden></div><button id="guideGo" hidden></button>
 <div id="replies"></div><button id="leave">Закончить разговор</button>
 </div></section>
 <section id="panel" hidden>
@@ -102,16 +108,16 @@
 <p><strong>Комната 404.</strong> За спиной на старте сюжета, между мониторами и главным выходом, есть оранжевая дверь. Внутри время замирает. Пять зачётов дают особый будильник в следующих сюжетных забегах. Открыть комнату можно и из меню.</p>
 <p><strong>Без пересдачи.</strong> Беги до укрытия, а перед звонком перейди на тихий шаг. Защити себя шокером или огнетушителем. Не задерживайся в шкафу дольше четырёх секунд. Собери все шесть предметов и отправь сигнал с крыши.</p>
 <p><strong>Бег без ограничения.</strong> Удерживай Shift или нажми R один раз. На телефоне включи «БЕГ» и двигай джойстик. Повторное нажатие вернёт шаг. Топот слышен из соседней аудитории.</p>
-<p><strong>ЛАТИФОВ ПОМОГИ.</strong> Нажми H или кнопку со щитом, даже если смотритель уже схватил тебя. На время поединка смотритель вырастет, заблокирует первый удар и ответит рывком. Следи за полосками сил. Бой длится 20 секунд. Нажми Q или кнопку поддержки, когда Латифов попросит. Одна удачная вспышка гарантирует победу, две открывают «Гнев горца». Во время боя у камеры отдельный запас. Без тебя Латифов может проиграть. После победы у тебя 30 секунд на побег. После удара нажми H ещё раз или коснись кнопки «Поздороваться». Латифов подскажет, как выбраться. Во время разговора отсчёт останавливается. Когда смотритель встанет, Латифова можно позвать снова.</p>
+<p><strong>ЛАТИФОВ ПОМОГИ.</strong> Нажми H или кнопку со щитом, даже если смотритель уже схватил тебя. На время поединка смотритель вырастет, заблокирует первый удар и ответит рывком. Следи за полосками сил. Бой длится 20 секунд. Нажми Q или кнопку поддержки, когда Латифов попросит. Одна удачная вспышка гарантирует победу, две открывают «Гнев горца». Во время боя у камеры отдельный запас. Без тебя Латифов может проиграть. После победы у тебя 30 секунд на побег. После удара нажми H ещё раз или коснись кнопки «Поздороваться». После победы стрелка Латифова ведёт к ближайшему предохранителю. Нажми на стрелку, чтобы увидеть путь на плане или скрыть его. В разговоре выбери «Где предохранители?», чтобы снова включить подсказки. Во время разговора отсчёт останавливается. Когда смотритель встанет, Латифова можно позвать снова.</p>
 <p><strong>Тайна Латифова.</strong> На каждом этаже к югу есть лестницы. Ищи плёнку в подвале, вымпел на втором этаже и тетрадь на третьем. С ними включи передатчик на крыше. После боя позови Латифова с собой через диалог.</p>
-<p><strong>Инвентарь · I.</strong> Нажми на рюкзак вверху. В нём аптечки (1), огнетушитель (2), шокер (3) и доски. Доски ставятся в дверном проёме клавишей E. Можешь выбросить лишнее. Батарейки, ключи и записи в карманах.</p>
+<p><strong>Инвентарь · I.</strong> Нажми на рюкзак вверху. В нём аптечки (1), огнетушитель (2), шокер (3) и доски. В дверном проёме нажми E или «Действие», чтобы поставить доски. Можешь выбросить лишнее. Батарейки, ключи и записи в карманах.</p>
 <p><strong>Погоня.</strong> Следи за потолком и не доверяй голосу из темноты. Смотритель запоминает укрытия. Уходи через вентиляцию, наблюдай за этажом с мониторов в южном холле. Игра сохраняется при переходах. Для ручного сохранения открой паузу.</p>
 <p><strong>Главный выход.</strong> Найди по одному предохранителю в библиотеке, лаборатории и деканате. Подойди к двери под красной вывеской в южном холле.</p>
 <p><strong>Запасной выход.</strong> В трёх записях дежурного есть код сейфа. Сверяйся с планом этажа, чтобы отыскать ключ и выбраться другим путём.</p>
 <p><strong>Вспышка.</strong> Поймай смотрителя в прицел с расстояния до 9 метров. Когда прицел станет голубым, ослепи его и беги.</p>
 <p><strong>Будильник.</strong> Брось его вдоль коридора и сверни за угол. Смотритель пойдёт на звон, но снова бросится в погоню, если увидит тебя.</p>
 <p><strong>Рюкзак</strong> из лектория спасает при одном захвате. На скамьях есть ящики с припасами. В темноте выключай фонарь, крадись и прячься в шкафах, когда смотритель отвернулся.</p>
-<dl id="keys"><dt>W A S D</dt><dd>Движение</dd><dt>Мышь</dt><dd>Осмотр</dd><dt>Shift / R</dt><dd>Бег / постоянный бег</dd><dt>H</dt><dd>Позвать Латифова / поговорить</dd><dt>C</dt><dd>Красться</dd><dt>E</dt><dd>Действие</dd><dt>F</dt><dd>Фонарь</dd><dt>Q / ЛКМ</dt><dd>Вспышка</dd><dt>G / ПКМ</dt><dd>Бросить будильник</dd><dt>M</dt><dd>План и записи</dd><dt>Esc</dt><dd>Пауза</dd></dl>
+<dl id="keys"><dt>W A S D</dt><dd>Движение</dd><dt>Мышь</dt><dd>Нажимай кнопки на экране. Для обзора зажми левую кнопку и веди мышью.</dd><dt>L</dt><dd>Переключить обзор мышью и свободный курсор</dd><dt>Shift / R</dt><dd>Бег / постоянный бег</dd><dt>H</dt><dd>Позвать Латифова / поговорить</dd><dt>C</dt><dd>Красться</dd><dt>E</dt><dd>Действие</dd><dt>F</dt><dd>Фонарь</dd><dt>Q / ЛКМ</dt><dd>Вспышка</dd><dt>G / ПКМ</dt><dd>Бросить будильник</dd><dt>M</dt><dd>План и записи</dd><dt>Esc</dt><dd>Пауза</dd></dl>
 <p class="mobile">Слева двигай джойстик, справа веди пальцем для осмотра. Рука — взаимодействие, молния — вспышка, часы — приманка. Кнопки бега и тихого шага переключают режим движения.</p>
 <button class="action back">Понятно <svg><use href="#next"/></svg></button></div>
 <div id="modePanel" hidden><h2>Сложность</h2>
@@ -137,7 +143,7 @@
 <button id="apply" class="action" disabled>Применить</button><button id="resetFace">Исходный облик</button></div>
 <div id="checklist7" hidden><div class="eyebrow"><i></i> Кафедра хахашек</div><h2>Зачётка 404</h2><p id="progress7"></p><div id="tasks7"></div><p id="prize7"></p><button class="back action">В комнату</button></div>
 <div id="paused" hidden><h2>Пауза</h2><div class="buttons"><button id="resume" class="action">Продолжить <svg><use href="#next"/></svg></button><button id="save6">Сохранить игру</button><button id="how">Как играть</button><button id="configure">Настройки</button><button id="again">Начать заново</button><button class="home">В главное меню</button></div></div>
-<div id="mapPanel" hidden><h2 id="mapTitle">План этажа</h2><canvas id="map" width="960" height="824"></canvas>
+<div id="mapPanel" hidden><h2 id="mapTitle">План этажа</h2><button hidden id="guideSwitch"></button><canvas id="map" width="960" height="824"></canvas>
 <div class="legend"><span>Ты</span><span>Предохранитель</span><span>Шкаф</span><span>Выход</span><span>Припасы</span><span>Запись</span></div><p id="mapKey"></p><div id="memory"></div><div id="pageList"></div>
 <button class="action back">Вернуться в игру <svg><use href="#next"/></svg></button></div>
 <div id="result" hidden><div class="eyebrow" id="ending"></div><h2 id="headline"></h2><p id="epilogue"></p><p id="score"></p><div class="buttons"><button id="retry" class="action">Сыграть ещё</button><button id="edit7" hidden>Изменить билет</button><button class="home">В главное меню</button></div></div>
@@ -145,5 +151,5 @@
 <script src="vendor/three.min.js"></script>
 <script src="performance.js?v=14"></script>
 <script src="surfaces.js?v=14"></script><script src="portrait.js"></script><script src="stalker.js?v=14"></script><script src="sounds.js?v=14"></script>
-<script src="campus.js?v=14"></script><script src="gear.js?v=14"></script><script src="optics.js?v=14"></script><script src="latifov-face.js?v=14"></script><script src="dialogue.js?v=14"></script><script src="latifov.js?v=14"></script><script src="duel-fx.js?v=14"></script><script src="duel.js?v=14"></script><script src="rescue.js?v=14"></script><script src="expansion.js?v=14"></script><script src="floors.js?v=14"></script><script src="arena.js?v=14"></script><script src="coop.js?v=14"></script><script src="room404.js?v=14"></script><script src="haha.js?v=14"></script><script src="furniture13.js?v=14"></script><script src="enemies13.js?v=14"></script><script src="building13.js?v=14"></script><script src="riddles13.js?v=14"></script><script src="jokes13.js?v=14"></script><script src="link13.js?v=16"></script><script src="hero13.js?v=14"></script><script src="case13.js?v=16"></script><script src="college13.js?v=16"></script><script src="game.js?v=16"></script>
+<script src="campus.js?v=14"></script><script src="gear.js?v=14"></script><script src="optics.js?v=14"></script><script src="latifov-face.js?v=14"></script><script src="dialogue.js?v=17"></script><script src="latifov.js?v=14"></script><script src="duel-fx.js?v=14"></script><script src="duel.js?v=14"></script><script src="rescue.js?v=17"></script><script src="expansion.js?v=14"></script><script src="floors.js?v=14"></script><script src="arena.js?v=14"></script><script src="coop.js?v=14"></script><script src="room404.js?v=14"></script><script src="haha.js?v=14"></script><script src="furniture13.js?v=14"></script><script src="enemies13.js?v=14"></script><script src="building13.js?v=14"></script><script src="riddles13.js?v=14"></script><script src="jokes13.js?v=14"></script><script src="link13.js?v=16"></script><script src="hero13.js?v=14"></script><script src="case13.js?v=17"></script><script src="college13.js?v=17"></script><script src="game.js?v=17"></script>
 </body></html>

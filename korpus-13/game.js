@@ -98,7 +98,7 @@ function spare(pick){
  }
 }
 function setCrouch(enabled){
- crouch=enabled;$('quietStep').classList.toggle('active',enabled);
+ crouch=enabled;$('quietStep').classList.toggle('active',enabled);$('quietStep').setAttribute('aria-pressed',String(enabled));
  if(enabled){runTouch=false;showSprint(false)}
 }
 function showSprint(on){
@@ -121,7 +121,7 @@ function chat(){
  rescue.startChat(()=>{
     rescue.stopChat();$('hud').hidden=false;if($('strips').hidden!==!hidden)$('strips').hidden=!hidden;
     resume();if(rescue.following!==escortBefore)alertText(rescue.following?'Латифов идёт с тобой.':'Латифов останется здесь.',3)
- },muted);
+ },muted,askGuide);
 }
 function assist(){
  if(in404())return;
@@ -282,9 +282,9 @@ function valid(x,z,r){
  for(const v of level.solids)if(x>v.x1-r&&x<v.x2+r&&z>v.z1-r&&z<v.z2+r)return false;
  return true;
 }
-function clear(a,b,r=0,eye=true){
+function clear(a,b,r=0,eye=true,solids=level.solids){
  const dx=b.x-a.x,dz=b.z-a.z;
- for(const v of level.solids){
+ for(const v of solids){
   if(eye&&!v.high)continue;
   const x1=v.x1-r,x2=v.x2+r,z1=v.z1-r,z2=v.z2+r;
   if(max(a.x,b.x)<x1||min(a.x,b.x)>x2||max(a.z,b.z)<z1||min(a.z,b.z)>z2)continue;
@@ -328,8 +328,137 @@ function paths(){
   if(!clear(from,arr.at(-1),.28,false))arr.push(N[a]);
   return arr.reverse();
  }
- return {path,point,N};
+ return {path,point,N,width:W};
 }
+// Latifov's directions. Fuses sit on solid desks, so seed the walking grid
+// with places where the player can actually reach an item, not the desks.
+let guideField=null,guideStep=null;
+const guidePoint=new T.Vector3();
+const halfX=v=>v.type==='door'?(v.axis==='x'?v.w*.5:.08):.606;
+const halfZ=v=>v.type==='door'?(v.axis==='z'?v.w*.5:.08):.305;
+const blocksWalk=v=>v.sealed||v.type==='desk'&&!v.tipped;
+function guideGoals(){
+ return floorId===1?campus.items.filter(v=>!v.got):points.filter(v=>v.type==='stairs'&&(floorId<1?v.to>floorId:v.to<floorId))
+}
+function guideName(v){
+ return v.type==='stairs'?(v.to>floorId?'Вверх':'Вниз')+' · '+fName(v.to):v.type==='door'?'Разбери баррикаду':zone(v.x,v.z)
+}
+function guideGrid(){
+ // A single reverse flood serves all subsequent positions, even after a detour.
+ const blocks=points.filter(blocksWalk),goals=guideGoals();
+ const extra=blocks.map(v=>({x1:v.x-halfX(v),x2:v.x+halfX(v),z1:v.z-halfZ(v),z2:v.z+halfZ(v)}));
+ const cells=nav.N,dirs=[1,-1,nav.width,-nav.width];
+ const next=new Int32Array(cells.length),ends=[],q=new Int32Array(cells.length);
+ let head=0,tail=0;
+ for(const n of cells)if(n){
+   if(extra.some(b=>n.x>b.x1-.29&&n.x<b.x2+.29&&n.z>b.z1-.29&&n.z<b.z2+.29)){next[n.i]=-1;continue}
+   for(const v of goals)if((n.x-v.x)**2+(n.z-v.z)**2<=3.24&&clear(n,v)){
+     next[n.i]=n.i;ends[n.i]=v;q[tail++]=n.i;break
+   }
+ }
+ function flood(){
+   while(head<tail){
+     const i=q[head++];
+     for(const d of dirs){
+       const j=i+d;
+       if(cells[j]&&!next[j]){next[j]=i;ends[j]=ends[i];q[tail++]=j}
+     }
+   }
+ }
+ flood();
+ // If every exit from a room is boarded up, lead to a removable barrier.
+ for(const door of blocks)if(door.sealed)for(const n of cells){
+   if(n&&!next[n.i]&&dist(n,door)<1.64&&clear(n,door)){
+     next[n.i]=n.i;ends[n.i]=door;q[tail++]=n.i
+   }
+ }
+ flood();
+ return {nav,blocks,count,next,ends,extra};
+}
+function guideRoute(){
+ if(!N.guide||!allowsHero()||count>=3||in404())return null;
+ const field=guideField;
+ if(!field||field.nav!==nav||field.count!==count||field.blocks.some(v=>!blocksWalk(v))||
+    points.some(v=>blocksWalk(v)&&!field.blocks.includes(v))){
+   guideField=guideGrid();guideStep=null
+ }
+ if(guideStep&&dist(guideStep.origin,p)<.21)return guideStep;
+ const {next,ends,extra}=guideField,cells=nav.N;
+ const open=v=>clear(p,v,.28,false)&&clear(p,v,.28,false,extra);
+ let i=nav.point(p);
+ if(!ends[i]){
+   // Feet may touch a wall or a newly placed board between two grid cells.
+   let best=1.25;
+   for(const n of cells)if(n&&ends[n.i]&&dist(p,n)<best&&clear(p,n,.19,false)&&clear(p,n,.19,false,extra)){i=n.i;best=dist(p,n)}
+ }
+ if(!ends[i])return null;
+ const goal=ends[i],line=[copy(p)];
+ while(next[i]!==i){line.push(cells[i]);i=next[i]}
+ line.push(cells[i],goal);
+ let turn=1;
+ for(let j=1;j<line.length-1&&j<=14;j++)if(open(line[j]))turn=j;
+ const close=dist(p,goal)<(goal.type==='stairs'?2.74:goal.type==='door'?2.14:2.31)&&clear(p,goal);
+ const ahead=close?goal:line[turn];
+ let meters=dist(p,ahead);
+ if(!close)for(let j=turn+1;j<line.length;j++)meters+=dist(line[j-1],line[j]);
+ return guideStep={origin:line[0],line,goal,ahead,meters,close}
+}
+function hideGuide(){
+ $('fuseGuide').hidden=$('guidePin').hidden=true
+}
+function showGuide(){
+ if(!N.guide||hidden||count>=3){
+   if(!$('fuseGuide').hidden)hideGuide();
+   return
+ }
+ const step=guideRoute();
+ if(!step)return hideGuide();
+ const {goal,ahead,meters,close}=step;
+ const angle=atan2(ahead.x-p.x,p.z-ahead.z)-p.yaw;
+ $('fuseGuide').hidden=false;
+ label($('guideRoom'),guideName(goal));
+ label($('guideMeters'),close?'рядом':round(meters)+' м');
+ $('guideArrow').style.transform='rotate('+angle+'rad)';
+ const pin=$('guidePin');
+ // Anchor the diamond above the actual fuse, never on the other side of a wall.
+ if(!goal.type&&dist(p,goal)<8&&clear(p,goal)){
+    cam.updateMatrixWorld();
+    const v=guidePoint.set(goal.x,2.04,goal.z).project(cam);
+    if(v.z<1&&v.z>0&&abs(v.x)<.93&&abs(v.y)<.84){
+      pin.style.left=(50+v.x*50)+'%';pin.style.top=(50-v.y*50)+'%';pin.hidden=false;return
+    }
+ }
+ pin.hidden=true
+}
+function askGuide(){
+ if(count===3)return {reply:survival()?'Все три у тебя, брат. Держись до шести утра!':'Все три у тебя, брат. Южный выход открыт!'};
+ N.guide=true;
+ const step=guideRoute();
+ return {reply:survival()?'Я отметил предохранители на плане. Смотри на стрелку и продержись до шести утра.':null,
+   route:'Первый этаж · '+campus.items.filter(v=>!v.got).map(v=>zone(v.x,v.z).replace(' · ',' ')).join(', '),
+   next:step?'Идти по стрелке · '+guideName(step.goal):'Идти по стрелке'}
+}
+function traceGuide(g){
+ const button=$('guideSwitch');
+ button.hidden=!allowsHero()||N.guide==null||count===3;
+ if(button.hidden)return;
+ button.setAttribute('aria-pressed',String(N.guide));
+ label(button,N.guide?'Скрыть маршрут Латифова':'Показать маршрут Латифова');
+ const step=guideRoute();if(!step)return;
+ const v=step.goal;
+ $('mapKey').textContent='Латифов → '+guideName(v)+'  ·  '+round(step.meters)+' м. '+$('mapKey').textContent;
+ g.save();g.lineJoin=g.lineCap='round';g.strokeStyle='#081718';g.lineWidth=.38;
+ g.beginPath();g.moveTo(p.x,p.z);
+ for(const a of step.line)g.lineTo(a.x,a.z);
+ g.stroke();g.strokeStyle='#79ffe3';g.lineWidth=.2;g.setLineDash([.38,.25]);g.stroke();
+ g.setLineDash([]);g.lineWidth=.16;g.beginPath();g.arc(v.x,v.z,1.07,0,2*PI);g.stroke();g.restore()
+}
+$('fuseGuide').onclick=plan;
+$('guideSwitch').onclick=()=>{
+ if(ui!=='mapPanel')return;
+ N.guide=!N.guide;drawMap();if(!N.guide)hideGuide()
+};
+
 const standardRoute=[[-15.55,-12.9],[-10.8,-9.35],[-6.8,-5.12],[-5.6,0],[0,0],[0,10.5],[10.8,12.91],[15.6,6.4],[15.7,-.3],[5.6,0],[6.4,-7.84],[10.8,-12.96],[0,-12.91],[0,-3],[-15.77,0],[-15.76,12.96],[-5.6,12.93],[-5.6,0]].map(([x,z])=>({x,z}));
 // Night modes. The main level, loot, equipment and unlocks share one save.
 let mission='story',campus,campusGroup,floors,props,arena,coop,shade,people=[],storeys=new Map(),route=standardRoute,mainItems;
@@ -381,6 +510,7 @@ function prepFloor(id){
  storeys.set(id,layer);level=saved;return layer
 }
 function goFloor(id,init=false){
+ guideField=guideStep=null;hideGuide();
  const l=prepFloor(id);floorId=id;level=l.level;
  floors.show(id);campusGroup.visible=id===1;
  items=id===1?mainItems:[];route=id===1?standardRoute:level.patrol;
@@ -460,7 +590,7 @@ function saveRun(ask){
  if(in404())return false;
  if(!N||!saveModes[mission]||rescue.active||attack||duct||watch>=0||hp<=0)return false;
  const snapshot={ver:6,mission,mode,id:floorId,stamp:Date.now(),p:{...p},hp,hold:{...hold},story:[...story],visited:[...visited],
-  count,key,bag,torch,playTime,charges,clocks,shots,slips,usedAlarm,notes:[...notes],digits,uses:rescue.uses,cool:rescue.cooldown,help:rescue.following,
+  guide:N.guide,count,key,bag,torch,playTime,charges,clocks,shots,slips,usedAlarm,notes:[...notes],digits,uses:rescue.uses,cool:rescue.cooldown,help:rescue.following,
   claimed:mainItems.map(m=>m.got),fuses:campus.items.map(m=>m.got),enemy:{x:enemy.x,z:enemy.z,angle:enemy.angle,index:enemy.index,down:!!enemy.down,stun:enemy.stun,flight:enemy.flight,space:enemy.space},
   hidden:level.lockers.indexOf(hidden),crouch,knows:enemy.knows,
   special:Object.fromEntries(['bonus7','rage','shout','climb','cloneCD','cloneTime','anger','memoryAt','fear','spook','lure','dashCD','shoutCD'].map(k=>[k,N[k]])),
@@ -488,6 +618,7 @@ function restore(slot){
  ({hp,hold,count,key,bag,torch,playTime,charges,clocks,shots,slips,usedAlarm,digits,claims}=slot);
  notes=new Set(slot.notes);visited=new Set(slot.visited);story=new Set(slot.story);
  Object.assign(enemy,slot.enemy,{chase:false,check:2.2,speed:0,track:[],memory:null});
+ if(allowsHero()&&typeof slot.guide==='boolean')N.guide=slot.guide;
  N.visits=slot.lockers;N.imm=2.5;
  if(slot.hidden>=0){hidden=level.lockers[slot.hidden]||null;enemy.knows=!!slot.knows&&!!hidden}
  setCrouch(!!slot.crouch);N.echo.freeze=2.5;
@@ -608,8 +739,8 @@ function interact(v){
 }
 function obstacle(a,b,r,forEnemy=false){
  if(hunts())return;
- for(const v of points)if(v.sealed||v.type==='desk'&&!v.tipped){
-   const door=v.type==='door',x=door?(v.axis==='x'?v.w*.5:.08):.606,z=door?(v.axis==='z'?v.w*.5:.08):.305;
+ for(const v of points)if(blocksWalk(v)){
+   const x=halfX(v),z=halfZ(v);
    const d=max(abs(b.x-v.x)-x,abs(b.z-v.z)-z);
    if(d<r&&d<max(abs(a.x-v.x)-x,abs(a.z-v.z)-z)+.000001)return v
  }
@@ -968,14 +1099,14 @@ function enter404(direct){
  visit={direct,p,level,runTouch,walk,torch,origin:won404.size};
  state='play';ui='';runTouch=false;showSprint(false);p={...room7.spawn};level=room7;
  walk=0;room7.group.visible=true;torch=true;room7Time=0;
- document.body.classList.add('club7');
+ hideGuide();document.body.classList.add('club7');
  $('hurt').style.opacity=0;$('menu').hidden=$('panel').hidden=true;
  $('hud').hidden=$('top').hidden=$('stop').hidden=$('clubHUD').hidden=false;
  $('zone').textContent='КОМНАТА 404';$('goal').textContent='Кафедра хахашек';$('hint').textContent='';
  $('reticle').classList.remove('ready');
  update404();sound.start();sound.pause(false);sound.effect('safe');
  alertText(touch?'Подойди к предмету и нажми на ладонь или открой зачётку.':'WASD — идти  ·  E — взаимодействие  ·  M — зачётка  ·  Esc — пауза',4.1);
- requestLook();lastFrame=performance.now()
+ lastFrame=performance.now()
 }
 function restore404(){
  if(!visit)return;
@@ -1013,7 +1144,7 @@ function roomFocus(){
 function roomUse(){
  if(state!=='play')return;
  const item=roomFocus();if(item)return openStation(item.kind);
- if(touch)alertText('Подойди ближе или выбери задание в зачётке.',1.8)
+ alertText('Подойди ближе или выбери задание в зачётке.',1.8)
 }
 let room7Time=0;
 function roomFrame(dt){
@@ -1029,7 +1160,7 @@ function roomFrame(dt){
    walk+=dist(old,p)*2.6;
    cam.position.set(p.x,1.57+($('sway').checked?.023*sin(walk*2):0),p.z);
    cam.rotation.set(p.pitch,-p.yaw,0,'YXZ');
-   const item=roomFocus();$('use').classList.toggle('ready',!!item);
+   const item=roomFocus();actionReady(!!item);
    const hint=item?(touch?'':'[ E ]  ')+station7[item.kind][0]+(won404.has(item.kind)?'  ✓':''):'';
    if($('hint').textContent!==hint)$('hint').textContent=hint;
    if((noticeTime-=dt)<=0)$('notice').style.opacity=0;
@@ -1095,6 +1226,13 @@ function focus(){
    if(v.got||dist(v,p)>(v.type==='stairs'||v.type==='lift'?2.87:2.24)||look(p,v)<.05)continue;
    const msg=promptFor(v);if(msg&&(clear(p,v)))picks.push({type:'world',target:v,message:msg})
  }
+ if(N.guide&&count<3){
+    const fuse=level.items.find(v=>!v.got&&dist(p,v)<2.42&&look(p,v)>.24&&clear(p,v));
+    if(fuse)return {type:'item',target:fuse,message:'Забрать предохранитель'};
+    const step=guideStep;
+    const target=step&&picks.find(a=>a.target===step.goal);
+    if(target)return target
+ }
  if(rescue.available()&&dist(p,rescue.root.position)<4.4&&look(p,rescue.root.position)>.55&&clear(p,rescue.root.position))return {type:'talk',message:'Поговорить с Латифовым'};
  for(const v of items)if(!v.got&&dist(v,p)<(v.type==='gate'?2.36:2.02)&&clear(p,v)&&look(p,v)>.27)
    picks.push({type:'spare',target:v,message:v.type==='gate'&&key?'Отпереть выход «Б»':v.message});
@@ -1105,12 +1243,17 @@ function focus(){
  }
  return picks.sort((a,b)=>dist(a.target,p)-dist(b.target,p))[0];
 }
+function actionReady(ready){
+ $('use').classList.toggle('ready',ready);
+ $('actionKey').classList.toggle('ready',ready);
+ if($('hint').disabled===ready)$('hint').disabled=!ready
+}
 function use(){
  if(in404())return roomUse();
  if(state!=='play'||rescue.active)return;
  if(watch>=0)return cctv(-1);if(duct||hunts())return;
  const pick=focus();
- if(!pick){if(touch)alertText('Подойди ближе и посмотри на предмет',1.7);return}
+ if(!pick){alertText('Подойди ближе и посмотри на предмет',1.7);return}
  const e=enemy;
  if(pick.type==='world')return interact(pick.target);
  if(pick.type==='404')return enter404(false);
@@ -1130,10 +1273,10 @@ function use(){
   if(count===3){end(true);return}
   sound.effect('locked');alertText('Выход обесточен. Предохранителей не хватает — '+(3-count)+'.',2.7)
  }else{
-  pick.target.got=true;count++;
+  pick.target.got=true;count++;guideStep=null;if(count===3)hideGuide();
   if(count<3){blackout=!exam()&&mode===0?1.25:3.15;sound.effect('blackout')}else blackout=0;
   sound.effect(count===3?'unlock':'pick');
-  alertText(count===3?'Питание восстановлено. Беги к южному выходу!':'Щелчок разнёсся по коридору. Уходи!',3.2);
+  alertText(count===3?(survival()?'Питание восстановлено. Продержись до шести утра!':'Питание восстановлено. Беги к южному выходу!'):'Щелчок разнёсся по коридору. Уходи!',3.2);
   if(exam()&&count===3){spawnDean();sound.effect('grow');alertText('Декан вышел на охоту. Лифт работает! Теперь доберись до крыши.',4)}
   e.memory=copy(p);e.rethink=0;e.check=0;
  }
@@ -1147,6 +1290,9 @@ function player(dt,elapsed=dt){
  if(rescue.update(time,dt,enemy,p,elapsed)){
    sound.update(dt,{speed:0,dist:99,stunned:true,occluded:true});
    return;
+ }
+ if(N.guide==null&&allowsHero()&&enemy.down&&rescue.available()&&count<3){
+   N.guide=true;alertText('Латифов отметил предохранители. Следуй за стрелкой.',3.2)
  }
  if(duct){
    duct.t-=elapsed;
@@ -1198,11 +1344,12 @@ function player(dt,elapsed=dt){
  floorId!==1?'Дело 13 · <b>'+story.size+' / 3</b>'+(story.size===3?' · Крыша':''):
  key?'Выход «Б» · Запад':count===3?'Вернись к выходу':'Предохранители <b>'+count+' / 3</b>';
  if($('goal').innerHTML!==task)$('goal').innerHTML=task;
+ showGuide();
  near=hunts()?null:focus();
  let text=near?(touch?'': '[ E ]  ')+near.message:'';
  if(!text&&e.chase&&!hidden&&r<11)text=inSights()&&charges>0&&delay<=0?(touch?'Жми на молнию!':'[ Q ]  Ослепить'):'Беги!';
  if($('hint').textContent!==text)$('hint').textContent=text;
- $('use').classList.toggle('ready',!!near);
+ actionReady(!!near);
  if((noticeTime-=dt)<0)$('notice').style.opacity=0;
  const pan=((e.x-p.x)*cos(p.yaw)+(e.z-p.z)*sin(p.yaw))/max(.1,r);
  if(hidden)XIII.award("closet",dt);else if(speed>0)XIII.award("distance",speed*dt);sound.update(dt,{speed,running,hidden:!!hidden,dist:r,pan:clamp(pan,-1,1),pursuerSpeed:e.speed,chasing:e.chase,occluded:!clear(p,e),crouch,stunned:e.stun>0,flashReady:charges>0&&!delay,blackout:blackout>0});
@@ -1263,6 +1410,7 @@ function drawMap(){
   const col=v.type==='door'?(v.sealed?'#f67645':'#bfa37a'):v.type==='relic'?'#ffcd57':v.type==='pickup'?'#86dbaf':'#a2cde1';
   dot(v.x,v.z,v.type==='door'?.59:.84,col);g.font='bold '+(v.type==='door'?.84:1.28)+'px sans-serif';g.fillStyle='#112020';g.fillText(label,v.x,v.z+.36)
  }
+ traceGuide(g);
  mapNotes();
  $('memory').textContent+=' · Дело 13  '+story.size+'/3';
  if(exam())$('memory').textContent='Питание '+count+'/3 · Улики '+story.size+'/3 · Только выход на крыше';
@@ -1271,6 +1419,7 @@ function drawMap(){
    const el=document.createElement('details'),head=document.createElement('summary');head.textContent=relics[i][0];el.append(head,relics[i][1]);$('pageList').append(el)
  }
  }else{
+   $('guideSwitch').hidden=true;
    $('memory').textContent='Поймано '+claims+' из 3';$('pageList').replaceChildren();
    for(const v of student)if(!v.tag)dot(v.x,v.z,.64,'#ff5539')
  }
@@ -1293,8 +1442,8 @@ function begin(){
  newNight();resetInput();gearUI();sound.start();sound.pause(false);sound.effect('start');
  $('menu').hidden=$('panel').hidden=true;$('hud').hidden=$('top').hidden=$('plan').hidden=$('stop').hidden=false;
  $('lamp').classList.add('on');$('hurt').style.opacity=0;
- alertText(N.bonus7?'Твой первый будильник теперь хохочет! Брось его, чтобы отвлечь смотрителя на 7 секунд.':exam()?'Один удар — отчисление. Ищи предохранители на первом этаже.':hunts()?(touch?'Поймай троих. Беги сколько хочешь. Рывок даёт дополнительное ускорение.':'Поймай троих за три минуты. Q — оглушить криком, G — рывок.'):survival()?'Продержись до 06:00. За минуту пройдёт час.':nightmare()?'Два преследователя. Ты один. Ищи припасы и выход.':touch?'Для бега нажми «БЕГ». Щит зовёт Латифова. В рюкзаке есть аптечка.':'Shift — бег   ·   H — помощь   ·   I — инвентарь   ·   E — действие   ·   M — план',5.7);
- requestLook();lastFrame=performance.now();
+ alertText(N.bonus7?'Твой первый будильник теперь хохочет! Брось его, чтобы отвлечь смотрителя на 7 секунд.':exam()?'Один удар — отчисление. Ищи предохранители на первом этаже.':hunts()?(touch?'Поймай троих. Беги сколько хочешь. Рывок даёт дополнительное ускорение.':'Поймай троих за три минуты. Q — оглушить криком, G — рывок.'):survival()?'Продержись до 06:00. За минуту пройдёт час.':nightmare()?'Два преследователя. Ты один. Ищи припасы и выход.':touch?'Для бега нажми «БЕГ». Щит зовёт Латифова. В рюкзаке есть аптечка.':'Нажимай кнопки на экране. Зажми ЛКМ для обзора. L — переключить режим мыши.',5.7);
+ lastFrame=performance.now();
 }
 function end(won,secret=false){
  if(won){XIII.award('old');window.Link13?.record(saveModes[mission]||'Экзамен',playTime)}else XIII.death('Первый корпус · '+(exam()?N.reason:'Смотритель'));
@@ -1356,7 +1505,7 @@ function panel(which){
 }
 function resume(){
  state='play';ui='';$('panel').hidden=true;$('top').hidden=false;
- resetInput();sound.pause(false);if(nightVoice?.paused&&!nightVoice.ended&&!muted)nightVoice.play().catch(()=>{});requestLook();lastFrame=performance.now();
+ resetInput();sound.pause(false);if(nightVoice?.paused&&!nightVoice.ended&&!muted)nightVoice.play().catch(()=>{});lastFrame=performance.now();
 }
 function back(){
  if(ui==='photo'){panel('settings');cameFrom=state==='menu'?'':'paused';return}
@@ -1366,9 +1515,14 @@ function back(){
  if(state==='paused')resume();
 }
 function plan(){if(in404())return list404();if(rescue.active||duct||watch>=0)return;if(ui==='mapPanel')return back();if(state==='play'){sound.effect('map');panel('mapPanel')}}
-function requestLook(){
- if(touch||document.pointerLockElement||!canvas.requestPointerLock)return;
- try{canvas.requestPointerLock()?.catch(()=>{})}catch{}
+let mouseLook=false;
+function toggleLook(){
+ if(document.pointerLockElement===canvas){mouseLook=false;document.exitPointerLock();return}
+ if(touch||document.pointerLockElement)return;
+ const fallback=()=>alertText('Для обзора зажми левую кнопку мыши и веди мышью.',2.5);
+ if(!canvas.requestPointerLock)return fallback();
+ drag=null;
+ try{canvas.requestPointerLock()?.catch(fallback)}catch{fallback()}
 }
 $('choose6').onclick=()=>panel('choosePanel');
 for(const b of document.querySelectorAll('[data-game]'))b.onclick=()=>launch(b.dataset.game);
@@ -1392,7 +1546,8 @@ function qualityChanged(){
 }
 $('quality').onchange=qualityChanged;
 $('brightness').oninput=perf.reset;
-$('use').onclick=use;$('lamp').onclick=flashlight;
+$('hud').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('hint').onclick=$('actionKey').onclick=$('use').onclick=use;$('lamp').onclick=flashlight;
 $('talk').onclick=chat;$('sprint').onclick=$('runKey').onclick=sprint;$('assist').onclick=assist;
 window.addEventListener('keydown',e=>{
  if(state==='external'||e.repeat||state==='arena'||state==='coop')return;
@@ -1412,11 +1567,20 @@ window.addEventListener('keydown',e=>{
  if(k==='KeyI'){e.preventDefault();bagMenu();return}
  if(k==='KeyM'||k==='Tab'&&state==='play'){e.preventDefault();plan();return}
  if(state!=='play')return;
+ if(k==='KeyL'){toggleLook();return}
+ if(k==='Space')e.preventDefault();
  if(/^Digit[1-3]$/.test(k))useTool(['med','foam','shock'][Number(k[5])-1]);
  keys.add(k);if(k==='KeyR')sprint();if(k==='KeyC')quiet();if(k==='KeyQ')defend();if(k==='KeyG')distract();if(k==='KeyE'||k==='Space')use();if(k==='KeyF')flashlight();if(k==='KeyP')panel('paused');
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
-document.addEventListener('pointerlockchange',()=>{if(state==='play'&&!document.pointerLockElement&&!touch)panel('paused')});
+document.addEventListener('pointerlockchange',()=>{
+ if(document.pointerLockElement===canvas)mouseLook=true;
+ if(document.pointerLockElement===canvas&&state==='play')alertText('Свободный обзор · L — вернуть курсор',2.3);
+ if(!document.pointerLockElement){
+   if(mouseLook&&state==='play'&&!touch)panel('paused');
+   mouseLook=false
+ }
+});
 function left(){if(state==='external')return;if(state==='arena')return arena?.pause();if(state==='coop')return coop?.pause();if(state==='play')panel('paused');else resetInput()}
 window.addEventListener('blur',left);document.addEventListener('visibilitychange',()=>{if(document.hidden)left()});
 let drag=null,thumb=null;
@@ -1430,15 +1594,22 @@ canvas.onpointerdown=e=>{
  if(state!=='play'||drag)return;
  if(e.pointerType==='touch')switchInput(true);
  if(!touch&&document.pointerLockElement===canvas){if(e.button===0)defend();if(e.button===2)distract();if(e.button===1)assist();return}
- if(!touch&&!document.pointerLockElement)requestLook();
- drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,mouse:e.pointerType==='mouse',button:e.button,moved:false};canvas.setPointerCapture(e.pointerId);
 };
 canvas.onpointermove=e=>{
  if(drag?.id!==e.pointerId||document.pointerLockElement)return;
- turn(e.clientX-drag.x,e.clientY-drag.y,touch?3.2/min(innerHeight,innerWidth):.004);
+ if(drag.mouse&&!drag.moved&&hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;
+ drag.moved=true;
+ turn(e.clientX-drag.x,e.clientY-drag.y,drag.mouse ? .004 : 3.2/min(innerHeight,innerWidth));
  drag.x=e.clientX;drag.y=e.clientY;
 };
-canvas.onpointercancel=canvas.onpointerup=e=>{if(e.pointerId===drag?.id)drag=null};
+canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(e.pointerId===drag?.id)drag=null};
+canvas.onpointerup=e=>{
+ if(e.pointerId!==drag?.id)return;
+ const d=drag;drag=null;
+ if(state!=='play'||document.pointerLockElement||!d.mouse||d.moved||hypot(e.clientX-d.x,e.clientY-d.y)>=5)return;
+ if(d.button===0)defend();else if(d.button===2)distract();else if(d.button===1)assist()
+};
 function joy(e){
  if(e.pointerId!==thumb)return;
  const b=$('stick').getBoundingClientRect(),x=e.clientX-b.x-b.width/2,y=e.clientY-b.y-b.height/2;

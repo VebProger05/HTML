@@ -363,17 +363,26 @@ function play(args){
  const panel=$('.x13panel'),dim=$('.dim13'),joy=$('.joy13'),hud=$('.display13');
  const el={};for(const e of world.querySelectorAll('[id]'))el[e.id]=e;
  const btns={};for(const e of world.querySelectorAll('[data-c]'))btns[e.dataset.c]=e;
+ for(const [id,key] of Object.entries({help:'H',duck:'C',item:'Q',use:'E',run:'R'})){
+   btns[id].dataset.key=key;btns[id].setAttribute('aria-keyshortcuts',key)
+ }
  btns.run.setAttribute('aria-pressed','false');
  let inputId=null,joyId=null,prevDrag;
  function stopMove(){
    joystick.x=joystick.z=0;keys.clear();held=false;joy.firstChild.style.transform='';inputId=joyId=null
  }
- function lock(){
-   if(!world.classList.contains('xTouch')&&!document.pointerLockElement)try{hud.requestPointerLock()?.catch(()=>{})}catch{}
+ let mouseLook=false,clickButton=null;
+ function toggleLook(){
+   if(document.pointerLockElement===hud){mouseLook=false;document.exitPointerLock();return}
+   if(world.classList.contains('xTouch')||document.pointerLockElement)return;
+   const fallback=()=>info('Для обзора зажми левую кнопку мыши и веди мышью.');
+   if(!hud.requestPointerLock)return fallback();
+   inputId=clickButton=null;
+   try{hud.requestPointerLock()?.catch(fallback)}catch{fallback()}
  }
  function resume(){
    if(ui==='intro')info('Найди терминал. В меню карты можно включить навигатор.',4);
-   ui='';panel.replaceChildren();dim.hidden=true;hud.hidden=false;stopMove();sound.pause(false);last=performance.now();lock()
+   ui='';panel.replaceChildren();dim.hidden=true;hud.hidden=false;stopMove();sound.pause(false);last=performance.now()
  }
  function dialog(title,desc,buttons,type='panel'){
    ui=type;stopMove();document.exitPointerLock?.();hud.hidden=true;dim.hidden=false;
@@ -382,7 +391,7 @@ function play(args){
  }
  function pause(){
    if(ui)return;
-   dialog('Пауза','Печать '+(stamp?'получена':'не получена')+'　·　студенты '+friends.length+'　·　улики '+notes.length+'<br>'+tips[n]+'<br>WASD — движение · Shift — бег · R — постоянный бег · C — красться · E — действие · Q — защита · цифры — выбор · M — карта · I — сумка · H — Латифов.',menu('resume','Продолжить')+menu('snap','Сохранить кадр')+menu('navigator',guide?'Убрать навигатор':'Включить навигатор','Подсказывает путь. Отменяет достижение «Диплом не куплен».')+menu('home','Выйти из главы',s.campaign?'Продолжишь с начала этой главы':'Прогресс вылазки будет потерян'),'pause')
+   dialog('Пауза','Печать '+(stamp?'получена':'не получена')+'　·　студенты '+friends.length+'　·　улики '+notes.length+'<br>'+tips[n]+'<br>Обзор — веди мышью с зажатой ЛКМ. L — вернуть курсор или включить свободный обзор.<br>WASD — движение · Shift — бег · R — постоянный бег · C — красться · E — действие · Q — защита · цифры — выбор · M — карта · I — сумка · H — Латифов.',menu('resume','Продолжить')+menu('snap','Сохранить кадр')+menu('navigator',guide?'Убрать навигатор':'Включить навигатор','Подсказывает путь. Отменяет достижение «Диплом не куплен».')+menu('home','Выйти из главы',s.campaign?'Продолжишь с начала этой главы':'Прогресс вылазки будет потерян'),'pause')
  }
  function bag(){
    dialog('Снаряжение','Выбери предмет. Для применения нажми Q или кнопку с его названием.','<div class="x13cols">'+tools.map((txt,i)=>{const [label,hint]=txt.split('|');return menu('equip'+i,(tool===i?'✓ ':'')+(i+1)%10+' · '+label+'　'+(isFinite(stock[i])?stock[i]:'∞'),hint)}).join('')+'</div>'+menu('resume','Назад'),'bag')
@@ -461,6 +470,7 @@ function play(args){
     if(k==='Escape'||ui==='bag'&&k==='KeyI'||ui==='map'&&k==='KeyM'||ui==='pause'&&k==='KeyP'||ui==='intro'&&k==='Enter'){e.preventDefault();resume()}
     return
    }
+   if(k==='KeyL'){e.preventDefault();toggleLook();return}
    keys.add(k);
    if(k==='Space'){e.preventDefault();held=true;return}
    if(/^Digit\d$/.test(k)){tool=(+k[5]+9)%10;info(tools[tool].split('|')[0]);return}
@@ -468,7 +478,14 @@ function play(args){
    if(cmd){e.preventDefault();tap(cmd)}
  });
  bind(window,'keyup',e=>{keys.delete(e.code);if(e.code==='Space')held=false});
- bind(document,'pointerlockchange',()=>{if(!ui&&!document.pointerLockElement&&!world.classList.contains('xTouch'))pause()});
+ bind(document,'pointerlockchange',()=>{
+   if(document.pointerLockElement===hud)mouseLook=true;
+   if(document.pointerLockElement===hud&&!ui)info('Свободный обзор · L — вернуть курсор',2.3);
+   if(!document.pointerLockElement){
+     if(mouseLook&&!ui&&!world.classList.contains('xTouch'))pause();
+     mouseLook=false
+   }
+ });
  bind(document,'mousemove',e=>{if(document.pointerLockElement===hud&&!ui){p.yaw+=e.movementX*.00235;p.pitch=clamp(p.pitch-e.movementY*.00235,-1.15,1.15)}});
  function moveStick(ev){
    let r=joy.getBoundingClientRect(),x=ev.clientX-r.left-r.width/2,z=ev.clientY-r.top-r.height/2,f=max(r.width*.34,hypot(x,z));
@@ -479,22 +496,30 @@ function play(args){
    if(ui)return;
    if(e.pointerType==='touch')world.classList.add('xTouch');
    let c=e.target.closest('[data-c]')?.dataset.c;
-   if(c){e.preventDefault();tap(c);return}
+   if(c){e.preventDefault();if(e.button===0)tap(c);return}
    if(document.pointerLockElement===hud)return tap(e.button===2?'item':'use');
    hud.setPointerCapture(e.pointerId);
    if(joy.contains(e.target)){joyId=e.pointerId;moveStick(e)}
-   else{inputId=e.pointerId;prevDrag=e;lock()}
+   else{inputId=e.pointerId;prevDrag=e;clickButton=e.pointerType==='mouse'?e.button:null}
  });
  bind(hud,'pointermove',e=>{
    if(e.pointerId===joyId)return moveStick(e);
    if(e.pointerId===inputId&&!document.pointerLockElement&&!ui){
+     if(clickButton!==null&&hypot(e.clientX-prevDrag.clientX,e.clientY-prevDrag.clientY)<5)return;
+     clickButton=null;
      let f=3/min(innerWidth,innerHeight);
      p.yaw+=(e.clientX-prevDrag.clientX)*f;p.pitch=clamp(p.pitch-(e.clientY-prevDrag.clientY)*f,-1.15,1.15);prevDrag=e
    }
  });
  for(let type of ['pointerup','pointercancel','lostpointercapture'])bind(hud,type,e=>{
   if(e.pointerId===joyId){joyId=null;joystick.x=joystick.z=0;joy.firstChild.style.transform=''}
-  if(e.pointerId===inputId)inputId=null
+  if(e.pointerId===inputId){
+    inputId=null;
+    if(type==='pointerup'&&clickButton!==null&&!ui&&hypot(e.clientX-prevDrag.clientX,e.clientY-prevDrag.clientY)<5){
+      if(clickButton===0)tap('use');else if(clickButton===2)tap('item')
+    }
+    clickButton=null
+  }
  });
  bind(window,'blur',pause);bind(document,'visibilitychange',()=>{if(document.hidden)pause()});
  const visual=window.build13({...args,g,pts,enemies,steps,traps,gates,p,open,I,V,U,hero});
@@ -513,7 +538,7 @@ function play(args){
     set(el.use13,mCam?'E · Закрыть камеру':hidden?'Вылезти':f0?(f0.type==='J'?gags[n]:names[f0.type]):'');
     el.cam13.textContent=watch?'● REC  '+new Date().toLocaleDateString('ru')+'   '+new Date(t*1000).toISOString().slice(11,19):'';
     set(btns.item,hidden?(held?'Вдох':'Затаиться'):tools[tool].split('|')[0]+(isFinite(stock[tool])?'  '+stock[tool]:''));
-    set(btns.use,world.classList.contains('xTouch')?(hidden?'Выйти':f0?.type==='E'?'Лифт':f0?.type==='H'?'В шкаф':f0?.type==='R'?'Помочь':'Действие'):'E · Действие');
+    set(btns.use,mCam?'Закрыть':hidden?'Выйти':f0?.type==='E'?'Лифт':f0?.type==='H'?'В шкаф':f0?.type==='R'?'Помочь':'Действие');
     set(btns.help,heroCD>0?'Жди '+Math.ceil(heroCD):'Латифов');
     btns.use.classList.toggle('on',!!f0||mCam);btns.run.classList.toggle('on',!!sprint);btns.duck.classList.toggle('on',!!sneak);btns.light.classList.toggle('on',!!torch);
    }
@@ -532,7 +557,7 @@ function play(args){
    if(live)update(dt,elapsed);
    if(!ended&&(!painted||!ui||!K13Perf.mobile&&live))render(dt)
  }
- dialog((s.editor?'Свой план':n===9?'13':(n+1).toString().padStart(2,'0'))+'　'+units[n],'<b>'+monsters[n]+'</b> · '+tips[n]+'<br><br>Найди оранжевый терминал «'+tests[n]+'», получи печать и вернись к лифту. Спасай студентов и собирай плёнки, чтобы открыть другие финалы.'+(n===5?'<br>Не задерживайся на экзамене дольше 24 секунд.':'')+'<br><br>'+(world.classList.contains('xTouch')?'Левый стик — движение. Проведи по правой части экрана для обзора. Нажми «Бег» один раз для постоянного бега. Выбери защиту в сумке.':'WASD — идти · Shift — бег · R — постоянный бег · E — действие · Q — защита · M — карта · I — сумка · H — Латифов · P — пауза.'),menu('resume','Войти')+menu('home','К досье'),'intro');
+ dialog((s.editor?'Свой план':n===9?'13':(n+1).toString().padStart(2,'0'))+'　'+units[n],'<b>'+monsters[n]+'</b> · '+tips[n]+'<br><br>Найди оранжевый терминал «'+tests[n]+'», получи печать и вернись к лифту. Спасай студентов и собирай плёнки, чтобы открыть другие финалы.'+(n===5?'<br>Не задерживайся на экзамене дольше 24 секунд.':'')+'<br><br>'+(world.classList.contains('xTouch')?'Левый стик — движение. Проведи по правой части экрана для обзора. Нажми «Бег» один раз для постоянного бега. Выбери защиту в сумке.':'Нажимай кнопки на экране. Для обзора зажми ЛКМ и веди мышью. L — переключить режим мыши.<br>WASD — идти · Shift — бег · R — постоянный бег · E — действие · Q — защита · M — карта · I — сумка · H — Латифов · P — пауза.'),menu('resume','Войти')+menu('home','К досье'),'intro');
  af=requestAnimationFrame(frame);return{close:()=>end({home:true})}
 }
 return{grid,play}

@@ -10,7 +10,7 @@ function createConversation(T,cam,hero,scale,follow){
  const lines=[
   ['Салам, Латифов!','Салам алейкум, брат! Целый?'],
   ['Целый. Спасибо, что выручил!','Да брось, брат. Своих не оставляем.'],
-  ['Как мне выбраться?','Ищи предохранители в библиотеке, лаборатории и деканате. Потом беги к южному выходу.'],
+  ['Где предохранители?','Ищи предохранители в библиотеке, лаборатории и деканате. Потом беги к южному выходу.'],
   ['Есть запасной выход?','Есть другой путь. Собери три записи дежурного. Код откроет сейф в северном коридоре.'],
   ['А ты сам откуда здесь?','Сам я с гор. А тут когда-то учился. Смотритель до сих пор мою зачётку не отдаёт.'],
   ['Ладно, я побежал!','Давай, брат. Если что, зови!'],
@@ -22,18 +22,23 @@ function createConversation(T,cam,hero,scale,follow){
  const root=hero.root,clips=LATIFOV_VOICE?lines.map((_,i)=>{
    const audio=new Audio('voice/'+[0,1,2,3,4,5,12,13,10][i]+'.mp3?v=6');audio.preload=K13Perf.mobile?'none':'auto';audio.volume=.95;return audio
  }):[];
- let reply=0,callback,oldYaw=0,opened=false,age=0,muted=false,stepMotion=0;
+ let reply=0,callback,guide,customReply=false,oldYaw=0,opened=false,age=0,muted=false,stepMotion=0;
  const buttons=[],firstTime=()=>reply===0;
  function choose(i){
    if(!opened||i<0||i>=lines.length)return;
    stopSound();reply=i;age=0;if(i===8)follow(true);if(i===5)follow(false);el('dialogContent').scrollTop=0;
    request.textContent=lines[i][0];
-   words.textContent=lines[i][1];
+   const info=i===2?guide?.():null;
+   customReply=!!info?.reply;
+   words.textContent=info?.reply||lines[i][1];
+   el('guideDetails').hidden=el('guideGo').hidden=!info?.route;
+   el('guideDetails').textContent=info?.route||'';
+   el('guideGo').textContent=info?.next||'';
    buttons.forEach((b,k)=>b.classList.toggle('chosen',k+1===i));
    leave.textContent=i===5?'Вернуться в игру':'Закончить разговор';
    modal.classList.toggle('last',i===5);
    refreshVoice();
-   const clip=clips[i];
+   const clip=customReply?null:clips[i];
    if(clip&&!muted){
      clip.currentTime=0;
      clip.play().catch(()=>{if(opened&&reply===i)again.title='Нажми, чтобы воспроизвести ответ'});
@@ -41,11 +46,12 @@ function createConversation(T,cam,hero,scale,follow){
  }
  function stopSound(){for(const clip of clips)clip.pause()}
  function refreshVoice(){
-   mute.hidden=again.hidden=!LATIFOV_VOICE;
+   mute.hidden=!LATIFOV_VOICE;again.hidden=customReply||mute.hidden;
    mute.querySelector('use').setAttribute('href',muted?'#muted':'#sound');
    mute.title=muted?'Включить голос':'Выключить голос';
  }
- function open(onReturn,isMuted,direction){
+ function open(onReturn,isMuted,direction,onGuide){
+   guide=onGuide;
    callback=onReturn;muted=isMuted;opened=true;modal.hidden=false;
    oldYaw=root.rotation.y;stepMotion=0;
    root.rotation.y=direction;
@@ -62,8 +68,8 @@ function createConversation(T,cam,hero,scale,follow){
  function draw(t,dt){
    if(!opened)return;
    age+=dt;
-   const clip=clips[reply];
-   const spoken=clip&&!muted?!clip.paused&&clip.currentTime<clip.duration-.08:age<Math.max(1.7,lines[reply][1].length/15);
+   const clip=customReply?null:clips[reply];
+   const spoken=!customReply&&(clip&&!muted?!clip.paused&&clip.currentTime<clip.duration-.08:age<Math.max(1.7,lines[reply][1].length/15));
    const elapsed=clip&&!muted?clip.currentTime:age;
    const energy=REPLY_LEVELS[reply].charCodeAt(Math.floor(40*elapsed))||0;
    const lip=spoken?energy/255:0;
@@ -92,7 +98,7 @@ function createConversation(T,cam,hero,scale,follow){
    b.append(k,s);b.onclick=()=>choose(i);
    answers.appendChild(b);buttons.push(b)
  }
- leave.onclick=()=>callback();
+ el('guideGo').onclick=leave.onclick=()=>callback();
  el('dismissTalk').onclick=()=>callback();
  mute.onclick=()=>{muted=!muted;refreshVoice();if(muted)stopSound();else choose(reply)};
  again.onclick=()=>{muted=false;choose(reply)};
