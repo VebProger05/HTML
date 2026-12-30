@@ -123,7 +123,7 @@ function createCoop({T,renderer,sound,home,muted,flash,scene,level,gear,actor,ca
    down.clear();remote=null;
    input.forEach((v,i)=>{
      v.step=v.side=0;v.fast=false;v.fired=false;
-     sticks[i]={x:0,y:0};drag[i]={};views[i].hover.reset();
+     sticks[i]={x:0,y:0};drag[i]={};
      views[i].pad.firstElementChild.style.transform='';
      views[i].run.classList.remove('lit')
    })
@@ -147,8 +147,8 @@ function createCoop({T,renderer,sound,home,muted,flash,scene,level,gear,actor,ca
    find('Intro').textContent=paused?'Оба игрока в безопасности.':local?'Жёлтые метки на плане указывают на предохранители. Соберите все три и выйдите через южную дверь.':('Ты играешь за игрока '+(own()+1)+'. Соберите три предохранителя и вернитесь к южной двери.');
    find('Controls').innerHTML=touch()?
     '<div>Джойстик отвечает за движение. Проведи пальцем по экрану, чтобы осмотреться. Бегун включает бег, молния запускает вспышку.</div>':
-    local?'<div>Для поворота веди мышью по горизонтали в центре своей половины экрана.</div><div><b>01</b> W S — ходьба, A D — поворот, Q E — шаг вбок, левый Shift — бег, пробел — вспышка</div><div><b>02</b> ↑ ↓ — ходьба, ← → — поворот, правый Shift — бег, Enter — вспышка</div>':
-    '<div>W A S D — движение, для поворота веди мышью по горизонтали в центре экрана или нажимай ← →. Shift — бег, пробел — вспышка.</div>';
+    local?'<div>Для поворота зажми левую кнопку мыши и веди по своей половине экрана.</div><div><b>01</b> W S — ходьба, A D — поворот, Q E — шаг вбок, левый Shift — бег, пробел — вспышка</div><div><b>02</b> ↑ ↓ — ходьба, ← → — поворот, правый Shift — бег, Enter — вспышка</div>':
+    '<div>W A S D — движение, для поворота веди мышью с зажатой левой кнопкой или нажимай ← →. Shift — бег, пробел — вспышка.</div>';
    const start=find('Start');
    start.disabled=role==='guest';
    start.textContent=start.disabled?'Ждём ведущего…':paused?'Продолжить':'Начать побег'
@@ -647,9 +647,6 @@ function createCoop({T,renderer,sound,home,muted,flash,scene,level,gear,actor,ca
  // and the two action buttons can all capture different pointers at once.
  for(let i=0;i<2;i++){
    const v=views[i];
-   v.hover=createHoverLook(v.host,()=>stage==='play'&&(role==='local'||i===own()),delta=>{
-     input[i].yaw=angle(input[i].yaw+delta)
-   });
    v.host.addEventListener('pointerdown',e=>{
      if(e.target.closest('button,.duoPad')||stage!=='play')return;
      if(e.button===2){input[i].fired=true;return}
