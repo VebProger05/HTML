@@ -3,6 +3,7 @@
    turning foot, use local coordinates. No external models or textures. */
 function createLatifov(T){
  'use strict';
+ const mobile=!!window.K13Perf?.mobile;
  const {sin,cos,PI,abs,min,max,acos,atan2}=Math, tau=2*PI;
  const sat=x=>max(0,min(x,1)),ease=x=>(x=sat(x),x*x*(3-2*x)),mix=(x,y,f)=>x+(y-x)*f,bell=x=>Math.exp(-x*x);
  function joint(parent,name,x=0,y=0,z=0){
@@ -37,18 +38,19 @@ function createLatifov(T){
    g.dispose()
  }
  function shape(o,color,x,y,z,w,h,d,rx=0,ry=0,rz=0){
-   add(o,new T.SphereGeometry(1,12,8).scale(w,h,d),color,x,y,z,rx,ry,rz)
+   add(o,new T.SphereGeometry(1,mobile?8:12,mobile?5:8).scale(w,h,d),color,x,y,z,rx,ry,rz)
  }
  function box(o,color,x,y,z,w,h,d,rx=0,ry=0,rz=0){
    add(o,new T.BoxGeometry(w,h,d),color,x,y,z,rx,ry,rz)
  }
  function line(o,col,r,points){
    const curve=new T.CatmullRomCurve3(points.map(pt=>new T.Vector3(...pt)));
-   add(o,new T.TubeGeometry(curve,max(4,points.length*2),r,5,false),col)
+   add(o,new T.TubeGeometry(curve,mobile?max(3,points.length-1):max(4,points.length*2),r,mobile?3:5,false),col)
  }
  // Elliptical sections [height, half-width, half-depth, centre-Z, light].
  // Optional per-vertex sculpting handles face, lapels and knitted seams.
- function ring(o,col,rows,count=22,fold=.017,mod=null,from=-PI,to=PI){
+ function ring(o,col,rows,count=22,fold=.017,mod=null,from=-PI,to=PI,portrait=false){
+   if(mobile&&!portrait)count=max(10,Math.round(count*.58));
    const v=[],c=[],u=[],idx=[],base=new T.Color(col);
    rows.forEach(([h,w,d,z=0,value=1],j)=>{
      for(let k=0;k<=count;k++){
@@ -56,7 +58,9 @@ function createLatifov(T){
        const p=new T.Vector3(w*sin(a)*scale,h,z+d*cos(a)*scale),ink=base.clone();
        if(mod)mod(p,ink,a,j,k);
        ink.multiplyScalar(value*(1+wave*3));
-       v.push(p.x,p.y,p.z);c.push(ink.r,ink.g,ink.b);u.push(2*k/count,h*3);
+       v.push(p.x,p.y,p.z);c.push(ink.r,ink.g,ink.b);
+       if(mobile&&portrait)u.push((k*192/count+.5)/193,(j*168/(rows.length-1)+.5)/169);
+       else u.push(2*k/count,h*3);
        const q=j*(count+1)+k,l=q-count-1;
        if(j&&k<count)idx.push(l,l+1,q,l+1,q+1,q);
      }
@@ -70,7 +74,7 @@ function createLatifov(T){
  ring(chest,skin,[[.531,.119,.093,0,.36],[.61,.083,.073,.006,.73],[.667,.068,.07,.009,.68],[.74,.067,.067,.014,.39]],24,.005);
  // Heights on the sculpt are measured from the portrait's eye line.
  const skull=[[-.141,.003,.009,.077],[-.137,.029,.028,.067],[-.125,.047,.045,.059],[-.109,.064,.071,.036],[-.081,.072,.089,.012],[-.058,.078,.099,.003],[-.029,.083,.106,-.002],[.004,.088,.111,-.009],[.034,.092,.113,-.009],[.069,.093,.11,-.007],[.102,.088,.098,-.007],[.128,.061,.062,-.008],[.14,.002,.004,-.01]];
- const faceRows=[],cols=192,rows=168;
+ const faceRows=[],cols=mobile?64:192,rows=mobile?56:168;
  for(let j=0;j<=rows;j++){
    const h=mix(-.141,.14,j/rows);let i=1;
    while(i<skull.length-1&&skull[i][0]<h)i++;
@@ -80,10 +84,27 @@ function createLatifov(T){
  // Per-vertex colour projected onto an articulated sculpt. The rear of
  // the skull and ears are built separately, with a matching temple fade.
  const levels=typeof latifovLuma==='string'?atob(latifovLuma):'';
+ // Keep the entire source portrait and its fade into the temples even on
+ // the lighter mobile sculpt. Only jaw motion and shading need vertices.
+ function faceTexture(){
+   const data=new Uint8Array(193*169*4).fill(255);
+   for(let x=0;x<149;x++){
+     const v=cos(Math.asin(.983*(x-74)/74)),blend=ease((v-.155)/.30);
+     for(let y=0;y<142;y++){
+       const src=3*(149*y+x),dst=4*(193*y+22+x);
+       for(let channel=0;channel<3;channel++)data[dst+channel]=mix(255,levels.charCodeAt(src+channel),blend)
+     }
+   }
+   const tex=new T.DataTexture(data,193,169);
+   tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;
+   tex.generateMipmaps=true;tex.needsUpdate=true;return tex
+ }
+ const faceMap=mobile&&levels?faceTexture():null,white=new T.Color(0xffffff);
  const jaw=[];
  ring(head,skin,faceRows,cols,0,(p,c,a,j,k)=>{
-   const u=(k-96)/74,w=faceRows[j][1],d=faceRows[j][2],z0=faceRows[j][3];
-   const angle=abs(u)<=1?Math.asin(.983*u):Math.sign(u)*mix(1.38614,PI,(abs(k-96)-74)/22);
+   const px=k*192/cols,py=j*168/rows;
+   const u=(px-96)/74,w=faceRows[j][1],d=faceRows[j][2],z0=faceRows[j][3];
+   const angle=abs(u)<=1?Math.asin(.983*u):Math.sign(u)*mix(1.38614,PI,(abs(px-96)-74)/22);
    const v=cos(angle),vis=ease(v*3.1),y=p.y,x=abs(p.x=w*sin(angle));
    p.z=z0+d*v;
    const brow=bell((x-.035)/.032)*bell((y-.026-.06*x)/.01);
@@ -95,9 +116,9 @@ function createLatifov(T){
    const whiskers=max(stubble*vis,ease((.58-v)*4)*ease((.015-y)*50));
    c.lerp(new T.Color(beard),whiskers*.96);
    c.multiplyScalar(.83+.1*rand());
-   if(abs(u)<=1&&levels&&j<142){
-     const key=j*149+k-22;
-     const skinTone=new T.Color().setRGB(levels.charCodeAt(3*key)/255,levels.charCodeAt(3*key+1)/255,levels.charCodeAt(3*key+2)/255,T.SRGBColorSpace);
+   if(abs(u)<=1&&levels&&py<142){
+     const key=py*149+px-22;
+     const skinTone=faceMap?white:new T.Color().setRGB(levels.charCodeAt(3*key)/255,levels.charCodeAt(3*key+1)/255,levels.charCodeAt(3*key+2)/255,T.SRGBColorSpace);
      const blend=ease((v-.155)/.30);
      c.lerp(skinTone,blend);
      c.multiplyScalar(1+rand()*.04-.02);
@@ -105,7 +126,7 @@ function createLatifov(T){
      const amount=ease((.037-x)/.023)*ease((mouth+.003-y)/.004)*ease((y+.14)/.055);
      if(amount>.001)jaw.push([j*(cols+1)+k,y,amount,bell((mouth-y)/.0019)*ease((.031-x)/.014)]);
    }
- });
+ },-PI,PI,true);
  // Fine short hair on the sides, temples and occipital area.
  const cut=[[-.062,.085,.098,-.018],[.006,.095,.113,-.012],[.051,.095,.118,-.01],[.084,.097,.117,-.004],[.105,.094,.111,-.002],[.121,.089,.102,0],[.134,.08,.094,-.002],[.145,.066,.081,-.001],[.152,.046,.069,.004],[.158,.024,.036,.009],[.165,.002,.003,.013]];
  ring(head,hair,cut,78,.007,(p,c,a,j)=>{
@@ -115,7 +136,7 @@ function createLatifov(T){
    if(j===cut.length-1)p.y=.16586;
    p.z+=.0024*rand();c.multiplyScalar(.76+.57*rand())
  });
- for(let i=0;i<220;i++){
+ for(let i=0;i<(mobile?65:220);i++){
    const x=(rand()-.5)*.156,u=x/.089,v=Math.sqrt(1-u*u),f=rand();
    const h=.075+.01*Math.abs(u)+.016*f+.004*sin(12*u);
    const z=.111*v-.006+.005*rand(),l=.005*rand()+.005;
@@ -234,9 +255,16 @@ function createLatifov(T){
  }
  for(const [parent,{v,n,u,c,idx}] of batches){
    const g=new T.BufferGeometry();
+   let surface=material;
+   if(parent===head&&faceMap){
+     // Ears and hair use the white border of the same map to
+     // preserve their vertex colours without a second draw for the head.
+     for(let i=2*(rows+1)*(cols+1);i<u.length;i+=2){u[i]=.04;u[i+1]=.96}
+     surface=material.clone();surface.map=faceMap
+   }
    for(const [key,data,size] of [['position',v,3],['normal',n,3],['color',c,3],['uv',u,2]])g.setAttribute(key,new T.Float32BufferAttribute(data,size));
    g.setIndex(idx);
-   const m=new T.Mesh(g,material);m.castShadow=m.receiveShadow=true;parent.add(m)
+   const m=new T.Mesh(g,surface);m.castShadow=m.receiveShadow=true;parent.add(m)
  }
  batches.clear();
  // Soft contact shadow following the pelvis (the campus bakes ambient shadows).
@@ -320,6 +348,14 @@ function createLatifov(T){
  step(0,0,0,-1);
  const attributes=head.children.find(o=>o.isMesh).geometry.attributes;
  const baseColor=attributes.color.array.slice();
+ // Jaw vertices are emitted in scanline order. During dialogue only the
+ // rows around the mouth need to be sent back to the GPU.
+ const jawStart=jaw.length?jaw[0][0]*3:0;
+ const jawCount=jaw.length?(jaw[jaw.length-1][0]+1)*3-jawStart:0;
+ function refreshJaw(buffer){
+   if(mobile&&jawCount&&buffer.updateRanges?.length===0)buffer.addUpdateRange(jawStart,jawCount);
+   buffer.needsUpdate=true
+ }
  let previous=0;
  function mouth(value){
    if(value===previous)return;
@@ -328,8 +364,8 @@ function createLatifov(T){
      const depth=1-sat(1.76*value*shade)*.92;
      attributes.color.setXYZ(i,depth*baseColor[i*3],depth*baseColor[i*3+1],depth*baseColor[i*3+2])
    }
-   attributes.color.needsUpdate=true;
-   previous=value;attributes.position.needsUpdate=true
+   refreshJaw(attributes.color);refreshJaw(attributes.position);
+   previous=value
  }
  function social(t,talkAmplitude=0,wave=0){
    const speech=sat(talkAmplitude),greet=ease(wave/.25)*(1-ease((wave-.73)/.27));

@@ -555,6 +555,7 @@ function createCoop({T,renderer,sound,home,muted,flash,scene,level,gear,actor,ca
    }
    return {model,step}
  }
+ let mapWait=0;
  function hud(d){
    const total=count(),e=sim.enemy;
    put(goal,total===3?'Южный выход':'Предохранители '+total+'/3');put(timeLabel,fmt(sim.t));
@@ -584,7 +585,8 @@ function createCoop({T,renderer,sound,home,muted,flash,scene,level,gear,actor,ca
      const keys=role==='local'&&i===1?'Стрелки   /   Enter':'W A S D   /   Пробел';
      put(v.foot,keys+'  ·  '+(p.cd?'Вспышка через '+Math.ceil(p.cd)+' с':'Вспышка готова'))
    });
-   map()
+   mapWait-=d;
+   if(!K13Perf.mobile||!d||mapWait<=0){map();mapWait=.1}
  }
  function paint(dt){
    const e=sim.enemy,split=role==='local',vertical=innerWidth<innerHeight;
@@ -601,18 +603,20 @@ function createCoop({T,renderer,sound,home,muted,flash,scene,level,gear,actor,ca
      const height=split&&vertical?h/2:h,width=split&&!vertical?w/2:w;
      const x=split&&!vertical&&i===1?width:0,y=split&&vertical&&i===0?height:0;
      const v=sim.people[i],view=role==='guest'?input[1]:v;
-     avatars[i].model.visible=false;avatars[1-i].model.visible=true;
+     avatars[i].model.visible=false;
+     avatars[1-i].model.visible=!K13Perf.behindWall(v,sim.people[1-i],1,level.walls);
+     actor.root.visible=!K13Perf.behindWall(v,e,1.2,level.walls);
      camera.aspect=width/height;camera.fov=width<height?84:72;camera.near=.026;camera.updateProjectionMatrix();
      camera.position.set(v.x,v.down?.73:1.602+.032*sin(walk[i]*2)*min(1,v.v/3),v.z);
      camera.rotation.set(v.down?.12:view.pitch,-view.yaw,v.down?.21:0,'YXZ');
      const glow=flash()?max(...sim.people.map(a=>a.flared))/.32:0;
      level.update(sim.t,1,actor.root,Number(document.getElementById('brightness')?.value)||1,0,false,
-      {flash:glow*glow,powered:sim.fuses===7,occluded:!clear(v,e),high:!split&&ratio>.79});
+      {flash:glow*glow,powered:sim.fuses===7,occluded:!clear(v,e),high:!K13Perf.mobile&&!split&&ratio>.79});
      renderer.setViewport(x,y,width,height);renderer.setScissor(x,y,width+trim,height+trim);
      renderer.render(scene,camera)
    }
    renderer.setScissorTest(false);renderer.setViewport(0,0,w,h);
-   avatars.forEach(r=>r.model.visible=false);
+   actor.root.visible=true;avatars.forEach(r=>r.model.visible=false);
    hud(dt)
  }
  function audio(dt){

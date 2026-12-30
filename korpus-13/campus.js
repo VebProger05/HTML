@@ -1,5 +1,6 @@
 // Coordinates are metres. Positive Z points towards the south entrance.
 function buildCampus(T,scene,camera,tex) {
+ const mobile=globalThis.K13Perf?.mobile ?? (typeof matchMedia==='function' && matchMedia('(pointer: coarse)').matches);
  const walls=[],solids=[],lockers=[],items=[],batches=new Map(),canvas=document.createElement('canvas');
  let seed=1422; const rand=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296);
  const pi=Math.PI,abs=Math.abs;
@@ -40,8 +41,14 @@ function buildCampus(T,scene,camera,tex) {
    float dist=max(length(v),.001);vec3 ray=v/dist;
    vec3 p=vec3(abs(wp.x),wp.y,abs(wp.z));
    float gray=dot(paint,vec3(.26,.58,.16));
-   N=normalize(mix(n,relief(gray*1.94),bump*mix(.5,1.,fine)));
-   if(sampleCol.a<.32)discard;
+   #ifdef MOBILE
+     N=normalize(n);
+   #else
+     N=normalize(mix(n,relief(gray*1.94),bump*mix(.5,1.,fine)));
+   #endif
+   #ifndef OPAQUE_BATCH
+     if(sampleCol.a<.32)discard;
+   #endif
    vec3 glow=vec3(0.);
    float stutter=1.-.75*step(.955,sin(clock*3.8))*step(.0,sin(clock*53.));
    vec3 cool=vec3(.56,.89,1.);
@@ -72,7 +79,9 @@ function buildCampus(T,scene,camera,tex) {
    lit+=vec3(1.,.49,.14)*pickup*1.86;
    float cone=dot(ray,forward);float dotN=max(0.,dot(-ray,N));
    float ring=smoothstep(.812,.942,cone)*.20+smoothstep(.94,.993,cone)*.82;
-   ring+=.06*exp(-abs(cone-.95)*354.)+.027*exp(-abs(cone-.883)*395.);
+   #ifndef MOBILE
+     ring+=.06*exp(-abs(cone-.95)*354.)+.027*exp(-abs(cone-.883)*395.);
+   #endif
    float light=beam*ring*(.21+.79*dotN)*2.35/(1.+dist*dist*.087);
    lit+=vec3(1.,.97,.84)*light;
    lit+=flash*vec3(1.36,1.58,1.74)*(.25+.75*dotN)/(1.+dist*dist*.038);
@@ -130,15 +139,23 @@ function buildCampus(T,scene,camera,tex) {
    col=mix(col,fog,haze*.86);
    col+=vec3(.062,.085,.085)*beam*smoothstep(.882,1.,cone)*min(1.,dist*.09);
    col=max(col-.012,.0)*gain*vec3(.89,.96,.99);
-   col+=(hash(gl_FragCoord.xy+floor(clock*10.))-.5)*.014;
+   #ifndef MOBILE
+     col+=(hash(gl_FragCoord.xy+floor(clock*10.))-.5)*.014;
+   #endif
    gl_FragColor=vec4(col,1.);
  }`;
  canvas.width=canvas.height=1;canvas.getContext('2d').fillStyle='#fff';canvas.getContext('2d').fillRect(0,0,1,1);tex.plain=new T.CanvasTexture(canvas);
  function batch(id){
-  if(!batches.has(id)) batches.set(id,{pos:[],normal:[],uv:[],tone:[]});
+  if(!batches.has(id)) batches.set(id,{pos:[],normal:[],uv:[],tone:[],indices:[]});
   return batches.get(id);
  }
- const cube=new T.BoxGeometry(1,1,1).toNonIndexed().attributes;
+ // Share the two triangles on each face without joining normals across edges.
+ const unit=new T.BoxGeometry(1,1,1);
+ const cube=(mobile?unit:unit.toNonIndexed()).attributes;
+ function indexShape(buf,geometry){
+   const start=buf.pos.length/3;
+   for(const i of geometry.index.array)buf.indices.push(start+i);
+ }
  let lift=0;
  function box(x,y,z,w,h,d,color=0xffffff,id='plain',rot=0,em=0){
   y+=lift;
@@ -148,7 +165,8 @@ function buildCampus(T,scene,camera,tex) {
   if(id==='wall'){sw=5;sh=3.6;sd=5}
   else if(['wood','metal','brick','floor','ceiling'].includes(id))sw=sh=sd=(id==='wood'||id==='metal'?2:id==='brick'?3:4);
   const tile=sw!==1;
-  for(let j=0;j<36;j++){
+  if(mobile)indexShape(buf,unit);
+  for(let j=0;j<cube.position.count;j++){
    let a=w*cube.position.getX(j),e=h*cube.position.getY(j),f=d*cube.position.getZ(j);
    const nx=cube.normal.getX(j),ny=cube.normal.getY(j),nz=cube.normal.getZ(j);
    buf.pos.push(x+cos*a+sin*f,y+e,z-sin*a+cos*f);buf.normal.push(cos*nx+sin*nz,ny,cos*nz-sin*nx);
@@ -161,15 +179,17 @@ function buildCampus(T,scene,camera,tex) {
   let rect={x,z,w,d,x1:x-w/2,x2:x+w/2,z1:z-d/2,z2:z+d/2,high};solids.push(rect);return rect;
  }
  function paint(id,w,h,draw){
-  let cv=document.createElement('canvas');cv.width=w;cv.height=h;let ctx=cv.getContext('2d');draw(ctx,w,h);
-  let map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;tex[id]=map;
+  const scale=mobile?.625:1,cv=document.createElement('canvas');
+  cv.width=Math.round(w*scale);cv.height=Math.round(h*scale);
+  const ctx=cv.getContext('2d');ctx.scale(cv.width/w,cv.height/h);draw(ctx,w,h);
+  let map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.anisotropy=mobile?1:4;tex[id]=map;
  }
  function stamp(id,title,bg='#172e38',ink='#eee6cc'){
   if(tex[id])return;
   paint(id,512,136,(ctx,w,h)=>{
    ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.strokeRect(8,8,w-16,h-16);
    ctx.fillStyle=ink;ctx.font='56px Oswald, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(title,w/2,h/2-2,w-46);
-   for(let i=0;i<1200;i++){ctx.fillStyle='rgba(5,12,10,'+rand()*.55+')';ctx.fillRect(rand()*w,rand()*h,rand()*5,rand()*3)}
+   for(let i=0;i<(mobile?430:1200);i++){ctx.fillStyle='rgba(5,12,10,'+rand()*.55+')';ctx.fillRect(rand()*w,rand()*h,rand()*5,rand()*3)}
   });
  }
  for(let k=0;k<3;k++)paint('paper'+k,156,218,(ctx,w,h)=>{
@@ -182,7 +202,7 @@ function buildCampus(T,scene,camera,tex) {
   ['Лекция № 13','∫  f(x) dx = F(b) − F(a)','y = sin (ωt + φ)','03.11.1986'].forEach((s,i)=>ctx.fillText(s,41,58+85*i));
   ctx.strokeStyle='#ddd8b0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(444,190);ctx.lineTo(743,190);ctx.moveTo(590,48);ctx.lineTo(590,333);ctx.stroke();
   ctx.beginPath();for(let i=0;i<290;i++)ctx.lineTo(445+i,187-83*Math.sin((i-145)*.037));ctx.stroke();
-  for(let i=0;i<55000;i++){ctx.fillStyle=rand()<.8?'#25372f36':'#dadaca33';ctx.fillRect(rand()*w,rand()*h,rand()*4,1)}
+  for(let i=0;i<(mobile?13000:55000);i++){ctx.fillStyle=rand()<.8?'#25372f36':'#dadaca33';ctx.fillRect(rand()*w,rand()*h,rand()*4,1)}
  });
  paint('pane',384,540,(ctx,w,h)=>{
   const gr=ctx.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#243f4e');gr.addColorStop(.7,'#6997ad');gr.addColorStop(1,'#507487');ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
@@ -216,10 +236,10 @@ function buildCampus(T,scene,camera,tex) {
     fill.addColorStop(0,'#17282a57');fill.addColorStop(1,'#43545300');
     ctx.fillStyle=fill;ctx.fillRect(x,y,rand()*3+.4,len);
   }
-  for(let i=0;i<12000;i++){ctx.fillStyle='rgba(5,21,21,'+rand()*.42+')';ctx.fillRect(rand()*w,rand()*h,rand()*3,rand()*13)}
+  for(let i=0;i<(mobile?3100:12000);i++){ctx.fillStyle='rgba(5,21,21,'+rand()*.42+')';ctx.fillRect(rand()*w,rand()*h,rand()*3,rand()*13)}
  });
  // Worn lithographs and institutional notices, drawn once into their materials.
- function distressed(g,w,h,amount=3700){
+ function distressed(g,w,h,amount=mobile?1300:3700){
    for(let k=0;k<amount;k++){
      g.fillStyle=rand()>.43?'#493a2742':'#f6e6c82f';
      g.fillRect(rand()*w,rand()*h,rand()*4+.4,rand()*4+.4);
@@ -270,7 +290,7 @@ function buildCampus(T,scene,camera,tex) {
      g.save();g.rotate(i*pi/30);g.fillRect(-2,-161,4,i%5===0?16:7);g.restore();
    }
    g.fillRect(-5,-87,10,106);g.rotate(1.36);g.fillRect(-4,-146,8,172);disc(12,'#723124');
-   for(let i=0;i<2400;i++){g.fillStyle='#58431b30';g.fillRect(rand()*350-175,rand()*350-175,rand()*3,rand()*5)}
+   for(let i=0;i<(mobile?850:2400);i++){g.fillStyle='#58431b30';g.fillRect(rand()*350-175,rand()*350-175,rand()*3,rand()*5)}
  });
  paint('brickHole',440,362,(g,w,h)=>{
    let ang=0;g.translate(w*.5,h*.5);g.beginPath();
@@ -284,9 +304,13 @@ function buildCampus(T,scene,camera,tex) {
  });
  function pipe(points,r=.015,col=0x171918,steps=14,edges=5){
    const c=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(p[0],p[1]+lift,p[2])));
+   if(mobile){steps=Math.min(8,steps);edges=Math.min(6,edges)}
    const geo=new T.TubeGeometry(c,steps,r,edges,false);
    const src=geo.attributes,buf=batch('plain');
-   for(const i of geo.index.array){
+   if(mobile)indexShape(buf,geo);
+   const count=mobile?src.position.count:geo.index.count;
+   for(let j=0;j<count;j++){
+     const i=mobile?j:geo.index.array[j];
      let a=src.position,e=src.normal;
      buf.pos.push(a.getX(i),a.getY(i),a.getZ(i));buf.normal.push(e.getX(i),e.getY(i),e.getZ(i));
      buf.uv.push(0,0);buf.tone.push((col>>16&255)/255,(col>>8&255)/255,(col&255)/255,0);
@@ -606,7 +630,7 @@ function buildCampus(T,scene,camera,tex) {
  // Bake soft contacts and long cast shadows from the nearest fixture.
  // The red channel holds occlusion, green the dampness, blue low-frequency dirt.
  function lightMask(){
-   const unit=24, W=unit*36,H=unit*30;
+   const unit=mobile?14:24, W=unit*36,H=unit*30;
    const map=document.createElement('canvas');map.width=W;map.height=H;
    const g=map.getContext('2d',{willReadFrequently:true});
    g.fillStyle='#fff';g.fillRect(0,0,W,H);
@@ -647,14 +671,16 @@ function buildCampus(T,scene,camera,tex) {
        }
      }
    }
-   for(let k=0;k<6;k++){cloud(dirt,64>>k,.69**k);cloud(wet,44>>k,.62**k);}
+   for(let k=0;k<(mobile?5:6);k++){
+     cloud(dirt,(mobile?38:64)>>k,.69**k);cloud(wet,(mobile?26:44)>>k,.62**k);
+   }
    for(let i=0;i<W*H;i++){
      const j=i*4;data[j+1]=103+wet[i]*197;
      data[j+2]=129+dirt[i]*168;
    }
    const temp=document.createElement('canvas');temp.width=W;temp.height=H;
    temp.getContext('2d').putImageData(pix,0,0);
-   const t=new T.CanvasTexture(temp);t.anisotropy=2;return t;
+   const t=new T.CanvasTexture(temp);t.anisotropy=mobile?1:2;return t;
  }
  U.mask.value=lightMask();
  // Broken plaster, torn sheets and splinters collect beneath leaking walls.
@@ -669,17 +695,18 @@ function buildCampus(T,scene,camera,tex) {
    for(let j=0;j<count;j++){
      const p=ring[j],q=ring[(j+1)%count],l=.78+rand()*.28;
      for(let pt of [p,[x,h,z],q]){
+       if(mobile)b.indices.push(b.pos.length/3);
        b.pos.push(...pt);b.tone.push(v*l,v*l*.94,v*l*.86,0);b.uv.push(0,0);
        b.normal.push((p[0]-x)/r*.42,.87,(p[2]-z)/r*.42);
      }
    }
  }
- for(let j=0;j<84;j++){
+ for(let j=0;j<(mobile?48:84);j++){
    let x=rand()*34-17,z=rand()*28-14;
    if(j%4===0)x=(j%8===0?1:-1)*(1+rand()*.95);
    if(j%6===0)z=rand()*2.5-1.25;
    if(j%3===1||j===0)for(let k=0;k<1+rand()*3;k++)box(x+rand()*.7,.009+rand()*.005,z+rand()*.45,.213,.004,.299,0xd5ccb7,'paper'+k%3,rand()*pi);
-   for(let i=0;i<10+rand()*12;i++){
+   for(let i=0;i<(mobile?5+rand()*6:10+rand()*12);i++){
      let spread=rand()**2*1.17;
      shard(x+spread*(rand()-.5)*1.8,z+spread*(rand()-.5)*2.4,.017+rand()**3*.092);
    }
@@ -689,9 +716,13 @@ function buildCampus(T,scene,camera,tex) {
  for(let [id,b] of batches){
   const geo=new T.BufferGeometry();
   for(let [att,key,n] of [['position','pos',3],['normal','normal',3],['uv','uv',2],['tone','tone',4]])geo.setAttribute(att,new T.Float32BufferAttribute(b[key],n));
+  if(mobile)geo.setIndex(b.indices);
   const bump={wall:1,ceiling:.68,floor:1,wood:.72,metal:1,brick:1}[id]||0;
   const kind={floor:1,exit:2,redLamp:3,flickering:4}[id]||0;
-  const mat=new T.ShaderMaterial({uniforms:{...U,kind:{value:kind},bump:{value:bump},image:{value:tex[id]}},vertexShader,fragmentShader});
+  // Keep alpha testing only on cutouts so mobile GPUs can reject occluded fragments early.
+  const defines=mobile?{MOBILE:1}:{};
+  if(mobile&&(bump||id==='plain'))defines.OPAQUE_BATCH=1;
+  const mat=new T.ShaderMaterial({defines,uniforms:{...U,kind:{value:kind},bump:{value:bump},image:{value:tex[id]}},vertexShader,fragmentShader});
   const mesh=new T.Mesh(geo,mat);mesh.matrixAutoUpdate=false;scene.add(mesh);
  }
  batches.clear();
@@ -748,8 +779,8 @@ function buildCampus(T,scene,camera,tex) {
  }));
  scatter.renderOrder=2;scene.add(scatter);
  const shadow=new T.Mesh(new T.PlaneGeometry(1.34,1.1),shmat);shadow.rotation.x=-pi/2;scene.add(shadow);
- const dustGeo=new T.BufferGeometry(),pts=[];
- for(let i=0;i<3300;i++)pts.push(rand()*36-18,rand()*3.9-.3,rand()*30-15);
+ const dustGeo=new T.BufferGeometry(),pts=[],dustCount=mobile?930:3300;
+ for(let i=0;i<dustCount;i++)pts.push(rand()*36-18,rand()*3.9-.3,rand()*30-15);
  dustGeo.setAttribute('position',new T.Float32BufferAttribute(pts,3));
  const dust=new T.Points(dustGeo,new T.PointsMaterial({color:0xefd19c,transparent:true,depthWrite:false,size:.012,opacity:.24,blending:T.AdditiveBlending}));
  scene.add(dust);
@@ -792,7 +823,7 @@ function buildCampus(T,scene,camera,tex) {
     ambient.intensity=1.01*brightness;headLamp.intensity=0;
     front.color.setHex(0xffe6d3)
   }
-  dust.geometry.setDrawRange(0,fx.high===false?1700:3300);
+  dust.geometry.setDrawRange(0,fx.high===false?(mobile?500:1700):dustCount);
   dust.position.y=Math.sin(t*.25)*.34;dust.position.x=.37*Math.cos(t*.22);
  }
  return {solids,walls,lockers,items,update};

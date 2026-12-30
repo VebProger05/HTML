@@ -2,14 +2,26 @@
    Portrait: frontal 3:4 crop, hairline to chin. Eyes at (.29,.40) and (.71,.40). */
 function createStalker(THREE) {
   'use strict';
+  const mobile=!!window.K13Perf?.mobile;
   const T=THREE, pi=Math.PI, tau=2*pi, sin=Math.sin, cos=Math.cos;
   const sat=x=>Math.max(0,Math.min(x,1)), mix=(a,b,f)=>a+(b-a)*f;
   const smooth=x=>(x=sat(x),x*x*(3-2*x)), bell=x=>Math.exp(-x*x);
   let seed=31815;
   function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+  // All procedural maps are deterministic. Reuse just the canvas and
+  // random state, giving each instance its own disposable texture object.
+  const surfaces=mobile?(createStalker.surfaces??=[]):null;
+  let surfaceIndex=0;
   function paint(w,h,fn){
-    const c=document.createElement('canvas');c.width=w;c.height=h;
-    const x=c.getContext('2d',{willReadFrequently:true});fn(x,w,h);
+    const id=surfaceIndex++,cached=surfaces?.[id];
+    if(cached){
+      seed=cached.seed;
+      const t=new T.CanvasTexture(cached.canvas);t.colorSpace=T.SRGBColorSpace;return t
+    }
+    const scale=mobile?Math.min(1,320/Math.max(w,h)):1;
+    const c=document.createElement('canvas');c.width=Math.round(w*scale);c.height=Math.round(h*scale);
+    const x=c.getContext('2d',{willReadFrequently:true});x.scale(c.width/w,c.height/h);fn(x,w,h);
+    if(surfaces)surfaces[id]={canvas:c,seed};
     const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace;return t;
   }
   function stain(c,x,y,w,h,color,angle=0){
@@ -23,7 +35,7 @@ function createStalker(THREE) {
     else {c.fillStyle=color;c.fill(p)}
   }
   function grain(c,w,h,power){
-    const frame=c.getImageData(0,0,w,h),a=frame.data;
+    const frame=c.getImageData(0,0,c.canvas.width,c.canvas.height),a=frame.data;
     for(let i=0;i<a.length;i+=4){
       const d=power*(rand()+rand()-1);
       a[i]+=d;a[i+1]+=d;a[i+2]+=d;
@@ -95,7 +107,7 @@ function createStalker(THREE) {
     }
     grain(c,w,h,21)
   });
-  const fabric=paint(256,256,(c,w,h)=>{
+  const fabric=mobile?null:paint(256,256,(c,w,h)=>{
     c.fillStyle='#bebcb0';c.fillRect(0,0,w,h);
     for(let i=0;i<w;i+=3){c.fillStyle='#241d1a17';c.fillRect(i,0,1,h);c.fillRect(0,i,w,1)}
     for(let i=0;i<420;i++)stain(c,rand()*w,rand()*h,rand()*18,rand()*25,'rgba(31,27,18,'+rand()*.32+')');
@@ -105,7 +117,7 @@ function createStalker(THREE) {
     }
     grain(c,w,h,55)
   });
-  fabric.wrapS=fabric.wrapT=T.RepeatWrapping;
+  if(fabric)fabric.wrapS=fabric.wrapT=T.RepeatWrapping;
   const cloth=new T.MeshPhongMaterial({map:fabric,vertexColors:true,shininess:7,specular:0x090807,side:T.DoubleSide});
   const details=new T.MeshPhongMaterial({vertexColors:true,shininess:16,specular:0x16120e,side:T.DoubleSide});
   const skin=new T.MeshPhongMaterial({map:mask,shininess:8,specular:0x15120f,emissive:0x110f0e,emissiveMap:mask});
@@ -146,7 +158,7 @@ function createStalker(THREE) {
     return g
   }
   function ellipse(parent,col,x,y,z,w,h,d,rx=0,ry=0,rz=0,mat=cloth){
-    piece(parent,new T.SphereGeometry(1,12,9).scale(w,h,d),col,x,y,z,rx,ry,rz,mat)
+    piece(parent,new T.SphereGeometry(1,mobile?8:12,mobile?6:9).scale(w,h,d),col,x,y,z,rx,ry,rz,mat)
   }
   function box(parent,col,x,y,z,w,h,d,rx=0,ry=0,rz=0,mat=cloth){
     piece(parent,new T.BoxGeometry(w,h,d),col,x,y,z,rx,ry,rz,mat)
@@ -161,6 +173,7 @@ function createStalker(THREE) {
   function gridFaces(i,a,b){i.push(a,a+1,b,a+1,b+1,b)}
   // A tailored cross-section, from hem to collar. Optional folds follow the seam.
   function cut(rows,n=20,pleat=.03,torn=0){
+    if(mobile)n=Math.max(8,Math.round(n*.6));
     const p=[],uv=[],i=[],colors=[];
     rows.forEach(([y,rx,rz,cz=0,brightness=1],j)=>{
       for(let k=0;k<=n;k++){
@@ -200,8 +213,9 @@ function createStalker(THREE) {
     }
     return [x,y,z]
   }
+  const headColumns=mobile?56:92;
   function headMesh(){
-    const p=[],uv=[],i=[],n=92,rings=76;
+    const p=[],uv=[],i=[],n=headColumns,rings=mobile?46:76;
     for(let j=0;j<=rings;j++){
       const y=mix(-.164,.183,j/rings);
       for(let k=0;k<=n;k++){
@@ -217,7 +231,7 @@ function createStalker(THREE) {
   const portraitGeo=skullMesh.geometry.clone(),cols=[];
   const pos=portraitGeo.attributes.position;
   for(let k=0;k<pos.count;k++){
-    const x=pos.getX(k),y=pos.getY(k),z=pos.getZ(k),a=(k%93/92-.5)*tau;
+    const x=pos.getX(k),y=pos.getY(k),z=pos.getZ(k),a=(k%(headColumns+1)/headColumns-.5)*tau;
     const fade=smooth((.132-y)/.025)*smooth((y+.164)/.014)*smooth((1.54-Math.abs(a))/.41)*smooth((.112-Math.abs(x))/.014);
     cols.push(1,1,1,fade);pos.setXYZ(k,x,y,z+.00065)
   }
@@ -251,13 +265,36 @@ function createStalker(THREE) {
       const avg=(rgb.charCodeAt(ix-6)+rgb.charCodeAt(ix+6)+rgb.charCodeAt(ix-798)+rgb.charCodeAt(ix+798))/4;
       return sat((c+.39*(c-avg))/255)
     };
-    for(let j=0;j<=156;j++){
+    // Sample all portrait pixels into a texture, so the expression and
+    // blink morphs can run on a much smaller surface without pixel loss.
+    const stride=mobile?3:1,width=132/stride+1;
+    let faceMap=skinGrain;
+    if(mobile){
+      if(!createStalker.portraitPixels){
+        const pixels=new Uint8ClampedArray(133*157*4);
+        for(let i=0;i<133*157;i++){
+          col.setRGB(sample(i,0),sample(i,1),sample(i,2),T.SRGBColorSpace);
+          const l=.35*col.r+.5*col.g+.15*col.b;
+          col.setRGB((.62*col.r+.38*l)*.94,(.67*col.g+.33*l)*1.07,(.68*col.b+.32*l)*1.17).convertLinearToSRGB();
+          pixels[i*4]=col.r*255;pixels[i*4+1]=col.g*255;pixels[i*4+2]=col.b*255;pixels[i*4+3]=255
+        }
+        createStalker.portraitPixels=new Uint8Array(pixels.buffer)
+      }
+      faceMap=new T.DataTexture(createStalker.portraitPixels,133,157);
+      faceMap.colorSpace=T.SRGBColorSpace;faceMap.magFilter=T.LinearFilter;faceMap.minFilter=T.LinearMipmapLinearFilter;
+      faceMap.generateMipmaps=true;faceMap.needsUpdate=true
+    }
+    for(let j=0;j<=156;j+=stride){
       const y=.132-.296*j/156;
-      for(let k=0;k<=132;k++){
+      for(let k=0;k<=132;k+=stride){
         const angle=(k/132-.5)*3.04,v=sculpt(y,angle),idx=j*133+k;
         const x=v[0],u=Math.abs(x),side=Math.sign(x)||1;
-        p.push(x,y,v[2]+.0024);uv.push(k/132,1-j/156);
-        col.setRGB(sample(idx,0),sample(idx,1),sample(idx,2),T.SRGBColorSpace);
+        p.push(x,y,v[2]+.0024);
+        if(mobile)uv.push((k+.5)/133,(j+.5)/157);
+        else{
+          uv.push(k/132,1-j/156);
+          col.setRGB(sample(idx,0),sample(idx,1),sample(idx,2),T.SRGBColorSpace)
+        }
         const f=smooth((1.52-Math.abs(angle))/.35)*smooth(j/9)*smooth((156-j)/6);
         const l=.35*col.r+.5*col.g+.15*col.b;
         const orbital=bell((u-.048)/.036),hollow=orbital*bell((y-.010)/.024);
@@ -272,7 +309,8 @@ function createStalker(THREE) {
         const welt=.14*bell((x+.056+.003*sin(y*118))/.0014)*bell((y+.034)/.026);
         const occ=(1-.54*hollow-.18*trough-.22*cheek-.48*nostril-.39*bow-.20*underLip-.10*fold-welt)
           *(1-.49*scalp)*(1-.47*temple)*(1-.62*chin)*(1+.032*sin(idx*435.2));
-        rgba.push((.62*col.r+.38*l)*occ*.94,(.67*col.g+.33*l)*occ*1.07,(.68*col.b+.32*l)*occ*1.17,f);
+        if(mobile)rgba.push(occ,occ,occ,f);
+        else rgba.push((.62*col.r+.38*l)*occ*.94,(.67*col.g+.33*l)*occ*1.07,(.68*col.b+.32*l)*occ*1.17,f);
         // Two small relative blend shapes. Facial animation stays attached to
         // the sampled colours, including the eyelids and corners of the mouth.
         const corner=bell((u-.036)/.021)*bell((y+.091)/.017);
@@ -281,14 +319,14 @@ function createStalker(THREE) {
         const eye=bell(((u-.048)/.026)**2)*bell(((y-.015)/.012)**2);
         expression.push(.0038*side*corner,-.0053*brow+.0087*corner*(1+.19*side)-.0021*lip,.0006*(corner+brow));
         blink.push(0,(.013-y)*eye*.97,.00035*eye)
-        if(j&&k<132)gridFaces(i,idx,idx-133);
+        if(j&&k<132){const vertex=j/stride*width+k/stride;gridFaces(i,vertex,vertex-width)}
       }
     }
     const g=geo(p,uv,i);
     g.setAttribute('color',new T.Float32BufferAttribute(rgba,4));
     g.morphTargetsRelative=true;
     g.morphAttributes.position=[new T.Float32BufferAttribute(expression,3),new T.Float32BufferAttribute(blink,3)];
-    const m=mesh(head,g,new T.MeshPhongMaterial({map:skinGrain,bumpMap:skinGrain,bumpScale:.00018,vertexColors:true,transparent:true,depthWrite:false,shininess:26,specular:0x100f0d}));
+    const m=mesh(head,g,new T.MeshPhongMaterial({map:faceMap,bumpMap:mobile?null:skinGrain,bumpScale:.00018,vertexColors:true,transparent:true,depthWrite:false,shininess:26,specular:0x100f0d}));
     m.renderOrder=1;
     return m
   })();
@@ -338,20 +376,20 @@ function createStalker(THREE) {
       points.push(x,y,depth);tex.push(.5+a/tau*2,.17+u*.83+Math.min(t,0));
       color.push(.75*light,.89*light,1.10*light)
     }
-    const steps=100;
+    const steps=mobile?60:100,locks=mobile?88:162,segments=mobile?4:6;
     for(let row=0;row<=18;row++)for(let k=0;k<=steps;k++){
       const a=(k/steps-.5)*tau,t=row/18;
       hairPoint(a,t,0,.90);
       const b=row*(steps+1)+k;if(k<steps&&row)gridFaces(index,b-steps-1,b)
     }
     // Staggered, curved locks overlap the base, with fine irregular tips over the temples.
-    for(let k=0;k<162;k++){
-      const a=((k+rand())/162-.5)*tau,fore=smooth((cos(a)-.22)/.63);
+    for(let k=0;k<locks;k++){
+      const a=((k+rand())/locks-.5)*tau,fore=smooth((cos(a)-.22)/.63);
       const w=.021+rand()*.073,tip=-.024-rand()*.079-.026*fore;
       const top=.24+rand()*.42,drift=(rand()-.5)*.25+.22*fore;
       const tone=.46+rand()*.77;
-      for(let row=0;row<=6;row++){
-        const t=row/6,u=mix(tip,top,t),width=(.025+sin(t*pi*.84)**.70)*w;
+      for(let row=0;row<=segments;row++){
+        const t=row/segments,u=mix(tip,top,t),width=(.025+sin(t*pi*.84)**.70)*w;
         const center=a+drift*(1-t)**2;
         for(let j=-1;j<=1;j++){
           const b=points.length/3;
@@ -416,8 +454,11 @@ function createStalker(THREE) {
     grain(c,w,h,29)
   });
   knit.wrapS=knit.wrapT=T.RepeatWrapping;
-  const jacket=new T.MeshPhongMaterial({map:knit,vertexColors:true,side:T.DoubleSide,specular:0x090706,shininess:5});
-  const denim=new T.MeshPhongMaterial({map:knit,vertexColors:true,side:T.DoubleSide,specular:0x050506,shininess:9});
+  // Share one cloth material on small screens so the rigid pieces of
+  // each leg, shoe and coat can be submitted together.
+  if(mobile)cloth.map=knit;
+  const jacket=mobile?cloth:new T.MeshPhongMaterial({map:knit,vertexColors:true,side:T.DoubleSide,specular:0x090706,shininess:5});
+  const denim=mobile?cloth:new T.MeshPhongMaterial({map:knit,vertexColors:true,side:T.DoubleSide,specular:0x050506,shininess:9});
   const flesh=0x976f5c;
   // A short, broad neck with a gently sloping trapezius and jaw shadow.
   const neckline=cut([[.645,.15,.095,.002,.26],[.683,.146,.102,.008,.50],[.701,.134,.104,.013,.74],[.733,.109,.095,.017,.77],[.778,.093,.090,.023,.63],[.806,.087,.088,.032,.54],[.854,.080,.083,.047,.43],[.912,.077,.079,.052,.30]],36,.003);
@@ -458,7 +499,7 @@ function createStalker(THREE) {
       .0038*sin(48*y+5*sin(a))*(bell((y-.044)/.107)+.36*bell((y-.595)/.13))
   }
   {
-    const p=[],tex=[],idx=[],color=[],n=68;
+    const p=[],tex=[],idx=[],color=[],n=mobile?38:68;
     teeRows.forEach(([y,w,d,z,brightness],j)=>{
       for(let k=0;k<=n;k++){
         const a=(k/n-.5)*tau,x=w*sin(a),v=cos(a),wrinkle=folds(a,y);
@@ -475,7 +516,7 @@ function createStalker(THREE) {
   }
   // Ring at the round neck, lowered in front.
   {
-    const p=[],uv=[],i=[],n=44;
+    const p=[],uv=[],i=[],n=mobile?26:44;
     for(let j=0;j<3;j++)for(let k=0;k<=n;k++){
       const a=(k/n-.5)*tau,v=cos(a),scale=1.09-j*.045;
       p.push(.118*scale*sin(a),.715+j*.012-.057*smooth((v-.31)/.69),.016+.113*scale*v);
@@ -497,7 +538,7 @@ function createStalker(THREE) {
     [.765,.141,.127,.105,.113,.76,-.007],[.795,.132,.128,.119,.124,.64,-.012]
   ];
   for(const s of [-1,1]){
-    const n=33;
+    const n=mobile?20:33;
     function point(j,k){
       const [y,w,d,left,right,shade,off]=shell[j],u=k/n;
       const a=mix(Math.asin((s<0?left:right)/w),pi,u);

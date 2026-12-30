@@ -17,7 +17,7 @@ function createRoom404(T,scene,cam,surfaces={}){
  }
  const spawn={x:0,z:3.72,yaw:0,pitch:-.025};
  const white=0xffebc6,iron=0x292a31,wood=0x925434,red=0xc83824,teal=0x205d61,cream=0xffdb94;
- const cube=new T.BoxGeometry(1,1,1),sphere=new T.SphereGeometry(1,16,10),tube=new T.CylinderGeometry(1,1,1,16),sheet=new T.PlaneGeometry(1,1);
+ const cube=new T.BoxGeometry(1,1,1),sphere=new T.SphereGeometry(1,K13Perf.mobile?10:16,K13Perf.mobile?6:10),tube=new T.CylinderGeometry(1,1,1,K13Perf.mobile?9:16),sheet=new T.PlaneGeometry(1,1);
  const chunks=new Map(),vv=new T.Vector3(),nn=new T.Vector3(),eu=new T.Euler(),tint=new T.Color();
  function part(mesh,x,y,z,w,h,d,c,mat='',yaw=0,pitch=0,roll=0){
    if(!chunks.has(mat))chunks.set(mat,{verts:[],norm:[],rgb:[],uv:[],idx:[]});
@@ -43,16 +43,16 @@ function createRoom404(T,scene,cam,surfaces={}){
    if(d>.00001)part(tube,a[0]+dx/2,a[1]+dy/2,a[2]+dz/2,r,d,r,c,mat,Math.atan2(dx,dz),Math.acos(dy/d))
  }
  function image(w,h,draw){
-   const cv=document.createElement('canvas');cv.width=w;cv.height=h;
-   const g=cv.getContext('2d');
-   g.textBaseline='middle';g.textAlign='center';g.fillStyle='white';draw(g,w,h);
-   const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;return tex
+   const cv=K13Perf.texture(w,h,g=>{
+     g.textBaseline='middle';g.textAlign='center';g.fillStyle='white';draw(g,w,h)
+   });
+   const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=K13Perf.mobile?1:4;return tex
  }
  function rect(g,c,x,y,w,h){g.fillStyle=c;g.fillRect(x,y,w,h)}
  function txt(g,str,x,y,size,color,wide,font='Oswald, Arial'){
    g.font='bold '+size+'px '+font;g.fillStyle=color;g.fillText(str,x,y,wide)
  }
- function grain(g,w,h,n=6500){for(let i=0;i<n;i++)rect(g,R()<.5?'#28170329':'#ffffef37',R()*w,R()*h,R()*3,2)}
+ function grain(g,w,h,n=6500){if(K13Perf.mobile)n=Math.ceil(n*.35);for(let i=0;i<n;i++)rect(g,R()<.5?'#28170329':'#ffffef37',R()*w,R()*h,R()*3,2)}
  function panel(tex,x,y,z,w,h,yaw=0,intensity=.87,pitch=0,roll=0,clear=false){
    const m=new T.Mesh(sheet,new T.MeshBasicMaterial({map:tex,color:new T.Color().setScalar(intensity),transparent:clear,depthWrite:!clear}));
    m.scale.set(w,h,1);m.position.set(x,y,z);m.rotation.set(pitch,yaw,roll,'YXZ');group.add(m);return m

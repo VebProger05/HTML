@@ -4,6 +4,7 @@
  */
 window.rival13=function rival13(T,scene,kind){
  'use strict';
+ const mobile=!!window.K13Perf?.mobile;
  const {sin,cos,min,max,PI,hypot}=Math,clamp=(n,a,b)=>max(a,min(n,b));
  const coach=kind===1,blind=kind===2,mop=kind===3,eternal=kind===4,librarian=kind===5,
        twin=kind===6,faceless=kind===7,math=kind===8,dean=kind===9,ghost=kind===12,friend=kind===13;
@@ -26,6 +27,7 @@ window.rival13=function rival13(T,scene,kind){
  function buffer(j){if(!batch.has(j))batch.set(j,{xyz:[],tri:[],rgb:[]});return batch.get(j)}
  // Rings ordered bottom-to-top. The fifth field is the front-back displacement.
  function shape(j,c,x,y,z,rows,n=12,rot=null,pleat=0){
+   if(mobile&&n>5)n=max(5,Math.round(n*.67));
    const b=buffer(j),base=b.xyz.length/3,clr=color(c);
    for(let l=0;l<rows.length;l++){
     const [h,w,d=w,f=1,dz=0,dx=0]=rows[l];
@@ -43,7 +45,7 @@ window.rival13=function rival13(T,scene,kind){
  }
  function rotation(rx,ry,rz){return new T.Quaternion().setFromEuler(euler.set(rx,ry,rz))}
  function ell(j,c,x,y,z,w,h,d,rx=0,ry=0,rz=0,n=9){
-    const points=[],steps=n>=13?7:5;
+    const points=[],steps=mobile?(n>=13?5:4):(n>=13?7:5);
     for(let i=0;i<=steps;i++){let a=PI*(i/steps-.5),f=cos(a);points.push([h*sin(a),max(.0001,w*f),max(.0001,d*f),.88+.12*sin(a)])}
     shape(j,c,x,y,z,points,n,(rx||ry||rz)?rotation(rx,ry,rz):null)
  }

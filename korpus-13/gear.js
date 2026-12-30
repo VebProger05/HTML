@@ -1,8 +1,9 @@
 // Equipment and interactive clues. World units are metres, item centres are shared with the map.
 function makeGear(T,scene){
  'use strict';
+ const mobile=globalThis.K13Perf?.mobile ?? (typeof matchMedia==='function' && matchMedia('(pointer: coarse)').matches);
  const pi=Math.PI,{sin,cos,abs}=Math;
- const groups=[],all=[],flat=new Map(),round=new T.SphereGeometry(1,20,12),unit=new T.BoxGeometry(1,1,1),cyl=new T.CylinderGeometry(1,1,1,24);
+ const groups=[],all=[],flat=new Map(),round=new T.SphereGeometry(1,mobile?10:20,mobile?7:12),unit=new T.BoxGeometry(1,1,1),cyl=new T.CylinderGeometry(1,1,1,mobile?12:24);
  function group(par,x=0,y=0,z=0){
   const g=new T.Group();g.position.set(x,y,z);par.add(g);return g
  }
@@ -18,7 +19,7 @@ function makeGear(T,scene){
  const box=(g,...a)=>mesh(g,unit,...a),wheel=(g,...a)=>mesh(g,cyl,...a),sphere=(g,...a)=>mesh(g,round,...a);
  function texture(w,h,draw,emission=0){
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');draw(c,w,h);
-  const image=new T.CanvasTexture(cv);image.colorSpace=T.SRGBColorSpace;image.anisotropy=4;
+  const image=new T.CanvasTexture(cv);image.colorSpace=T.SRGBColorSpace;image.anisotropy=mobile?1:4;
   return new T.MeshPhongMaterial({map:image,emissiveMap:image,emissive:emission,shininess:12,specular:0x151513})
  }
  function plate(s,bg='#261f17',fg='#d8c4a3',em=0x534735){
@@ -123,22 +124,36 @@ function makeGear(T,scene){
  }
  const flashLight=new T.Sprite(new T.SpriteMaterial({map:glowTex.map,transparent:true,color:0xff7740,depthWrite:false,blending:T.AdditiveBlending}));
  flashLight.position.set(0,.194,0);clock.add(flashLight);clock.visible=false;
- // Freeze matrices and merge static boxes per group where possible.
+ // Small props often have several solid colours. Bake those into vertex colours
+ // to render each item with one Phong call, keeping signs and lights independent.
+ const solid=mobile?new T.MeshPhongMaterial({vertexColors:true,shininess:26,specular:0x24231f}):null;
  for(const g of [...all.map(a=>a.group),door,clock]){
   const buckets=new Map();
   for(const q of g.children)if(q.isMesh){
-   if(!buckets.has(q.material))buckets.set(q.material,[]);
-   buckets.get(q.material).push(q)
+   const key=mobile&&q.material.isMeshPhongMaterial&&!q.material.map?solid:q.material;
+   if(!buckets.has(key))buckets.set(key,[]);
+   buckets.get(key).push(q)
   }
   for(const [mat,list] of buckets)if(list.length>=2){
-    const pos=[],uv=[],n=[];
+    const pos=[],uv=[],n=[],colors=[],indices=[];
     for(const q of list){
-     q.updateMatrix();let s=q.geometry.toNonIndexed().applyMatrix4(q.matrix);
+     q.updateMatrix();
+     const s=(mobile?q.geometry.clone():q.geometry.toNonIndexed()).applyMatrix4(q.matrix);
+     if(mobile){
+       const offset=pos.length/3;
+       for(const i of s.index.array)indices.push(offset+i);
+       if(mat===solid){
+         const {r,g,b}=q.material.color;
+         for(let j=0;j<s.attributes.position.count;j++)colors.push(r,g,b);
+       }
+     }
      pos.push(...s.attributes.position.array);uv.push(...s.attributes.uv.array);n.push(...s.attributes.normal.array);
      s.dispose();g.remove(q)
     }
     const geo=new T.BufferGeometry();
     for(const [k,data,len] of [['position',pos,3],['uv',uv,2],['normal',n,3]])geo.setAttribute(k,new T.Float32BufferAttribute(data,len));
+    if(mobile)geo.setIndex(indices);
+    if(mat===solid)geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
     g.add(new T.Mesh(geo,mat))
   }
  }

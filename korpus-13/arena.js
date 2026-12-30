@@ -142,7 +142,7 @@ function createArena({T,renderer,sound,home,muted,flash}){
    batches.clear()
  }
  function canvasTexture(w,h,paint){
-   const el=document.createElement('canvas');el.width=w;el.height=h;paint(el.getContext('2d',{willReadFrequently:true}),w,h);
+   const el=K13Perf.texture(w,h,paint);
    const tex=new T.CanvasTexture(el);tex.colorSpace=T.SRGBColorSpace;return tex
  }
  function plane(o,w,h,x,y,z,map,basic=false,alpha=false){
@@ -1022,5 +1022,7 @@ function createArena({T,renderer,sound,home,muted,flash}){
    seq++;silence();release();active=false;phase='closed';portraitClosing=null;
    ui.hidden=true;clearSheet();hideModels();fighters=[];clinch=null;resetEffects()
  }
- return {open,frame,pause,close}
+ return {open,frame,pause,close,get idle(){
+   return phase==='paused'||phase==='help'?600:phase==='choose'||phase==='portrait'?100:0
+ }}
 }

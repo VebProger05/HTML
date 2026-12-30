@@ -315,3 +315,10 @@ body.grabbed #assist{height:50px;bottom:9%;right:50%;transform:translateX(50%);b
 @media(max-aspect-ratio:3/4){
  #cut{background:linear-gradient(180deg,#020506aa,transparent 23%,transparent 73%,#020506 95%)}
 }
+
+/* Blur and animated film otherwise composite the entire screen over WebGL. */
+html.k13-mobile #film{display:none!important}
+html.k13-mobile :is(#panel,#fcSheet,#duoSheets,.dim13,#haha404,#lk13 .sh,#top button,#closePanel,#touch button,#defence button){
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important
+}
+html.k13-mobile #panel{background:#030708cd}

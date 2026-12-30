@@ -6,10 +6,11 @@
 window.furnish13=function(T,scene,level,spots,tex={}){
  const {sin,cos,PI}=Math,q=PI*.5;
  if(!spots?.length)return ()=>{};
+ const mobile=window.K13Perf?.mobile??matchMedia('(pointer:coarse)').matches;
  const group=new T.Group();group.name='Корпус 13 · обстановка';scene.add(group);
  const batches=new Map(),moving=[],maps=new Map(),materials=new Map(),geometry=new Map();
  const base=new T.Object3D(),origin=new T.Object3D(),local=new T.Object3D(),world=new T.Matrix4(),ink=new T.Color();
- let pivot=null,seed=217+level;
+ let pivot=null,seed=217+level,spot=0;
  const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  function pivotAt(x,y,z,fn){
     const j=new T.Object3D();j.position.set(x,y,z);j.updateMatrix();
@@ -54,19 +55,21 @@ window.furnish13=function(T,scene,level,spots,tex={}){
  }
  function geo(kind){
    if(!geometry.has(kind)){
-     geometry.set(kind,kind==='box'?new T.BoxGeometry():kind==='orb'?new T.SphereGeometry(.5,12,8):
-       kind==='ring'?new T.TorusGeometry(.44,.06,6,24):
-       kind==='sheet'?new T.PlaneGeometry(1,1,16,16):kind==='sign'?new T.PlaneGeometry():
-       kind==='cone'?new T.CylinderGeometry(.13,.5,1,12):new T.CylinderGeometry(.5,.5,1,14))
+     geometry.set(kind,kind==='box'?new T.BoxGeometry():kind==='orb'?new T.SphereGeometry(.5,mobile?8:12,mobile?6:8):
+       kind==='stud'?new T.SphereGeometry(.5,6,4):
+       kind==='ring'?new T.TorusGeometry(.44,.06,mobile?4:6,mobile?14:24):
+       kind==='sheet'?new T.PlaneGeometry(1,1,mobile?7:16,mobile?7:16):kind==='sign'?new T.PlaneGeometry():
+       kind==='cone'?new T.CylinderGeometry(.13,.5,1,mobile?8:12):new T.CylinderGeometry(.5,.5,1,mobile?9:14))
    }
    return geometry.get(kind)
  }
  function put(kind,color,x,y,z,w,h,d,m='plain',rx=0,ry=0,rz=0){
+   if(mobile&&kind==='orb'&&Math.max(w,h,d)<.18)kind='stud';
    const key=kind+'_'+m;
    if(!batches.has(key))batches.set(key,{kind,m,list:[]});
    local.position.set(x,y,z);local.scale.set(w,h,d);local.rotation.set(rx,ry,rz,'YXZ');local.updateMatrix();
    const matrix=pivot?local.matrix.clone():new T.Matrix4().multiplyMatrices(origin.matrix,local.matrix);
-   batches.get(key).list.push({matrix,color,pivot})
+   batches.get(key).list.push({matrix,color,pivot,spot})
  }
  function b(...a){put('box',...a)}
  function c(color,x,y,z,r,h,m='plain',rx=0,rz=0){put('pipe',color,x,y,z,r,h,r,m,rx,0,rz)}
@@ -416,21 +419,50 @@ window.furnish13=function(T,scene,level,spots,tex={}){
    }
  }
  for(const [idx,{x,z}] of spots.entries()){
+   spot=idx;
    origin.position.set(x,0,z);
    // Show the labelled side to the central aisle. Respect square collision
    // footprints even on custom maps by rotating in quarter turns.
    origin.rotation.y=(Math.abs(x)>Math.abs(z)?(x>0?-q:q):z>0?PI:0);
    origin.updateMatrix();objects(idx)
  }
- const animated=[];
+ const animated=[],compact=[];
+ // Each fixture's instances are contiguous in a material batch. Filter those
+ // ranges only on visibility changes, not on every camera or shelf animation.
+ const shown=new Uint8Array(spots.length).fill(1);
  for(const {kind,m,list} of batches.values()){
     const mesh=new T.InstancedMesh(geo(kind),mat(m),list.length);
     mesh.name='Обстановка · '+kind+' / '+m;mesh.receiveShadow=true;mesh.castShadow=m!=='glass'&&m!=='lamp'&&kind!=='sheet'&&kind!=='sign';
-    const dyn=[];
+    const dyn=[],ranges=[];
     list.forEach((v,i)=>{
        mesh.setColorAt(i,ink.set(v.color));
-       if(v.pivot)dyn.push([i,v]);else mesh.setMatrixAt(i,v.matrix)
+       if(mobile){
+         if(i===0||v.spot!==list[i-1].spot)ranges.push({id:v.spot,first:i,end:i+1});
+         else ranges[ranges.length-1].end++;
+       }
+       if(v.pivot){v.slot=i;dyn.push(v)}else mesh.setMatrixAt(i,v.matrix)
     });
+    if(mobile){
+       mesh.frustumCulled=false;
+       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+       mesh.instanceColor.setUsage(T.DynamicDrawUsage);
+       const target=mesh.instanceColor.array,colors=target.slice();
+       compact.push(()=>{
+         let count=0,numDyn=0;
+         for(const range of ranges){
+           if(!shown[range.id])continue;
+           for(let j=range.first;j<range.end;j++){
+             const v=list[j];
+             if(v.pivot){v.slot=count;dyn[numDyn++]=v}
+             else mesh.setMatrixAt(count,v.matrix);
+             target[count*3]=colors[j*3];target[count*3+1]=colors[j*3+1];target[count*3+2]=colors[j*3+2];
+             count++
+           }
+         }
+         dyn.length=numDyn;mesh.count=count;mesh.visible=!!count;
+         mesh.instanceColor.needsUpdate=mesh.instanceMatrix.needsUpdate=true
+       })
+    }
     if(dyn.length){
        mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.frustumCulled=false;
        animated.push({mesh,dyn})
@@ -438,12 +470,20 @@ window.furnish13=function(T,scene,level,spots,tex={}){
     group.add(mesh)
  }
  const water=materials.get('water');
- function update(t){
+ function update(t,visible){
+    if(mobile&&visible){
+      let dirty=false;
+      for(let j=0;j<spots.length;j++){
+        const pos=spots[j],draw=+visible(pos.x,pos.z,1.9);
+        if(shown[j]!==draw){shown[j]=draw;dirty=true}
+      }
+      if(dirty)for(const pack of compact)pack()
+    }
     if(water)water.uniforms.age.value=t;
     for(const a of moving){a.fn(a.joint,t);a.joint.updateMatrix();a.mat.multiplyMatrices(a.parent,a.joint.matrix)}
     for(const {mesh,dyn} of animated){
-       for(const [i,v] of dyn)mesh.setMatrixAt(i,world.multiplyMatrices(v.pivot.mat,v.matrix));
-       mesh.instanceMatrix.needsUpdate=true
+       for(const v of dyn)mesh.setMatrixAt(v.slot,world.multiplyMatrices(v.pivot.mat,v.matrix));
+       if(dyn.length)mesh.instanceMatrix.needsUpdate=true
     }
  }
  update(0);return update

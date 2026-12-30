@@ -2,6 +2,7 @@
 // Each storey owns its geometry, collision map and interaction anchors. All
 // are in floor-local metres so the chase and the duel share one coordinate system.
 function createFloors(T,scene,cam,surfaces,baseLevel){
+ const mobile=globalThis.K13Perf?.mobile ?? (typeof matchMedia==='function' && matchMedia('(pointer: coarse)').matches);
  const {abs,sin,cos,PI,max,min,hypot}=Math,H=PI/2;
  const ids=[-1,1,2,3,4],cache=new Map();
  const names=['Подвал','Учебный корпус','Спортивный этаж','Общежитие','Крыша'];
@@ -22,11 +23,11 @@ function createFloors(T,scene,cam,surfaces,baseLevel){
  }
  const iron=0x8c968e,navy=0x32444c,black=0x15191a,cream=0xe6dcc0,ash=0xb9b59f,red=0xb33e25,
  gold=0xf1ba6a,brown=0x845331,white=0xffffff,teal=0x568d84,green=0x98f6c7;
- const cube=new T.BoxGeometry(1,1,1),cylinder=new T.CylinderGeometry(1,1,1,10);
- const plane=new T.PlaneGeometry(1,1),sphere=new T.SphereGeometry(1,12,8),ring=new T.TorusGeometry(1,.08,5,16);
+ const cube=new T.BoxGeometry(1,1,1),cylinder=new T.CylinderGeometry(1,1,1,mobile?7:10);
+ const plane=new T.PlaneGeometry(1,1),sphere=new T.SphereGeometry(1,mobile?9:12,mobile?6:8),ring=new T.TorusGeometry(1,.08,mobile?4:5,mobile?10:16);
  const vv=new T.Vector3(),nn=new T.Vector3(),qq=new T.Quaternion(),ee=new T.Euler();
  const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
- const texture=cv=>{const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=2;return t};
+ const texture=cv=>{const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=mobile?1:2;return t};
  const pixel=canvas(1,1);pixel.getContext('2d').fillStyle='white';pixel.getContext('2d').fillRect(0,0,1,1);
  const tex=Object.assign({plain:texture(pixel)},surfaces);
  const vertex=`
@@ -46,7 +47,9 @@ function createFloors(T,scene,cam,surfaces,baseLevel){
  float bar(vec2 p){return 1./(1.+sq(p.x*.9)+sq(p.y*6.));}
  void main(){
    vec4 texel=texture2D(surface,tc);
-   if(texel.a<.32)discard;
+   #ifndef OPAQUE_BATCH
+     if(texel.a<.32)discard;
+   #endif
    vec3 tint=sqrt(max(vec3(0.),texel.rgb))*paint.rgb;
    vec3 delta=pos-cameraPosition;
    float d=max(.001,length(delta));
@@ -58,10 +61,14 @@ function createFloors(T,scene,cam,surfaces,baseLevel){
    vec3 p=vec3(abs(pos.x),pos.y,abs(pos.z));
    vec2 box=floor(vec2(pos.x/8.,pos.z/6.4)+.5);
    vec3 source=vec3(box.x*8.,4.7,box.y*6.4)-pos;
+   #ifdef MOBILE
+   vec3 normal=normalize(N);
+   #else
    float grey=dot(tint,vec3(.23,.66,.11));
    vec3 dx=dFdx(pos),dy=dFdy(pos),sx=cross(dy,N),sy=cross(N,dx);
    float area=dot(dx,sx);
    vec3 normal=normalize(N-(sx*dFdx(grey)+sy*dFdy(grey))*sign(area)*min(205.,(.003+.007*fine)/max(.000001,abs(area))));
+   #endif
    float focus=max(0.,dot(-ray,normal));
    float cone=dot(ray,forward);
    float flashlight=beam*(.17*smoothstep(.806,.958,cone)+.98*smoothstep(.932,.995,cone))*(.2+.8*focus);
@@ -112,7 +119,8 @@ function createFloors(T,scene,cam,surfaces,baseLevel){
    L.name=names[ordinal];L.spawn={x:0,z:13,yaw:0};L.id=id;
    L.patrol=[[-15.55,-12.9],[-15.67,-4],[-15.8,12.41],[0,12.52],[15.51,12.51],[15.64,1.3],[15.61,-12.8],[0,-12.92],[0,-5],[0,5],[0,0]].map(([x,z])=>({x,z}));
    const batches=new Map(),add=(type,x,z,extra={})=>{const v={type,x,z,...extra};points.push(v);return v};
-   const atlas=canvas(1024,1024),g=atlas.getContext('2d'),tagList=new Map();
+   const side=mobile?640:1024,atlas=canvas(side,side),g=atlas.getContext('2d'),tagList=new Map();
+   g.scale(side/1024,side/1024);
    const localTex={atlas:texture(atlas)};
    const U={contact:{value:null},clock:{value:0},beam:{value:1},gain:{value:1},level:{value:id},fine:{value:1},
     accent:{value:new T.Vector3(...[[.11,.78,.62],[.26,.66,.74],[.99,.60,.25],[.64,.42,.76],[.18,.49,.95]][ordinal])},
@@ -576,7 +584,8 @@ function createFloors(T,scene,cam,surfaces,baseLevel){
    function matchHall(){
      // Vinyl competition mat with a centre circle, passivity band, rolled seams
      // and faded sponsor-free corner markings.
-     const mat=canvas(768,768),c=mat.getContext('2d');
+     const size=mobile?512:768,mat=canvas(size,size),c=mat.getContext('2d');
+     c.scale(size/768,size/768);
      c.fillStyle='#135584';c.fillRect(0,0,768,768);
      for(const [r,color] of [[341,'#b5271a'],[285,'#d7ad49'],[46,'#ab3a26'],[40,'#d5a94b']]){
        c.fillStyle=color;c.beginPath();c.arc(384,384,r,0,2*PI);c.fill()
@@ -830,7 +839,7 @@ function createFloors(T,scene,cam,surfaces,baseLevel){
      sky=new T.Mesh(new T.SphereGeometry(49,32,14),skyMat);
      sky.renderOrder=10;group.add(sky);
      const rainGeo=new T.BufferGeometry(),pts=[],tips=[];
-     for(let i=0;i<1850;i++){
+     for(let i=0;i<(mobile?650:1850);i++){
        const x=rand()*38-19,y=rand()*12,z=rand()*32-16;
        pts.push(x,y,z,x,y,z+.011);tips.push(0,.221)
      }
@@ -961,8 +970,9 @@ function createFloors(T,scene,cam,surfaces,baseLevel){
        }
      }
    }
-   const shadows=canvas(576,480),ctx=shadows.getContext('2d');
-   ctx.fillStyle='#fff';ctx.fillRect(0,0,576,480);ctx.translate(288,240);ctx.scale(16,16);
+   const unit=mobile?10:16,shadows=canvas(unit*36,unit*30),ctx=shadows.getContext('2d');
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,shadows.width,shadows.height);
+   ctx.translate(shadows.width/2,shadows.height/2);ctx.scale(unit,unit);
    ctx.fillStyle='#000';
    for(const v of L.solids){
      if(!Number.isFinite(v.x1+v.x2+v.z1+v.z2))continue;
@@ -980,7 +990,9 @@ function createFloors(T,scene,cam,surfaces,baseLevel){
      }
      geometry.setIndex(o.i);geometry.computeBoundingSphere();
      const surface={value:localTex[key]||tex[key]||tex.plain};
-     const material=new T.ShaderMaterial({uniforms:{...U,surface},vertexShader:vertex,fragmentShader:fragment});
+     const defines=mobile?{MOBILE:1}:{};
+     if(mobile&&['floor','wall','plain','wood','metal','brick','ceiling','mat'].includes(key))defines.OPAQUE_BATCH=1;
+     const material=new T.ShaderMaterial({defines,uniforms:{...U,surface},vertexShader:vertex,fragmentShader:fragment});
      const mesh=new T.Mesh(geometry,material);mesh.name='Этаж '+id+' / '+key;
      mesh.matrixAutoUpdate=false;group.add(mesh)
    }
@@ -1007,7 +1019,7 @@ function createFloors(T,scene,cam,surfaces,baseLevel){
      }
      if(roof){
        sky.position.copy(cam.position);
-       rain.geometry.setDrawRange(0,fx.high===false?1576:3700)
+       rain.geometry.setDrawRange(0,mobile?(fx.high===false?740:1300):(fx.high===false?1576:3700))
      }
      if(!base){
        const d2=enemy?cam.position.distanceToSquared(enemy.position):0;

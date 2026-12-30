@@ -2,20 +2,21 @@
 // character materials, and isolate the close camera model from world clipping.
 function makeOptics(T,r,scene,cam){
  const {sin,cos,min,max,abs,PI}=Math;
+ const perf=window.K13Perf;
  const overlay=new T.Scene(),view=new T.PerspectiveCamera(48,1,.018,2),rig=new T.Group();
  overlay.add(rig);
  const fill=new T.HemisphereLight(0xd8edff,0x494441,1.08),rim=new T.DirectionalLight(0xbfe5ff,1.45),key=new T.DirectionalLight(0xffc199,1.82);
  rim.position.set(-3,2,-1.5);key.position.set(2,4,1);overlay.add(fill,rim,key);
  const rough=new T.MeshPhongMaterial({color:0x292827,specular:0x464648,shininess:38}),silver=new T.MeshPhongMaterial({color:0x969991,specular:0xa0b7c0,shininess:22});
  const rubber=new T.MeshPhongMaterial({color:0x131514,specular:0x202121,shininess:16}),brass=new T.MeshPhongMaterial({color:0x846448,specular:0x73604a,shininess:31});
- const cube=new T.BoxGeometry(),cylinder=new T.CylinderGeometry(1,1,1,36);
+ const cube=new T.BoxGeometry(),cylinder=new T.CylinderGeometry(1,1,1,perf.mobile?14:36);
  function part(g,m,x,y,z,w,h,d,rx=0,ry=0,rz=0){
   const mesh=new T.Mesh(g,m);mesh.position.set(x,y,z);mesh.scale.set(w,h,d);mesh.rotation.set(rx,ry,rz);rig.add(mesh);return mesh
  }
  const box=(...a)=>part(cube,...a),wheel=(...a)=>part(cylinder,...a);
  function badge(w,h,plot){
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;plot(cv.getContext('2d'),w,h);
-  const m=new T.CanvasTexture(cv);m.colorSpace=T.SRGBColorSpace;m.anisotropy=4;return m
+  const m=new T.CanvasTexture(cv);m.colorSpace=T.SRGBColorSpace;m.anisotropy=perf.mobile?1:4;return m
  }
  const grain=badge(512,256,(c,w,h)=>{
    c.fillStyle='#131415';c.fillRect(0,0,w,h);
@@ -24,7 +25,7 @@ function makeOptics(T,r,scene,cam){
     c.fillStyle=i%2?'#3a3834':'#050506';c.fillRect(x,y,1+Math.random()*5,1+Math.random()*3);
    }
  });
- const leather=new T.MeshPhongMaterial({map:grain,bumpMap:grain,bumpScale:.0007,shininess:9,specular:0x211e1b});
+ const leather=new T.MeshPhongMaterial({map:grain,bumpMap:perf.mobile?null:grain,bumpScale:.0007,shininess:9,specular:0x211e1b});
  const dial=badge(384,384,c=>{
   c.fillStyle='#242521';c.fillRect(0,0,384,384);c.translate(192,192);
   c.strokeStyle='#8c886f';c.lineWidth=3;c.beginPath();c.arc(0,0,182,0,2*PI);c.stroke();
@@ -65,6 +66,7 @@ function makeOptics(T,r,scene,cam){
  box(rough,-.014,.033,.036,.027,.017,.003);
  box(new T.MeshBasicMaterial({map:lens}),-.014,.033,.038,.021,.012,.003);
  box(rough,.036,.006,.024,.036,.019,.004);
+ perf.batch(T,rig);
  const lamps=[];
  for(let j=0;j<5;j++){
   const m=new T.MeshBasicMaterial({color:0xacf4d0});lamps.push(m);
@@ -106,13 +108,15 @@ function makeOptics(T,r,scene,cam){
  gl_FragColor=vec4(max(col,0.),1.);}`);
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),lights);quad.frustumCulled=false;lensScene.add(quad);
  function resize(){
+   view.aspect=cam.aspect;view.updateProjectionMatrix();
+   if(perf.mobile)return;
    r.getDrawingBufferSize(size);
    if(size.x<2||size.y<2)return;
    if(rgb)rgb.dispose();
    rgb=new T.FramebufferTexture(size.x,size.y);rgb.minFilter=rgb.magFilter=T.LinearFilter;
    uniforms.rgb.value=rgb;uniforms.texel.value.set(1/size.x,1/size.y);
    small.setSize(Math.ceil(size.x/5),Math.ceil(size.y/5));
-   view.aspect=cam.aspect;view.updateProjectionMatrix()
+
  }
  resize();
  function draw(f){

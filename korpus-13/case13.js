@@ -499,6 +499,7 @@ function play(args){
  bind(window,'blur',pause);bind(document,'visibilitychange',()=>{if(document.hidden)pause()});
  const visual=window.build13({...args,g,pts,enemies,steps,traps,gates,p,open,I,V,U,hero});
  let hudWait=0,painted=false;
+ bind(window,'resize',()=>{painted=false});
  const set=(e,txt)=>{if(e.textContent!==txt)e.textContent=txt};
  function render(dt){
    const f0=focus();
@@ -525,10 +526,12 @@ function play(args){
  function frame(now){
    if(ended)return;
    af=requestAnimationFrame(frame);
+   const live=!ui||ui==='math'||ui==='riddle'&&n===5;
+   if(!live&&painted){last=now;return}
+   if(!K13Perf.tick('case'+ui,now))return;
    const elapsed=last?min(.2,(now-last)/1000):.016,dt=clamp(elapsed,.001,.085);last=now;
-   if(document.hidden)return;
-   if(!ui||ui==='math'||ui==='riddle'&&n===5)update(dt,elapsed);
-   if(!ended&&(!painted||!ui||ui==='math'||ui==='riddle'&&n===5))render(dt)
+   if(live)update(dt,elapsed);
+   if(!ended&&(!painted||!ui||!K13Perf.mobile&&live))render(dt)
  }
  dialog((s.editor?'Свой план':n===9?'13':(n+1).toString().padStart(2,'0'))+'　'+units[n],'<b>'+monsters[n]+'</b> · '+tips[n]+'<br><br>Найди оранжевый терминал «'+tests[n]+'», получи печать и вернись к лифту. Спасай студентов и собирай плёнки, чтобы открыть другие финалы.'+(n===5?'<br>Не задерживайся на экзамене дольше 24 секунд.':'')+'<br><br>'+(world.classList.contains('xTouch')?'Левый стик — движение. Проведи по правой части экрана для обзора. Выбери защиту в сумке.':'WASD — идти · Shift — бег · E — действие · Q — защита · M — карта · I — сумка · H — Латифов · P — пауза.'),menu('resume','Войти')+menu('home','К досье'),'intro');
  af=requestAnimationFrame(frame);return{close:()=>end({home:true})}

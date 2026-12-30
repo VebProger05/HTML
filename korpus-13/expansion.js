@@ -99,7 +99,8 @@ function nightProps(T,scene){
      if(!v.mesh){
       if(v.type==='pickup')pickup(v);
       if(v.type==='door')barrier(v);
-      if(v.type==='desk')bench(v)
+      if(v.type==='desk')bench(v);
+      if(v.mesh)K13Perf.batch(T,v.mesh)
      }
      if(v.mesh)group.add(v.mesh)
    }

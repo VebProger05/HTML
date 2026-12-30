@@ -70,13 +70,14 @@ function open({T,renderer,exit,sound,muted=()=>false,speak,award,skin,owned,sile
  }
  function group(x=0,y=0,z=0){const g=new T.Group();g.position.set(x,y,z);scene.add(g);return g}
  function canvas(w,h,draw){
-   const a=document.createElement('canvas');a.width=w;a.height=h;draw(a.getContext('2d'),w,h);
-   const tex=new T.CanvasTexture(a);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;return tex
+   const a=K13Perf.texture(w,h,draw);
+   const tex=new T.CanvasTexture(a);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=K13Perf.mobile?1:4;return tex
  }
  function surface(x,y,z,w,h,map,ry=0,rx=0,lit=false){
    const M=lit?T.MeshBasicMaterial:T.MeshLambertMaterial,m=new T.Mesh(new T.PlaneGeometry(w,h),new M({map}));m.position.set(x,y,z);m.rotation.set(rx,ry,0,'YXZ');scene.add(m);return m
  }
  function scratch(g,w,h,n){
+   if(K13Perf.mobile)n=Math.ceil(n*.3);
    for(let i=0;i<n;i++){g.fillStyle=random()<.5?'#120f0a29':'#c3d6c61d';g.fillRect(random()*w,random()*h,random()*2+1,random()*2+1)}
  }
  const parquet=canvas(1024,1536,(g,w,h)=>{
@@ -199,6 +200,8 @@ function open({T,renderer,exit,sound,muted=()=>false,speak,award,skin,owned,sile
      box(stacks,0xd4c5a5,x-side*.38,.24+j*.53,z,.019,.19,.61)
    }
  }
+ K13Perf.batch(T,stacks);
+ for(const prop of props)K13Perf.batch(T,prop.mesh);
  const hModel=createLatifov(T),vModel=createStalker(T),pModel=nightRunner(T,scene,0);
  scene.add(hModel.root,vModel.root);
  // Separate clothing vertices from the portrait. Preserve the shirt, tie,
@@ -884,6 +887,7 @@ function open({T,renderer,exit,sound,muted=()=>false,speak,award,skin,owned,sile
  function frame(now){
    if(stopped)return;
    raf=requestAnimationFrame(frame);
+   if(!K13Perf.tick('hero'+mode,now,mode==='play'?0:180))return;
    const elapsed=sat((now-last)/1000,0,.104);
    if(mode!=='play'&&elapsed<.05)return;
    last=now;real+=elapsed;

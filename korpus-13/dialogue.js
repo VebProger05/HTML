@@ -20,7 +20,7 @@ function createConversation(T,cam,hero,scale,follow){
  ];
  const {sin,cos,min,max}=Math;
  const root=hero.root,clips=LATIFOV_VOICE?lines.map((_,i)=>{
-   const audio=new Audio('voice/'+[0,1,2,3,4,5,12,13,10][i]+'.mp3?v=6');audio.preload='auto';audio.volume=.95;return audio
+   const audio=new Audio('voice/'+[0,1,2,3,4,5,12,13,10][i]+'.mp3?v=6');audio.preload=K13Perf.mobile?'none':'auto';audio.volume=.95;return audio
  }):[];
  let reply=0,callback,oldYaw=0,opened=false,age=0,muted=false,stepMotion=0;
  const buttons=[],firstTime=()=>reply===0;

@@ -1,8 +1,8 @@
 // Procedural materials for the old campus. All distances below are in texture space.
 function makeSurfaces(THREE) {
   'use strict';
-  const small=typeof matchMedia==='function' && matchMedia('(pointer: coarse)').matches;
-  const size=small ? .75 : 1;
+  const small=globalThis.K13Perf?.mobile ?? (typeof matchMedia==='function' && matchMedia('(pointer: coarse)').matches);
+  const size=small ? .5 : 1;
   let seed=739716;
   const random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
   const clamp=t=>Math.min(1,Math.max(0,t));
@@ -20,7 +20,7 @@ function makeSurfaces(THREE) {
     const tex=new THREE.CanvasTexture(canvas);
     tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
     tex.colorSpace=THREE.SRGBColorSpace;
-    tex.anisotropy=4;
+    tex.anisotropy=small?1:4;
     return tex;
   }
   // Periodic value noise. Precompute the horizontal samples as the same grid
@@ -89,6 +89,7 @@ function makeSurfaces(THREE) {
     }
   }
   function scuffs(count,len,opacity,vertical=false) {
+    if(small){count=Math.ceil(count*.6);len*=.7}
     for(let i=0;i<count;i++) {
       const x=random()*w,y=random()*h,l=len*(.03+random()**3),
         angle=vertical?1.57+(random()-.5)*.08:random()*Math.PI,

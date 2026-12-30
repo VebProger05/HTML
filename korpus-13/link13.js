@@ -826,10 +826,10 @@ function open({exit,sound,muted,award,board=false}={}){
   }
  }
  paint();
- let vw=1,vh=1,dpr=1,cx=17,cy=16,unit=40,paintAt=0,voiced=0;
+ let vw=1,vh=1,dpr=1,cx=17,cy=16,unit=40,paintAt=0,voiced=0,hudAt=0;
  function resize(){
   vw=el.clientWidth||innerWidth;vh=el.clientHeight||innerHeight;
-  dpr=Math.min(devicePixelRatio||1,1.6,2200/Math.max(vw,vh));
+  dpr=Math.min(devicePixelRatio||1,K13Perf.mobile?1:1.6,2200/Math.max(vw,vh));
   canvas.width=Math.round(vw*dpr);canvas.height=Math.round(vh*dpr);
   unit=Math.max(vw/34,vh/24,Math.min(vw/(vw<vh?10:12),vh/10.5,78));
   ctx.setTransform(dpr,0,0,dpr,0,0);paintAt=0
@@ -960,9 +960,9 @@ function open({exit,sound,muted,award,board=false}={}){
  function frame(t){
    if(gone)return;
    id=requestAnimationFrame(frame);
-   if(document.hidden||t-paintAt<(phase==='play'?15:100))return;
+   if(document.hidden||t-paintAt<(phase==='play'?(K13Perf.mobile?31:15):100))return;
    const dt=Math.max(.001,Math.min(.2,(t-paintAt)/1000));paintAt=t;
-   if(phase==='play'&&view){updateHUD();if(t>voiced){volume();voiced=t+190}}
+   if(phase==='play'&&view){if(t>=hudAt){updateHUD();hudAt=t+90}if(t>voiced){volume();voiced=t+190}}
    draw(t*.001,dt)
  }
  function quitSheet(){

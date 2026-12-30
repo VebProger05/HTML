@@ -7,6 +7,12 @@ let time=0,playTime=0,state='loading',ui='',cameFrom='',cam,scene,level,actor,re
 let p,enemy,rescue,deviceScale=1,count,torch=true,running=false,runTouch=false,hidden=null,muted=false;
 let attack=0,walk=0,noticeTime=0,near=null,lastFrame=0,menuPhase=0,autoScale=1,frameAvg=0,frames=0;
 const keys=new Set(),stick={x:0,z:0},exit={x:0,z:14.51},lookVec=new T.Vector3(),headPos=new T.Vector3();
+const perf=window.K13Perf;
+if(perf.mobile){
+ const quality=$('quality');
+ quality.add(new Option('Авто','auto'),0);
+ quality.value='auto'
+}
 let touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 const rnd=x=>Math.random()*x;
 function switchInput(value){touch=value;document.body.classList.toggle('touch',touch);$('full').hidden=!document.documentElement.requestFullscreen;}
@@ -26,13 +32,15 @@ function readPrefs(){
   record=s.record||{};
   for(const id of ['brightness','sensitivity','quality','sway','flash','equipment','logo','scares6']){
     const el=$(id);
-    if(s[id]!=null){if(el.type==='checkbox')el.checked=!!s[id];else if(id!=='quality'||['0.68','1','1.35'].includes(s[id]))el.value=s[id]}
+    // Old builds saved "1" even when the default had never been changed.
+    if(id==='quality'&&perf.mobile&&!s.graphics14&&s[id]==='1')continue;
+    if(s[id]!=null){if(el.type==='checkbox')el.checked=!!s[id];else if(id!=='quality'||Array.from(el.options).some(o=>o.value===s[id]))el.value=s[id]}
   }
  }catch{}
  $('modeLabel').textContent=rank[mode];
 }
 function persist(){
- const data={mode,record};
+ const data={mode,record,graphics14:true};
  for(const id of ['brightness','sensitivity','quality','sway','flash','equipment','logo','scares6'])data[id]=$(id).type==='checkbox'?$(id).checked:$(id).value;
  try{localStorage.setItem('k13.preferences.v2',JSON.stringify(data))}catch{}
 }
@@ -111,7 +119,7 @@ function chat(){
  $('hurt').style.opacity=0;
  $('talk').querySelector('span').textContent='ПОГОВОРИТЬ';
  rescue.startChat(()=>{
-    rescue.stopChat();$('hud').hidden=false;$('strips').hidden=!hidden;
+    rescue.stopChat();$('hud').hidden=false;if($('strips').hidden!==!hidden)$('strips').hidden=!hidden;
     resume();if(rescue.following!==escortBefore)alertText(rescue.following?'Латифов идёт с тобой.':'Латифов останется здесь.',3)
  },muted);
 }
@@ -207,10 +215,13 @@ function tickTools(dt,elapsed=dt){
   if(elapsed>(ring.joke?7.04:4.95))ring=null;
  }
 }
+function label(node,value){
+ if(node.textContent!==String(value))node.textContent=value
+}
 function gearUI(){
- $('vitals').querySelector('b').textContent=hp;
+ label($('vitals').querySelector('b'),hp);
  $('vitals').classList.toggle('low',hp<40);
- $('loot6').textContent=stashSize()+'/'+maxSlots();
+ label($('loot6'),stashSize()+'/'+maxSlots());
  const charged=!!N.bonus7&&mission==='story';
  $('lure').classList.toggle('bonus7',charged);
  const labelG=hunts()?'Рывок':charged?'Хохот':'Будильник';
@@ -223,8 +234,9 @@ function gearUI(){
  for(const [el,n] of [['#burst b',hunts()?(Math.ceil(N.shoutCD)||'✓'):charges],['#lure b',hunts()?(Math.ceil(N.dashCD)||'✓'):clocks],['#noteCount b',notes.size+'/3']]){
    const tag=document.querySelector(el);if(tag.textContent!==String(n))tag.textContent=n
  }
- $('bagState').hidden=!bag;$('keyState').hidden=!key;
- if(!hunts())$('daze').textContent=!enemy.down&&enemy.stun>0?'Можно бежать  ·  '+enemy.stun.toFixed(1).replace('.',',')+' с':'';
+ if($('bagState').hidden!==!bag)$('bagState').hidden=!bag;
+ if($('keyState').hidden!==!key)$('keyState').hidden=!key;
+ if(!hunts())label($('daze'),!enemy.down&&enemy.stun>0?'Можно бежать  ·  '+enemy.stun.toFixed(1).replace('.',',')+' с':'');
  $('whiteout').style.opacity=$('flash').checked?Math.pow(burst/.43,2)*.73:0;
 }
 function hub13(section){
@@ -1186,9 +1198,9 @@ function player(dt,elapsed=dt){
  const e=enemy,r=hunts()?99:dist(p,e);
  let panic=hunts()?0:clamp((8.5-r)/7.5,0,1)*(e.chase?1:.44);
  $('hurt').style.opacity=panic*(.64+.24*sin(10*time));
- $('strips').hidden=!hidden;
+ if($('strips').hidden!==!hidden)$('strips').hidden=!hidden;
  if(!hidden&&e.chase&&r<4&&torch&&$('flash').checked&&sin(time*46)>.83)cam.rotation.z+=.013;
- $('zone').textContent=hidden?'Укрытие':floorId===1?zone(p.x,p.z):floors.zone(floorId,p.x,p.z);
+ label($('zone'),hidden?'Укрытие':floorId===1?zone(p.x,p.z):floors.zone(floorId,p.x,p.z));
  const task=exam()?examGoal():hunts()?'Поймано <b>'+claims+' / 3</b> · '+fmt(max(0,180-playTime)):
  survival()?'До рассвета · <b>'+fmt(playTime*60)+'</b> / 06:00':
  floorId!==1?'Дело 13 · <b>'+story.size+' / 3</b>'+(story.size===3?' · Крыша':''):
@@ -1383,7 +1395,11 @@ for(let n of document.querySelectorAll('.back'))n.onclick=back;
 for(let n of document.querySelectorAll('.home'))n.onclick=home;
 $('audio').onclick=()=>{muted=!muted;sound.mute(muted);if(muted){quietVoice();laugh7?.pause()}$('audio').querySelector('use').setAttribute('href',muted?'#muted':'#sound');$('audio').title=muted?'Включить звук':'Выключить звук'};
 $('full').onclick=()=>{let a=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();a?.catch(()=>{})};
-$('quality').onchange=()=>{autoScale=1;size()};
+function qualityChanged(){
+ autoScale=1;frames=frameAvg=0;perf.configure($('quality').value==='auto',size);size()
+}
+$('quality').onchange=qualityChanged;
+$('brightness').oninput=perf.reset;
 $('use').onclick=use;$('lamp').onclick=flashlight;
 $('talk').onclick=chat;$('sprint').onclick=$('runKey').onclick=sprint;$('assist').onclick=assist;
 window.addEventListener('keydown',e=>{
@@ -1463,20 +1479,28 @@ crop.onpointerup=crop.onpointercancel=()=>grab=null;
 $('apply').onclick=()=>{let c=document.createElement('canvas');c.width=384;c.height=512;c.getContext('2d').drawImage(crop,0,0);
  userTex?.dispose();userTex=new T.CanvasTexture(c);userTex.colorSpace=T.SRGBColorSpace;actor.setFace(userTex);back()};
 $('resetFace').onclick=()=>{actor.setFace(null);userTex?.dispose();userTex=null;portrait=null;cx.clearRect(0,0,384,512);$('apply').disabled=true;$('file').value='';back()};
+let screenWidth=0,screenHeight=0;
 function size(){
- if(!renderer)return;
- if(!rescue?.active)lastFrame=performance.now()-65;
- deviceScale=min(1.6,Number($('quality').value)*autoScale,Math.sqrt((touch?1160000:2150000)/(innerWidth*innerHeight)));
- renderer.setPixelRatio(deviceScale);renderer.setSize(innerWidth,innerHeight,false);optics?.resize();
- cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?78:68;cam.updateProjectionMatrix();
+ if(!renderer||!innerWidth||!innerHeight)return;
+ const q=$('quality').value;
+ const budget=perf.mobile?(q==='0.5'?135000:q==='0.68'?240000:q==='1'?520000:800000):2150000;
+ const scale=q==='auto'?perf.ratio(innerWidth,innerHeight):min(1.6,Number(q)*autoScale,Math.sqrt(budget/(innerWidth*innerHeight)));
+ if(screenWidth===innerWidth&&screenHeight===innerHeight&&deviceScale===scale)return;
+ screenWidth=innerWidth;screenHeight=innerHeight;deviceScale=scale;
+ renderer.setDrawingBufferSize(innerWidth,innerHeight,deviceScale);
+ cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?78:68;cam.updateProjectionMatrix();optics?.resize()
 }
-window.addEventListener('resize',size);
+window.addEventListener('resize',()=>{perf.reset();size()});
 const fmt=s=>String(floor(s/60)).padStart(2,'0')+':'+String(floor(s)%60).padStart(2,'0');
 function frame(now){
  requestAnimationFrame(frame);
  if(document.hidden||state==='loading'||state==='external')return;
  let frameDuration=now-lastFrame;
- if((state==='menu'||ui)&&frameDuration<49)return;
+ if(perf.mobile){
+   const idle=state==='arena'?arena.idle:state==='dialogue'?0:
+     ui||state==='paused'||state==='end'?600:state==='menu'?100:0;
+   if(!perf.tick(state+(ui||idle),now,idle))return
+ }else if((state==='menu'||ui)&&frameDuration<49)return;
  lastFrame=now;const dt=clamp(frameDuration*.001,.0001,.1);
  time+=dt;
  if(in404())return roomFrame(dt);
@@ -1484,7 +1508,7 @@ function frame(now){
  if(state==='coop')return coop.frame(dt);
  if(state==='play'){
   const elapsed=max(0,frameDuration*.001);playTime+=elapsed;player(dt,elapsed);
-  if(++frames>6){frameAvg=frameAvg*.94+frameDuration*.06;
+  if(!perf.mobile&&++frames>6){frameAvg=frameAvg*.94+frameDuration*.06;
    if(frames>25&&frameAvg>38&&autoScale>.63){autoScale*=.82;size();frames=frameAvg=0}
   }
  }
@@ -1498,7 +1522,7 @@ function frame(now){
    actor.root.position.set(v<1?-.1:.04,0,v<1?6.3:7.45);
    actor.root.rotation.y=v<1?-.038:-.142;
    actor.step(time,dt,0,false,0);actor.knock(-1);
-   $('stamp').textContent='00:'+fmt(780+menuPhase);
+   label($('stamp'),'00:'+fmt(780+menuPhase));
  }else if(state==='dialogue'){
    rescue.conversation.draw(time,dt)
  }else if(!rescue.active&&(state==='play'||state==='attack')){
@@ -1513,29 +1537,51 @@ function frame(now){
  let intensity=talking?.32:rescue.active?.61:menu?.10:torch&&!hidden?1:0;
  if(state==='attack'||state==='end'&&attack)intensity=.44;
  const f=$('flash').checked?Math.pow(burst/.43,2):0;
- const high=$('quality').value!=='0.68'&&autoScale>.72;
+ const high=!perf.mobile&&Number($('quality').value)>.69&&autoScale>.72;
  const dark=blackout&&!talking?min(1,blackout*2.3):0;
  const gain=Number($('brightness').value)*(1-dark*(torch?.38:.59));
  const danger=!menu&&enemy.chase?clamp(1-dist(p,enemy)/11,0,1):0;
+ // Cull only for drawing. Keep simulation, aim checks and the cinematic cameras independent.
+ const trim=perf.mobile&&!menu&&!talking&&!rescue.active&&state==='play'&&!duct&&watch<0;
+ const showActor=actor.root.visible;
+ if(trim&&showActor&&!enemy.down&&perf.behindWall(cam.position,actor.root.position,1.2,level.walls))actor.root.visible=false;
  level.update(time,intensity*(1+dark*.45),actor.root,gain,attack,menu,{flash:f,powered:!menu&&count===3,occluded:!menu&&!rescue.active&&!clear(p,enemy),high,talking,assist:rescue.active||talking,air:!menu&&enemy.down&&enemy.stun<29.96&&enemy.stun>29.22,down:!menu&&enemy.down&&enemy.stun<29.5});
  gear.update(time,ring,key,menu||hunts());
  props.update(time,dt,points,!menu&&!hunts());
+ if(trim){
+   for(const v of items)if(v.group.visible&&perf.behindWall(cam.position,v,.95,level.walls))v.group.visible=false;
+   for(const v of level.items)if(v.group?.visible&&perf.behindWall(cam.position,v,.75,level.walls))v.group.visible=false;
+   for(const v of points)if(v.mesh?.visible&&perf.behindWall(cam.position,v,1.55,level.walls))v.mesh.visible=false
+ }
  optics.draw({t:time,dt,menu,walk,speed:speedNow,running,low,burst,charges,delay,panic:danger,attack,high,torch,touch,blackout:dark,showCamera:!hunts()&&watch<0&&!duct&&!menu&&!talking&&!rescue.active&&!attack&&!hidden&&$('equipment').checked,sway:$('sway').checked,flash:f});
+ actor.root.visible=showActor
 }
-function init(){
+// Let the browser paint between CPU-intensive setup stages on phones.
+function loadingStage(message){
+ $('loadText').textContent=message;
+ return new Promise(resolve=>requestAnimationFrame(resolve))
+}
+async function init(){
  try{
+  if(!perf.mobile){
   const grain=document.createElement('canvas');grain.width=grain.height=170;let g=grain.getContext('2d'),px=g.createImageData(170,170);
   for(let i=0;i<px.data.length;i+=4){px.data[i]=px.data[i+1]=px.data[i+2]=rnd(255);px.data[i+3]=255}
   g.putImageData(px,0,0);$('film').style.backgroundImage='url('+grain.toDataURL()+')';
+  }
   renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',alpha:false});
   scene=new T.Scene();scene.background=new T.Color(0x111b20);scene.fog=new T.FogExp2(0x17232b,.047);
-  cam=new T.PerspectiveCamera(68,1,.026,59);size();
+  cam=new T.PerspectiveCamera(68,1,.026,59);qualityChanged();
+  if(perf.mobile)await loadingStage('Готовим материалы…');
   const surfaces=surfaces7=makeSurfaces(T);campusGroup=new T.Group();scene.add(campusGroup);
-  level=campus=buildCampus(T,campusGroup,cam,surfaces);actor=createStalker(T);scene.add(actor.root);
+  if(perf.mobile)await loadingStage('Открываем этажи…');
+  level=campus=buildCampus(T,campusGroup,cam,surfaces);
+  if(perf.mobile)await loadingStage('Готовим персонажей…');
+  actor=createStalker(T);scene.add(actor.root);
   gear=makeGear(T,campusGroup);items=mainItems=gear.all;scene.add(gear.clock);
   actor.setLogo?.($('logo').checked);
   optics=makeOptics(T,renderer,scene,cam);
   level.solids.push({x1:2.63,x2:4.06,z1:-15,z2:-14.25,high:false},{x1:-18,x2:-17.55,z1:2.3,z2:4.16,high:false});
+  if(perf.mobile)await loadingStage('Проверяем выходы…');
   floors=createFloors(T,scene,cam,surfaces,campus);props=nightProps(T,scene);doorModel();update404();goFloor(1,true);rescue=createRescue(T,scene,cam,valid,clear,nav,sound,actor);home();lastFrame=performance.now()-100;
   frame(performance.now());$('load').hidden=true;if(/^#map[0-9]:/.test(location.hash))hub13('work');
  }catch(err){
