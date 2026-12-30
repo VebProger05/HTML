@@ -104,10 +104,10 @@ function open({exit,sound,muted,award,board=false}={}){
   </div>
   <canvas id="lMap" hidden width="420" height="300"></canvas><div id="lCaption" hidden></div><div id="lAlert" hidden></div>
   <div id="lBottom">
-   <div class="controls">WASD / стрелки · движение<br>Shift · бег &nbsp; M · карта<br>Подойди к цели и нажми E</div>
+   <div class="controls">WASD / стрелки · движение<br>Shift · бег &nbsp; R · постоянный бег<br>M · карта<br>Подойди к цели и нажми E</div>
    <div id="lPad"><i></i></div>
    <div id="lCmd"><button id="lTea" data-act="tea">B · Чай</button><button id="lDo" data-act="act">E · Действие</button><button id="lFire" data-act="fire">F · Вспышка</button>
-    <button id="lGive" data-act="give">G · Отдать</button><button id="lRun">Бег</button></div>
+    <button id="lGive" data-act="give">G · Отдать</button><button id="lRun" aria-pressed="false">Бег</button></div>
   </div>
  </div>
  <div class="sh"><div id="lPane" role="dialog" aria-modal="true" aria-label="Ночная вахта"></div></div>`;
@@ -262,7 +262,7 @@ function open({exit,sound,muted,award,board=false}={}){
    <div class="pin"><b>${room}</b><button id="lCopy" class="small">Копировать</button></div>
    <p class="m">Передай код друзьям. Они должны выбрать тот же тип соединения и нажать «Войти». Оставь вкладку хозяина открытой.</p>
    <div id="lRoster"></div><p>${explain[choice]}</p>
-   <p class="m">Вспышка оглушает врага на три секунды. G — отдать заряд. B — передать чай товарищу рядом или выпить в одиночку, чтобы восстановить силы. Призраки замедляют смотрителя. ${web()?'Если включить микрофон, тебя слышат все рядом, включая игрока-смотрителя.':''}</p>
+   <p class="m">Вспышка оглушает врага на три секунды. G — отдать заряд. Бег не расходует силы. B — передать чай товарищу рядом или выпить самому для защиты от поимки на три секунды. Призраки замедляют смотрителя. ${web()?'Если включить микрофон, тебя слышат все рядом, включая игрока-смотрителя.':''}</p>
    <p class="m err" id="lStatus"></p>
    <button id="lReady" class="lw lp"></button><button class="lw" id="lLeave">Покинуть комнату</button>`,()=>leave());
   $('#lCopy').onclick=async()=>{try{await navigator.clipboard.writeText(room);text('#lCopy','Готово')}catch{status('Скопируй код вручную.');const range=document.createRange();range.selectNodeContents($('.pin b'));const sel=getSelection();sel.removeAllRanges();sel.addRange(range)}};
@@ -343,7 +343,7 @@ function open({exit,sound,muted,award,board=false}={}){
  function start(){
   if(!host||phase!=='lobby'||$('#lReady').disabled)return;
   const ps=friends.map((v,i)=>({...v,...point([16,18,15,19][i],i<2?21:22),team:choice===2?i%2:0,
-    f:-Math.PI/2,dead:false,down:0,run:false,left:false,energy:5,charge:2,tea:1,cd:0,flash:0,guard:3,stun:0,dash:0,ghost:0,
+    f:-Math.PI/2,dead:false,down:0,run:false,left:false,charge:2,tea:1,cd:0,flash:0,guard:3,stun:0,dash:0,ghost:0,
     hunter:choice===1&&i===0,dist:0,moves:0,actCD:0}));
   if(choice===1)Object.assign(ps[0],point(17,2),{f:Math.PI/2});
   const spy=choice===3?ps[Math.floor(Math.random()*ps.length)].id:'';
@@ -406,9 +406,9 @@ function open({exit,sound,muted,award,board=false}={}){
    if(v){
      if(v.tea>=3)return tell(p,'Термос товарища полон.');
      p.tea--;v.tea++;prize(p,'netGive');tell(p,'Передал чай · '+v.nick,'pick');tell(v,p.nick+' поделился горячим чаем.','pick')
-   }else if(p.energy<4.75){
-     p.tea--;p.energy=5;p.tired=false;tell(p,'Горячий чай восстановил силы.','escape')
-   }else tell(p,'Сил хватает. Сбереги чай для товарища.');
+   }else if(!p.guard){
+     p.tea--;p.guard=3;tell(p,'Горячий чай · 3 секунды защиты от поимки.','escape')
+   }else tell(p,'Защита ещё действует. Чай остался в термосе.');
    return
   }
   if(a==='give'){
@@ -427,7 +427,7 @@ function open({exit,sound,muted,award,board=false}={}){
   if(a!=='act'||p.actCD>0)return;
   p.actCD=.3;
   const v=nearest(p,sim,true);
-  if(v){v.down=0;v.guard=4;v.energy=5;prize(p,'netSave');announce(v.nick+' снова на ногах!','escape');return}
+  if(v){v.down=0;v.guard=4;prize(p,'netSave');announce(v.nick+' снова на ногах!','escape');return}
   const i=boxes.findIndex(b=>canTouch(p,b));
   if(i>=0&&!(sim.masks[p.team]&(1<<i))){
    sim.masks[p.team]|=1<<i;p.moves++;prize(p,'netPower');
@@ -471,10 +471,7 @@ function open({exit,sound,muted,award,board=false}={}){
     p.run=false;
     if(p.down||p.stun||it.last<now()-550)continue;
     const r=Math.hypot(it.x,it.y);
-    p.run=!!it.run&&p.energy>.03&&r>.05&&!p.dead&&!p.hunter&&!p.tired;
-    p.energy=clamp(p.energy+(p.run?-1:.58)*dt,0,5);
-    if(p.energy<.05)p.tired=true;
-    if(p.energy>1.3)p.tired=false;
+    p.run=!!it.run&&r>.05&&!p.dead&&!p.hunter;
     const speed=p.dead?5.8:p.hunter?(p.dash?8.2:3.88):p.run?5.75:3.32;
     const factor=speed*dt/Math.max(1,r);move(p,it.x*factor,it.y*factor,p.dead);
     if(p.run)p.dist+=speed*dt;
@@ -517,7 +514,7 @@ function open({exit,sound,muted,award,board=false}={}){
   $('#lAgain').onclick=()=>{if(host){for(const f of friends)f.ready=f.id===uid;lobby();distribute()}};
   $('#lOut').onclick=()=>leave()
  }
- function clearInput(){keys.clear();pending=[];runner=false;joy=[0,0];ptr=-1;$('#lPad i').style.transform='none';$('#lRun').classList.remove('on')}
+ function clearInput(){keys.clear();pending=[];setRun(false);joy=[0,0];ptr=-1;$('#lPad i').style.transform='none'}
  function input(){
   const k=(a,b)=>Number(keys.has(a)||keys.has(b));
   const open=sheet()&&!document.hidden;
@@ -889,9 +886,6 @@ function open({exit,sound,muted,award,board=false}={}){
   if(p.guard||me){g.strokeStyle=p.guard?'#f9efceaa':c;g.lineWidth=.036;g.beginPath();g.arc(0,0,.596,0,Math.PI*2);g.stroke()}
   const title=p.stun?'ОГЛУШЁН':p.down?'✚ '+Math.ceil(p.down):me?'ТЫ':p.hunter?'СМОТРИТЕЛЬ':p.nick;
   stamp(g,title,0,-.83,Math.max(.26,10/unit),p.down?'#ff9b82':c,'#061016d9');
-  if(me&&!p.hunter&&!p.dead&&!p.down){
-   g.fillStyle='#020607c9';g.fillRect(-.59,.66,1.18,.11);g.fillStyle=p.tired?'#ff926b':c;g.fillRect(-.55,.68,1.1*p.energy/5,.065)
-  }
   g.restore()
  }
  function chart(q){
@@ -981,16 +975,22 @@ function open({exit,sound,muted,award,board=false}={}){
     if(phase==='play'){if(!map.hidden&&sheet())toggleMap();else quitSheet()}else $('#lClose')?.click();return
    }
    if(phase!=='play'||!sheet())return;
-   const c=e.code;if(!['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','KeyM','KeyE','KeyF','KeyG','KeyB','Space'].includes(c))return;
+   const c=e.code;if(!['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','KeyR','KeyM','KeyE','KeyF','KeyG','KeyB','Space'].includes(c))return;
    e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
-   keys.add(c);if(c==='KeyM')toggleMap();if(c==='KeyE'||c==='Space')task('act');if(c==='KeyF')task('fire');if(c==='KeyG')task('give');if(c==='KeyB')task('tea')
+   keys.add(c);if(c==='KeyR')toggleRun();if(c==='KeyM')toggleMap();if(c==='KeyE'||c==='Space')task('act');if(c==='KeyF')task('fire');if(c==='KeyG')task('give');if(c==='KeyB')task('tea')
  }
  function up(e){keys.delete(e.code)}
  function blur(){clearInput()}
  function focusChanged(){if(document.hidden){clearInput();micOff(false);remoteOff()}}
  for(const b of el.querySelectorAll('[data-act]'))b.onclick=()=>task(b.dataset.act);
  $('#lShowMap').onclick=toggleMap;$('#lQuit').onclick=quitSheet;$('#lMic').onclick=microphone;
- $('#lRun').onclick=()=>{runner=!runner;$('#lRun').classList.toggle('on',runner)};
+ function setRun(on){
+   runner=on;
+   $('#lRun').classList.toggle('on',runner);
+   $('#lRun').setAttribute('aria-pressed',String(runner))
+ }
+ function toggleRun(){setRun(!runner)}
+ $('#lRun').onclick=toggleRun;
  const pad=$('#lPad');
  function padMove(e){
    if(e.pointerId!==ptr)return;

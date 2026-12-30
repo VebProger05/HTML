@@ -791,7 +791,7 @@ function examFloor(){
 }
 function examBegin(){
  const [rush,bare,zero,wave]=flags();
- Object.assign(N,{rush,bare,zero,wave,limit:rush?183:366,air:4.5,breath:false,stopRun:0,bell:18,alarm:0,announced:false,reason:'Смотритель',hitAt:0,hideSec:0});
+ Object.assign(N,{rush,bare,zero,wave,limit:rush?183:366,bell:18,alarm:0,announced:false,reason:'Смотритель',hitAt:0,hideSec:0});
  hp=1;bag=false;charges=zero?0:1;clocks=1;hold={med:0,foam:0,shock:0,board:1};
  N.shout=11;N.anger=16;
  examFloor();examHUD()
@@ -837,8 +837,6 @@ function examHUD(){
  const left=max(0,Math.ceil(N.limit-playTime));
  $('clock7').textContent=fmt(left);
  $('examHUD').classList.toggle('ending7',left<=45);
- $('run7').style.transform='scaleX('+clamp(N.air/4.5,0,1)+')';
- $('run7').classList.toggle('tired',N.breath);
  const warning=N.bell<3.6;
  $('alarm7').textContent=warning?'ЗВОНОК · '+Math.ceil(N.bell)+' с':N.alarm>0?'ВАС СЛЫШНО':(count===3?'3 ОХОТНИКА':'2 ОХОТНИКА');
  $('alarm7').classList.toggle('warning',warning||N.alarm>0)
@@ -895,7 +893,7 @@ function examResult(win){
  $('ending').textContent='БЕЗ ПЕРЕСДАЧИ   /   ПОПЫТКА '+String(record[key]).padStart(2,'0');
  $('headline').textContent=win?(N.rush&&N.bare&&N.zero&&N.wave?'Декан уволился':'Экзамен сдан'):'Отчислен';
  const why=N.reason;
- const hints={'Красный декан':'Он подрезает бегущих. Резко поверни в боковой проход или отвлеки его будильником.','Последний звонок':'Времени не хватило. Лифт заработает после трёх предохранителей.','Тень':'Тень идёт прямо на тебя. Держи в запасе шокер или огнетушитель.','Смотритель':'Поворачивай за угол, пока есть силы. Если вот-вот прозвенит звонок, замри.'};
+ const hints={'Красный декан':'Он подрезает бегущих. Резко поверни в боковой проход или отвлеки его будильником.','Последний звонок':'Времени не хватило. Лифт заработает после трёх предохранителей.','Тень':'Тень идёт прямо на тебя. Держи в запасе шокер или огнетушитель.','Смотритель':'Скройся за углом и смени направление. Если вот-вот прозвенит звонок, замри.'};
  $('epilogue').textContent=win?'Передатчик ожил. Декан молча поставил пятёрку и вышел из чата.':why+' · '+(hints[why]||hints['Смотритель']);
  $('score').textContent='ПРОЙДЕНО  '+mark+'/7   ·   ВРЕМЯ  '+fmt(playTime)+'\n'+(best?'НОВЫЙ РЕКОРД!':first?'ТВОЯ ЛУЧШАЯ ПОПЫТКА':'ЛУЧШИЙ РЕЗУЛЬТАТ  '+record[progress]+'/7')+(record[id]?'  ·  '+fmt(record[id]):'');
  $('retry').textContent='Ещё попытка';
@@ -1168,12 +1166,6 @@ function player(dt,elapsed=dt){
  low+=((crouch?1:0)-low)*(1-Math.exp(-dt*10));
  const fast=runTouch||keys.has('ShiftLeft')||keys.has('ShiftRight');
  running=!hidden&&f>.09&&fast;
- if(exam()){
-   if(N.breath)running=false;
-   N.air=clamp(N.air+(running?-1:.84)*elapsed,0,4.5);
-   if(N.air<=0&&!N.breath){N.breath=true;alertText('Переведи дыхание!',1.4)}
-   if(N.air>=2.6)N.breath=false
- }
  showSprint(fast);
  const old=copy(p),d=(N.dash?10:running?6.6:crouch?1.39:2.73)*dt*(N.fear?.59:1);
  if(!hidden){
@@ -1301,7 +1293,7 @@ function begin(){
  newNight();resetInput();gearUI();sound.start();sound.pause(false);sound.effect('start');
  $('menu').hidden=$('panel').hidden=true;$('hud').hidden=$('top').hidden=$('plan').hidden=$('stop').hidden=false;
  $('lamp').classList.add('on');$('hurt').style.opacity=0;
- alertText(N.bonus7?'Твой первый будильник теперь хохочет! Брось его, чтобы отвлечь смотрителя на 7 секунд.':exam()?'Один удар — отчисление. Ищи предохранители на первом этаже.':hunts()?(touch?'Поймай троих. Динамик — крик, бег с таймером — рывок.':'Поймай троих за три минуты. Q — оглушить криком, G — рывок.'):survival()?'Продержись до 06:00. За минуту пройдёт час.':nightmare()?'Два преследователя. Ты один. Ищи припасы и выход.':touch?'Для бега нажми «БЕГ». Щит зовёт Латифова. В рюкзаке есть аптечка.':'Shift — бег   ·   H — помощь   ·   I — инвентарь   ·   E — действие   ·   M — план',5.7);
+ alertText(N.bonus7?'Твой первый будильник теперь хохочет! Брось его, чтобы отвлечь смотрителя на 7 секунд.':exam()?'Один удар — отчисление. Ищи предохранители на первом этаже.':hunts()?(touch?'Поймай троих. Беги сколько хочешь. Рывок даёт дополнительное ускорение.':'Поймай троих за три минуты. Q — оглушить криком, G — рывок.'):survival()?'Продержись до 06:00. За минуту пройдёт час.':nightmare()?'Два преследователя. Ты один. Ищи припасы и выход.':touch?'Для бега нажми «БЕГ». Щит зовёт Латифова. В рюкзаке есть аптечка.':'Shift — бег   ·   H — помощь   ·   I — инвентарь   ·   E — действие   ·   M — план',5.7);
  requestLook();lastFrame=performance.now();
 }
 function end(won,secret=false){

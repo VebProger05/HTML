@@ -86,7 +86,7 @@ button.x13btn.bright:hover{background:#ff906f}
 .stat13{top:var(--up);left:var(--pad);background:linear-gradient(90deg,#091318b5,transparent);padding:5px 16px 8px 8px;line-height:1.28;max-width:60vw}
 #task13{font:500 clamp(16px,2.4vmin,22px) Oswald}
 #pulse13{color:#ff8061;font:bold 16px monospace}
-.meter13{display:block;width:130px;background:#a5d6e55c;height:4px;margin-top:7px}.meter13 i{background:var(--b);display:block;height:100%;transform-origin:left}
+
 .kit13,.right13,.hand13{display:flex;gap:7px}
 .kit13{left:var(--pad);bottom:var(--under)}
 .right13{right:var(--pad);top:var(--up)}
@@ -120,7 +120,7 @@ button.x13btn.bright:hover{background:#ff906f}
 #xplay.xTouch .display13 .kit13 button{flex:1 0 42%;min-height:37px}
 #xplay.xTouch .hand13 button{min-height:52px}
 #xplay.xTouch .right13 button{min-height:37px}
-@media(max-width:735px){.stat13{max-width:53vw}.stat13 .cap13{font-size:10px!important}.right13{gap:4px}#use13{top:58%}#feed13{top:26%;font-size:14px}#cam13{top:17%;font-size:10px}#radar13{top:34%}.meter13{width:99px}}
+@media(max-width:735px){.stat13{max-width:53vw}.stat13 .cap13{font-size:10px!important}.right13{gap:4px}#use13{top:58%}#feed13{top:26%;font-size:14px}#cam13{top:17%;font-size:10px}#radar13{top:34%}}
 @media(max-height:500px){
  .xTouch .kit13{left:calc(var(--pad) + 105px);bottom:var(--under);width:130px}
  #feed13{top:24%;font-size:13px;max-width:50vw}

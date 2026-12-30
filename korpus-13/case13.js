@@ -93,7 +93,7 @@ function play(args){
  if(f[6]&&n!==0)spawn(0,base('X'));
  if(f[6]||n===0)spawn(11,safePartner());
  if(f[8])spawn(12,base('X'));
- let t=0,ended=false,af,last=0,ui='intro',sprint=false,sneak=false,torch=true,held=false,watch=false,breath=7,stamina=6,battery=45,energy=3,imm=5,att=0,walking=0,noise=0,lightOff=0,flash=0,red=0,stun=0,stamp=false,hidden=null,hideTime=0,shade=0,scanner=0,decoy=null,smoke=0,guide=false,guided=!!s.guided,helper=!!s.helper,heroCD=0,tool=0,uv=false,mirror=false,mCam=false,lost=null,delay=0,done=false,passed=false,evt=16,clock=0,oldYaw=0,alarm=0,swapped=0,snapshot=0,attackCount=0,nextMath=0,examAt=0,panic=0,trapWait=9,bossDown=0,lastPosition=cp(p),lastSeen=0,mutated=0,confront=0,navTarget=null,night=0,crouchLock=false,flood=0;
+ let t=0,ended=false,af,last=0,ui='intro',sprint=false,sneak=false,torch=true,held=false,watch=false,breath=7,battery=45,energy=3,imm=5,att=0,walking=0,noise=0,lightOff=0,flash=0,red=0,stun=0,stamp=false,hidden=null,hideTime=0,shade=0,scanner=0,decoy=null,smoke=0,guide=false,guided=!!s.guided,helper=!!s.helper,heroCD=0,tool=0,uv=false,mirror=false,mCam=false,lost=null,delay=0,done=false,passed=false,evt=16,clock=0,oldYaw=0,alarm=0,swapped=0,snapshot=0,attackCount=0,nextMath=0,examAt=0,panic=0,trapWait=9,bossDown=0,lastPosition=cp(p),lastSeen=0,mutated=0,confront=0,navTarget=null,night=0,flood=0;
  const friends=[...(s.friends||[])],notes=[...(s.notes||[])],route=data.routes[n]??={},visits=data.lockers[n]??={};
  const stock=[3,2,2,Infinity,2,2,3,Infinity,3,Infinity];
  let style=0,alarmLine='',drink=0,edition='',floating='',floattime=0,wantUse=null,callback=null;
@@ -260,8 +260,7 @@ function play(args){
   clock-=dt;
   if(clock<=0){if(f[2]&&cos(p.yaw-oldYaw)<-.16){alarm=t+5;info('Оглянулся. Они ускорились!')}clock=.85;oldYaw=p.yaw}
   let dx=+keys.has('KeyD')-keys.has('KeyA')+joystick.x,dz=+keys.has('KeyW')-keys.has('KeyS')-joystick.z;
-  let running=!sneak&&!hidden&&(dx||dz)&&(keys.has('ShiftLeft')||keys.has('ShiftRight')||sprint)&&stamina>.02&&!crouchLock;
-  stamina=clamp(stamina+(running?-1:.83)*dt,0,6);if(stamina<=.02)crouchLock=true;if(stamina>=2)crouchLock=false;
+  const running=!sneak&&!hidden&&!!(dx||dz)&&(keys.has('ShiftLeft')||keys.has('ShiftRight')||sprint);
   if(!hidden&&!ui){
    const speed=(sneak?1.5:running?6.6:3.85)*(1-.32*flood)*dt/max(1,hypot(dx,dz));
    walk(p,(cos(p.yaw)*dx+sin(p.yaw)*dz)*speed,(sin(p.yaw)*dx-cos(p.yaw)*dz)*speed)
@@ -281,7 +280,7 @@ function play(args){
    let a=Object.keys(route).map(Number).filter(i=>g[i]==='.'&&dist(V(i),p)>5).sort((a,b)=>route[b]-route[a]);
    if(a.length){traps.push({...V(a[0]),type:-1,until:t+22});info('Смотритель поставил ловушку на знакомом маршруте')}
   }
-  for(const a of traps)if(a.type<0&&a.until>t&&dist(p,a)<.69){a.until=0;stamina=0;crouchLock=true;noise=3;sound.effect('ring');info('Ловушка! Ноги запутались, бежать не получается.')}
+  for(const a of traps)if(a.type<0&&a.until>t&&dist(p,a)<.69){a.until=0;noise=3;sound.effect('ring');info('Ловушка звенит! Тебя слышно.')}
   while(traps.length&&traps[0].until<t)traps.shift();
   if(pts.find(a=>a.type==='J'&&n===1&&!a.got&&dist(keeper,a)<1.38)){award('gag72');keeper.freeze=t+5;keeper.fall=t+5;pts.find(v=>v.type==='J').got=true;info('Смотритель поехал на банановой кожуре');sound.effect('guard')}
   if(ui!=='riddle'||t-examAt>16)for(let e of enemies){enemyStep(e,dt);if(ended||ui==='panel')return}
@@ -360,10 +359,11 @@ function play(args){
 
  const $=q=>world.querySelector(q);
  const keyBtn=(key,str,cls='')=>'<button data-c="'+key+'" class="'+cls+'">'+str+'</button>';
- world.innerHTML='<div class="lens13"></div><div class="damage13"></div><div class="display13"><div class="stat13"><div class="cap13">'+units[n]+'</div><b id="task13"></b><div id="pulse13"></div><span class="meter13"><i></i></span></div><div class="right13">'+keyBtn('video','REC')+keyBtn('frame','▣')+keyBtn('pause','II')+'</div><div id="feed13"></div><div id="radar13"></div><div id="use13"></div><div class="aim13">·</div><div class="kit13">'+keyBtn('map','Карта')+keyBtn('bag','Сумка')+keyBtn('light','Свет')+keyBtn('help','Латифов')+'</div><div class="joy13"><i></i></div><div class="hand13">'+keyBtn('duck','Тихо')+keyBtn('run','Бег')+keyBtn('item','Q')+keyBtn('use','E','take13')+'</div><div id="cam13"></div></div><div class="dim13"><div class="x13panel"></div></div>';
+ world.innerHTML='<div class="lens13"></div><div class="damage13"></div><div class="display13"><div class="stat13"><div class="cap13">'+units[n]+'</div><b id="task13"></b><div id="pulse13"></div></div><div class="right13">'+keyBtn('video','REC')+keyBtn('frame','▣')+keyBtn('pause','II')+'</div><div id="feed13"></div><div id="radar13"></div><div id="use13"></div><div class="aim13">·</div><div class="kit13">'+keyBtn('map','Карта')+keyBtn('bag','Сумка')+keyBtn('light','Свет')+keyBtn('help','Латифов')+'</div><div class="joy13"><i></i></div><div class="hand13">'+keyBtn('duck','Тихо')+keyBtn('run','Бег')+keyBtn('item','Q')+keyBtn('use','E','take13')+'</div><div id="cam13"></div></div><div class="dim13"><div class="x13panel"></div></div>';
  const panel=$('.x13panel'),dim=$('.dim13'),joy=$('.joy13'),hud=$('.display13');
  const el={};for(const e of world.querySelectorAll('[id]'))el[e.id]=e;
  const btns={};for(const e of world.querySelectorAll('[data-c]'))btns[e.dataset.c]=e;
+ btns.run.setAttribute('aria-pressed','false');
  let inputId=null,joyId=null,prevDrag;
  function stopMove(){
    joystick.x=joystick.z=0;keys.clear();held=false;joy.firstChild.style.transform='';inputId=joyId=null
@@ -382,7 +382,7 @@ function play(args){
  }
  function pause(){
    if(ui)return;
-   dialog('Пауза','Печать '+(stamp?'получена':'не получена')+'　·　студенты '+friends.length+'　·　улики '+notes.length+'<br>'+tips[n]+'<br>WASD — движение · Shift — бег · C — красться · E — действие · Q — защита · цифры — выбор · M — карта · I — сумка · H — Латифов.',menu('resume','Продолжить')+menu('snap','Сохранить кадр')+menu('navigator',guide?'Убрать навигатор':'Включить навигатор','Подсказывает путь. Отменяет достижение «Диплом не куплен».')+menu('home','Выйти из главы',s.campaign?'Продолжишь с начала этой главы':'Прогресс вылазки будет потерян'),'pause')
+   dialog('Пауза','Печать '+(stamp?'получена':'не получена')+'　·　студенты '+friends.length+'　·　улики '+notes.length+'<br>'+tips[n]+'<br>WASD — движение · Shift — бег · R — постоянный бег · C — красться · E — действие · Q — защита · цифры — выбор · M — карта · I — сумка · H — Латифов.',menu('resume','Продолжить')+menu('snap','Сохранить кадр')+menu('navigator',guide?'Убрать навигатор':'Включить навигатор','Подсказывает путь. Отменяет достижение «Диплом не куплен».')+menu('home','Выйти из главы',s.campaign?'Продолжишь с начала этой главы':'Прогресс вылазки будет потерян'),'pause')
  }
  function bag(){
    dialog('Снаряжение','Выбери предмет. Для применения нажми Q или кнопку с его названием.','<div class="x13cols">'+tools.map((txt,i)=>{const [label,hint]=txt.split('|');return menu('equip'+i,(tool===i?'✓ ':'')+(i+1)%10+' · '+label+'　'+(isFinite(stock[i])?stock[i]:'∞'),hint)}).join('')+'</div>'+menu('resume','Назад'),'bag')
@@ -427,8 +427,8 @@ function play(args){
  function tap(c){
   if(ui||ended)return;
   switch(c){
-    case 'run':sprint=!sprint;if(sprint)sneak=false;break;
-    case 'duck':sneak=!sneak;if(sneak)sprint=false;break;
+    case 'run':sprint=!sprint;if(sprint)sneak=false;btns.run.setAttribute('aria-pressed',String(sprint));break;
+    case 'duck':sneak=!sneak;if(sneak){sprint=false;btns.run.setAttribute('aria-pressed','false')}break;
     case 'help':help();break;
     case 'bag':bag();break;
     case 'map':showMap();break;
@@ -464,7 +464,7 @@ function play(args){
    keys.add(k);
    if(k==='Space'){e.preventDefault();held=true;return}
    if(/^Digit\d$/.test(k)){tool=(+k[5]+9)%10;info(tools[tool].split('|')[0]);return}
-   const cmd={KeyE:'use',KeyQ:'item',KeyI:'bag',KeyC:'duck',KeyM:'map',KeyP:'pause',Escape:'pause',KeyF:'light',KeyH:'help',KeyV:'video',KeyK:'frame'}[k];
+   const cmd={KeyR:'run',KeyE:'use',KeyQ:'item',KeyI:'bag',KeyC:'duck',KeyM:'map',KeyP:'pause',Escape:'pause',KeyF:'light',KeyH:'help',KeyV:'video',KeyK:'frame'}[k];
    if(cmd){e.preventDefault();tap(cmd)}
  });
  bind(window,'keyup',e=>{keys.delete(e.code);if(e.code==='Space')held=false});
@@ -516,7 +516,6 @@ function play(args){
     set(btns.use,world.classList.contains('xTouch')?(hidden?'Выйти':f0?.type==='E'?'Лифт':f0?.type==='H'?'В шкаф':f0?.type==='R'?'Помочь':'Действие'):'E · Действие');
     set(btns.help,heroCD>0?'Жди '+Math.ceil(heroCD):'Латифов');
     btns.use.classList.toggle('on',!!f0||mCam);btns.run.classList.toggle('on',!!sprint);btns.duck.classList.toggle('on',!!sneak);btns.light.classList.toggle('on',!!torch);
-    $('.meter13 i').style.transform='scaleX('+stamina/6+')'
    }
    $('.damage13').style.opacity=red;$('.lens13').style.opacity=hidden?.94:panic>.1?.88:smoke?.72:.3;
    visual.draw({t,dt,walking,hidden,sneak,watch,mirror,uv,mCam,decoy,torch:torch&&battery>0,scanner,stamp,lightOff,flash,smoke,panic,flood,confront,bossDown,frameWanted});
@@ -533,7 +532,7 @@ function play(args){
    if(live)update(dt,elapsed);
    if(!ended&&(!painted||!ui||!K13Perf.mobile&&live))render(dt)
  }
- dialog((s.editor?'Свой план':n===9?'13':(n+1).toString().padStart(2,'0'))+'　'+units[n],'<b>'+monsters[n]+'</b> · '+tips[n]+'<br><br>Найди оранжевый терминал «'+tests[n]+'», получи печать и вернись к лифту. Спасай студентов и собирай плёнки, чтобы открыть другие финалы.'+(n===5?'<br>Не задерживайся на экзамене дольше 24 секунд.':'')+'<br><br>'+(world.classList.contains('xTouch')?'Левый стик — движение. Проведи по правой части экрана для обзора. Выбери защиту в сумке.':'WASD — идти · Shift — бег · E — действие · Q — защита · M — карта · I — сумка · H — Латифов · P — пауза.'),menu('resume','Войти')+menu('home','К досье'),'intro');
+ dialog((s.editor?'Свой план':n===9?'13':(n+1).toString().padStart(2,'0'))+'　'+units[n],'<b>'+monsters[n]+'</b> · '+tips[n]+'<br><br>Найди оранжевый терминал «'+tests[n]+'», получи печать и вернись к лифту. Спасай студентов и собирай плёнки, чтобы открыть другие финалы.'+(n===5?'<br>Не задерживайся на экзамене дольше 24 секунд.':'')+'<br><br>'+(world.classList.contains('xTouch')?'Левый стик — движение. Проведи по правой части экрана для обзора. Нажми «Бег» один раз для постоянного бега. Выбери защиту в сумке.':'WASD — идти · Shift — бег · R — постоянный бег · E — действие · Q — защита · M — карта · I — сумка · H — Латифов · P — пауза.'),menu('resume','Войти')+menu('home','К досье'),'intro');
  af=requestAnimationFrame(frame);return{close:()=>end({home:true})}
 }
 return{grid,play}

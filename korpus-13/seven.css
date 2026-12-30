@@ -22,10 +22,7 @@ article:has(#ticket7:not([hidden])),article:has(#checklist7:not([hidden])){width
 #examHUD{position:absolute;top:calc(var(--top) + 52px);left:max(var(--edge),env(safe-area-inset-left));display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:13px;text-shadow:0 1px 5px #000;color:#ffe2ae}
 #examHUD b{font:bold 21px/1.32 monospace;letter-spacing:.04em}
 #examHUD small{font:14px Oswald;letter-spacing:.055em}
-#examHUD i{grid-column:1/-1;width:100%;height:5px;margin-top:5px;background:#ccdbe14d;border-radius:4px;overflow:hidden}
-#run7{display:block;width:100%;height:100%;background:#90e0cc;transform-origin:left}
 #examHUD.ending7 b,#alarm7.warning{color:#ff7954}
-#run7.tired{background:#ff7954}
 .exam7 #inventory,.exam7 #save6,.club7 #save6,.club7 #again,.club7 #packBtn,.club7 #plan,.club7 #inventory,.club7 #defence,.club7 #assist,.club7 #talk,.club7 #whiteout,.club7 #daze,.club7 #lamp,.club7 #runKey{display:none!important}
 #clubHUD{position:absolute;display:flex;align-items:center;gap:9px;top:calc(var(--top) + 55px);left:max(var(--edge),env(safe-area-inset-left));pointer-events:auto}
 #clubHUD button{background:#1b1212d9;color:#ffe2ba;border-radius:3px;padding:8px 13px;border:1px solid #ebc99173;text-transform:uppercase;letter-spacing:.06em;font:15px Oswald}
